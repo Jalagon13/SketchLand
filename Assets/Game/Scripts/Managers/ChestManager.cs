@@ -4,29 +4,26 @@ using UnityEngine;
 
 namespace SketchLand
 {
-    public class ChestManager : MonoBehaviour
+    public class ChestManager
     {
-        public static ChestManager Instance { get; private set; }
-
         public event Action<ChestData> OnChestOpened;
         public event Action OnChestClosed;
         public event Action OnChestInventoryChanged;
 
-        [field: SerializeField] public int DefaultChestSize { get; private set; } = 20;
-
         private readonly Dictionary<Vector2Int, ChestData> _chests = new();
         public ChestData CurrentOpenChest { get; private set; }
 
-        private void Awake()
+        public void Reset()
         {
-            Instance = this;
+            _chests.Clear();
+            CloseChest();
         }
 
-        public ChestData GetOrCreateChest(Vector2Int rootPos)
+        private ChestData GetOrCreateChest(Vector2Int rootPos, int slotCount)
         {
             if (!_chests.TryGetValue(rootPos, out var chest))
             {
-                chest = new ChestData(rootPos, DefaultChestSize);
+                chest = new ChestData(rootPos, Mathf.Max(1, slotCount));
                 _chests[rootPos] = chest;
             }
             
@@ -39,9 +36,9 @@ namespace SketchLand
             return chest;
         }
 
-        public void OpenChest(Vector2Int rootPos)
+        public void OpenChest(Vector2Int rootPos, int slotCount)
         {
-            CurrentOpenChest = GetOrCreateChest(rootPos);
+            CurrentOpenChest = GetOrCreateChest(rootPos, slotCount);
 
             // Automatically open player inventory UI so items can be transferred
             if (!InventoryInputManager.Instance.IsInventoryOpen)

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -11,7 +10,7 @@ namespace SketchLand
         public static InventoryInputManager Instance { get; private set; }
         
         public event Action<bool> OnInventoryOpenChanged;
-        public event Action<List<RecipeSO>, int, int> OnCraftTableInteract;
+        public event Action<CrafterIB, Vector2Int> OnCrafterInteract;
         public event Action<int> OnActiveHotbarIndexChanged;
         
         public int ActiveHotbarIndex { get; private set; }
@@ -180,7 +179,7 @@ namespace SketchLand
             return InventoryManager.Instance.PlayerInventory[ActiveHotbarIndex];
         }
 
-        public void OnInteractWithCraftingTable(List<RecipeSO> recipes, int x, int y)
+        public void OnInteractWithCrafter(CrafterIB crafter, Vector2Int cell)
         {
             if (Player.Instance.Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
 
@@ -193,7 +192,7 @@ namespace SketchLand
                 AudioManager.Instance.PlayOneShot(FMODEvents.Instance.InventoryOpenSFX, default);
             }
         
-            OnCraftTableInteract?.Invoke(recipes, x, y);
+            OnCrafterInteract?.Invoke(crafter, cell);
         }
 
         public void OnToggleInventory()

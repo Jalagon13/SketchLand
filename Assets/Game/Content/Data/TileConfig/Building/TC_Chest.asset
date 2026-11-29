@@ -40,6 +40,7 @@ MonoBehaviour:
     _maxAmount: 1
     _dropChance: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: c40fe86a3db0d486f96e97d809dd3899, type: 2}
+  <SlotCount>k__BackingField: 20
   references:
     version: 2
     RefIds:

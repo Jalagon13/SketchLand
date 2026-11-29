@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WorkShop
+      name: WorkBench_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -132,7 +132,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Forge
+      name: Furnace_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -491,8 +491,8 @@ TextureImporter:
       Crafters_7: 865953802
       Crafters_8: 327752470
       Crafters_9: 870733791
-      Forge: 2109044852
-      WorkShop: -1712070556
+      Furnace_Icon: 2109044852
+      WorkBench_Icon: -1712070556
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -93,7 +93,7 @@ namespace SketchLand
             }
             else if (CanStacksMerge(slot, CursorSlot))
             {
-                int maxStack = GetMaxStackSize(GameDataRegistry.Instance.GetItemSOFromItemId(slot.ItemId));
+                int maxStack = InventoryManager.Instance.GetStackLimit(slot.GetItemSO());
                 MoveAmount(CursorSlot, slot, maxStack);
             }
             else
@@ -204,19 +204,28 @@ namespace SketchLand
 
         private bool CanStacksMerge(InventorySlot target, InventorySlot source)
         {
-            return target != null && source != null && !target.IsEmpty && !source.IsEmpty && target.ItemId == source.ItemId && target.Amount < GetMaxStackSize(GameDataRegistry.Instance.GetItemSOFromItemId(target.ItemId));
+            return target != null && source != null && !target.IsEmpty && !source.IsEmpty && target.ItemId == source.ItemId && target.Amount < InventoryManager.Instance.GetStackLimit(target.GetItemSO());
         }
 
-        private int GetMaxStackSize(ItemSO item)
+        public void TakeFromSlot(InventorySlot slot, bool split, Action onSlotModified)
         {
-            if (item == null)
+            if (slot.IsEmpty || (!CursorSlot.IsEmpty && CursorSlot.ItemId != slot.ItemId)) return;
+
+            int amount = split ? Mathf.CeilToInt(slot.Amount * 0.5f) : slot.Amount;
+            if (CursorSlot.IsEmpty)
             {
-                return 1;
+                CursorSlot.AssignItem(slot.ItemId, amount);
+                slot.RemoveFromCurrentAmount(amount);
+            }
+            else if (MoveAmount(slot, CursorSlot, InventoryManager.Instance.GetStackLimit(slot.GetItemSO()), amount) == 0)
+            {
+                return;
             }
 
-            return item.IsStackable ? InventoryManager.Instance.MaxStackSize : 1;
+            onSlotModified?.Invoke();
+            AudioManager.Instance.PlayOneShot(FMODEvents.Instance.SlotClickedSFX, default);
+            InventoryManager.Instance.RefreshInventory();
         }
 
-        
     }
 }

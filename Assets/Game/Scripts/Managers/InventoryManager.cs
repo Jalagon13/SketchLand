@@ -17,6 +17,8 @@ namespace SketchLand
         [field: SerializeField] public int InventorySize { get; private set; } = 40;
         [field: SerializeField] public int HotbarSize { get; private set; } = 10;
         [field: SerializeField] public int MaxStackSize { get; private set; } = 999;
+
+        public int GetStackLimit(ItemSO item) => item != null && item.IsStackable ? MaxStackSize : 1;
         
         [SerializeField] private List<Ingredient> _startingItems = new();
 

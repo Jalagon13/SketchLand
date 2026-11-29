@@ -10,14 +10,15 @@ namespace SketchLand
     {
         public override void Interact(int posX, int posY)
         {
-            var td = WorldManager.Instance.FgGrid.GetTileData(posX, posY);
-            if (!td.HasTile) return;
+            var world = WorldManager.Instance;
+            var tile = world.FgGrid.GetTileData(posX, posY);
+            if (tile.TileConfig is not ChestTileConfigSO config) return;
 
             // Resolve to the root coordinate of the multi-tile
-            int rootX = posX - td.OffsetX;
-            int rootY = posY - td.OffsetY;
+            int rootX = posX - tile.OffsetX;
+            int rootY = posY - tile.OffsetY;
 
-            ChestManager.Instance.OpenChest(new Vector2Int(rootX, rootY));
+            world.Chests.OpenChest(new Vector2Int(rootX, rootY), config.SlotCount);
         }
     }
 }

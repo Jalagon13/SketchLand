@@ -14,6 +14,7 @@ namespace SketchLand
         private InventorySlot _slot;
         private Action _onSlotModified;
         private bool _isPlayerSlot;
+        private bool _takeOnly;
         private TooltipHover _hover;
 
         private void OnDestroy()
@@ -37,11 +38,12 @@ namespace SketchLand
         }
 
         // Called for Chests or external containers
-        public void Initialize(InventorySlot slot, Action onSlotModified)
+        public void Initialize(InventorySlot slot, Action onSlotModified, bool takeOnly = false)
         {
             _slot = slot;
             _isPlayerSlot = false;
             _onSlotModified = onSlotModified;
+            _takeOnly = takeOnly;
             ConfigureTooltipHover();
 
             RefreshUI();
@@ -87,14 +89,16 @@ namespace SketchLand
             if (!InventoryInputManager.Instance.IsInventoryOpen || _slot == null) return;
             if (Player.Instance.Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
 
-            if (eventData.button == PointerEventData.InputButton.Left)
-            {
-                InventoryCursorManager.Instance.HandleSlotLeftClick(_slot, _onSlotModified);
-            }
-            else if (eventData.button == PointerEventData.InputButton.Right)
-            {
-                InventoryCursorManager.Instance.HandleSlotRightClick(_slot, _onSlotModified);
-            }
+            bool rightClick = eventData.button == PointerEventData.InputButton.Right;
+            if (!rightClick && eventData.button != PointerEventData.InputButton.Left) return;
+
+            var cursor = InventoryCursorManager.Instance;
+            if (_takeOnly)
+                cursor.TakeFromSlot(_slot, rightClick, _onSlotModified);
+            else if (rightClick)
+                cursor.HandleSlotRightClick(_slot, _onSlotModified);
+            else
+                cursor.HandleSlotLeftClick(_slot, _onSlotModified);
         }
     }
 }

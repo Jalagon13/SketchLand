@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,25 +15,26 @@ namespace SketchLand
         
         [Header("Crafting Menu")]
         [SerializeField] private CraftingSlotUI _craftingSlotPrefab;
-        [SerializeField] private Transform _externalCraftMenuUI;
-        [SerializeField] private Transform _externalCraftingSlotsHolder;
+        private CraftingMenuUI _craftingMenu;
         
         [Header("Default Crafting Menu")]
         [SerializeField] private Transform _defaultCraftMenuUI;
         [SerializeField] private Transform _defaultCraftSlotsHolder;
         [SerializeField] private List<RecipeSO> _defaultCraftingRecipes;
         
-        private Vector2 _interactedCtPos;
-        private Vector2Int _interactedCtCell;
+        private Vector2Int _crafterCell;
+        private ushort _crafterTileId;
         private TileGrid _craftingGrid;
+        private ChestManager _chests;
     
         private IEnumerator Start()
         {
             InventoryInputManager.Instance.OnInventoryOpenChanged += ToggleInventoryUI;
             InventoryInputManager.Instance.OnActiveHotbarIndexChanged += UpdateHotbarUI;
-            InventoryInputManager.Instance.OnCraftTableInteract += ShowCraftingMenu;
-            ChestManager.Instance.OnChestOpened += OnChestOpened;
-            ChestManager.Instance.OnChestClosed += OnChestClosed;
+            InventoryInputManager.Instance.OnCrafterInteract += ShowCraftingMenu;
+            _chests = WorldManager.Instance.Chests;
+            _chests.OnChestOpened += OnChestOpened;
+            _chests.OnChestClosed += OnChestClosed;
 
             CloseInventoryUI();
             InitializeSlots();
@@ -49,22 +49,26 @@ namespace SketchLand
             if (_craftingGrid != null) _craftingGrid.OnTileDataChanged -= OnCrafterTileChanged;
             InventoryInputManager.Instance.OnInventoryOpenChanged -= ToggleInventoryUI;
             InventoryInputManager.Instance.OnActiveHotbarIndexChanged -= UpdateHotbarUI;
-            InventoryInputManager.Instance.OnCraftTableInteract -= ShowCraftingMenu;
-            ChestManager.Instance.OnChestOpened -= OnChestOpened;
-            ChestManager.Instance.OnChestClosed -= OnChestClosed;
+            InventoryInputManager.Instance.OnCrafterInteract -= ShowCraftingMenu;
+            if (_chests != null)
+            {
+                _chests.OnChestOpened -= OnChestOpened;
+                _chests.OnChestClosed -= OnChestClosed;
+            }
         }
 
-        private void Update() 
+        private void Update()
         {
-            if(_externalCraftMenuUI.gameObject.activeInHierarchy)
+            if (_craftingMenu == null) return;
+
+            var player = Player.Instance;
+            var world = WorldManager.Instance;
+            Vector2 crafterPosition = (Vector2)_crafterCell + new Vector2(0.5f, 0.5f);
+            if (player == null || player.Character == null || world == null || _craftingGrid != world.FgGrid
+                || Vector2.Distance(player.Character.transform.position, crafterPosition) > player.InteractRange)
             {
-                float distance = Vector2.Distance(Player.Instance.Character.transform.position, _interactedCtPos);
-                
-                if(distance > Player.Instance.InteractRange)
-                {
-                    ShowDefaultCraftingMenuUI();
-                    CloseExternalCraftingMenuUI();
-                }
+                CloseCraftingMenu();
+                ShowDefaultCraftingMenuUI();
             }
         }
 
@@ -101,12 +105,8 @@ namespace SketchLand
 
         private void OnChestOpened(ChestData data)
         {
+            CloseCraftingMenu();
             CloseDefaultCraftingMenuUI();
-            
-            if(_externalCraftMenuUI.gameObject.activeInHierarchy)
-            {
-                CloseExternalCraftingMenuUI();
-            }
         }
 
         private void OnChestClosed()
@@ -114,38 +114,35 @@ namespace SketchLand
             ShowDefaultCraftingMenuUI();
         }
 
-        private void ShowCraftingMenu(List<RecipeSO> recipes, int x, int y)
+        private void ShowCraftingMenu(CrafterIB crafter, Vector2Int cell)
         {
-            CloseExternalCraftingMenuUI();
-            ChestManager.Instance.CloseChest();
+            CloseCraftingMenu();
+            _chests.CloseChest();
+
+            var menu = Instantiate(crafter.MenuPrefab, _inventoryUI);
+            if (!menu.TryInitialize(crafter, cell))
+            {
+                Debug.LogError($"The assigned menu {crafter.MenuPrefab.name} cannot open for {crafter.GetType().Name}.", crafter.MenuPrefab);
+                menu.gameObject.SetActive(false);
+                Destroy(menu.gameObject);
+                ShowDefaultCraftingMenuUI();
+                return;
+            }
+
             CloseDefaultCraftingMenuUI();
-        
-            _interactedCtPos = new Vector2(x + 0.5f, y + 0.5f);
-            _interactedCtCell = new Vector2Int(x, y);
+            _craftingMenu = menu;
+            _crafterCell = cell;
             _craftingGrid = WorldManager.Instance.FgGrid;
+            _crafterTileId = _craftingGrid.GetTileData(cell.x, cell.y).TileId;
             _craftingGrid.OnTileDataChanged += OnCrafterTileChanged;
-        
-            // Destroy any children left
-            for (int i = _externalCraftingSlotsHolder.childCount - 1; i >= 0; i--)
-            {
-                Destroy(_externalCraftingSlotsHolder.GetChild(i).gameObject);
-            }
-
-            // Populate craftMenu
-            foreach (var recipe in recipes)
-            {
-                var cSlot = Instantiate(_craftingSlotPrefab, _externalCraftingSlotsHolder);
-                cSlot.Initialize(recipe);
-            }
-
-            ShowExternalCraftingMenuUI();
         }
 
         private void OnCrafterTileChanged(Vector2Int position)
         {
-            if (position != _interactedCtCell) return;
+            if (position != _crafterCell || _craftingGrid.GetTileData(position.x, position.y).TileId == _crafterTileId)
+                return;
 
-            CloseExternalCraftingMenuUI();
+            CloseCraftingMenu();
             ShowDefaultCraftingMenuUI();
             Tooltip.HideUI();
         }
@@ -167,7 +164,7 @@ namespace SketchLand
             }
             else
             {
-                CloseExternalCraftingMenuUI();
+                CloseCraftingMenu();
                 CloseInventoryUI();
 
                 AudioManager.Instance.PlayOneShot(FMODEvents.Instance.InventoryCloseSFX, default);
@@ -182,21 +179,20 @@ namespace SketchLand
 
         private void CloseInventoryUI()
         {
-            _inventoryUI.gameObject.SetActive(false); ;
+            _inventoryUI.gameObject.SetActive(false);
         }
         
-        private void ShowExternalCraftingMenuUI()
-        {
-            _externalCraftMenuUI.gameObject.SetActive(true);
-        }
-        
-        private void CloseExternalCraftingMenuUI()
+        private void CloseCraftingMenu()
         {
             if (_craftingGrid != null) _craftingGrid.OnTileDataChanged -= OnCrafterTileChanged;
             _craftingGrid = null;
-            _externalCraftMenuUI.gameObject.SetActive(false);
+            if (_craftingMenu == null) return;
+
+            _craftingMenu.gameObject.SetActive(false);
+            Destroy(_craftingMenu.gameObject);
+            _craftingMenu = null;
         }
-        
+
         private void ShowDefaultCraftingMenuUI()
         {
             _defaultCraftMenuUI.gameObject.SetActive(true);

@@ -9,7 +9,7 @@ namespace SketchLand
         public Vector2Int RootPosition { get; private set; }
         public InventorySlot[] Slots { get; private set; }
 
-        public ChestData(Vector2Int rootPosition, int size = 20)
+        public ChestData(Vector2Int rootPosition, int size)
         {
             RootPosition = rootPosition;
             Slots = new InventorySlot[size];

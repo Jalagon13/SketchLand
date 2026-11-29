@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WorkShop_World
+      name: WorkBench_World
       rect:
         serializedVersion: 2
         x: 0
@@ -132,7 +132,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Furnace
+      name: Furnace_On
       rect:
         serializedVersion: 2
         x: 512
@@ -329,6 +329,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Furnace_Off
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 961b6334d27584c1e95001915bc22929
+      internalID: -1407058181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -347,12 +369,13 @@ TextureImporter:
       Chest_World: -67420636
       Door_Closed_World: 2078231749
       Door_Open_World: 1783058623
-      Furnace: 1025090947
+      Furnace_Off: -1407058181
+      Furnace_On: 1025090947
       Mushroom_Sprite: 513539437
       Torch_Bg: -227786942
       Torch_Floor: -144446906
       Torch_Wall: 1975926915
-      WorkShop_World: -1666522341
+      WorkBench_World: -1666522341
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -24,6 +24,8 @@ namespace SketchLand
         [SerializeField] private float _tileRepairDelay = 15f;
 
         public enum LayerType { Foreground, Background }
+        public ChestManager Chests { get; } = new();
+        public FurnaceManager Furnaces { get; } = new();
         public TileGrid FgGrid { get; private set; }
         public TileGrid BgGrid { get; private set; }
         public LayerType ActiveLayer { get; private set; } = LayerType.Foreground;
@@ -60,6 +62,7 @@ namespace SketchLand
         private void OnDestroy() 
         {
             _tileSupport?.Dispose();
+            Furnaces.SetGrid(null);
             GameInput.Instance.OnToggleBuildLayer -= ToggleBuildLayer;
         }
 
@@ -68,6 +71,7 @@ namespace SketchLand
             if(!IsWorldReady) return;
         
             Clock.Advance(Time.deltaTime);
+            Furnaces.Tick(Time.deltaTime);
             FgGrid.RestoreExpiredDamage(Time.time, _tileRepairDelay);
             BgGrid.RestoreExpiredDamage(Time.time, _tileRepairDelay);
 
@@ -114,6 +118,8 @@ namespace SketchLand
             }
 
             _tileSupport = new TileSupportTracker(FgGrid, BgGrid);
+            Furnaces.SetGrid(FgGrid);
+            Chests.Reset();
 
             foreach (var background in _surfaceBackgrounds)
                 background.Initialize();

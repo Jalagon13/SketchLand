@@ -10,12 +10,14 @@ namespace SketchLand
         [SerializeField] private InventorySlotUI _inventorySlotPrefab;
 
         private readonly List<InventorySlotUI> _instantiatedSlots = new();
+        private ChestManager _chests;
 
         private void Start()
         {
-            ChestManager.Instance.OnChestOpened += ShowChestUI;
-            ChestManager.Instance.OnChestClosed += HideChestUI;
-            ChestManager.Instance.OnChestInventoryChanged += RefreshChestSlots;
+            _chests = WorldManager.Instance.Chests;
+            _chests.OnChestOpened += ShowChestUI;
+            _chests.OnChestClosed += HideChestUI;
+            _chests.OnChestInventoryChanged += RefreshChestSlots;
             InventoryInputManager.Instance.OnInventoryOpenChanged += HandleInventoryToggled;
 
             HideChestUI();
@@ -23,11 +25,11 @@ namespace SketchLand
 
         private void OnDestroy()
         {
-            if (ChestManager.Instance != null)
+            if (_chests != null)
             {
-                ChestManager.Instance.OnChestOpened -= ShowChestUI;
-                ChestManager.Instance.OnChestClosed -= HideChestUI;
-                ChestManager.Instance.OnChestInventoryChanged -= RefreshChestSlots;
+                _chests.OnChestOpened -= ShowChestUI;
+                _chests.OnChestClosed -= HideChestUI;
+                _chests.OnChestInventoryChanged -= RefreshChestSlots;
             }
 
             if (InventoryInputManager.Instance != null)
@@ -38,16 +40,15 @@ namespace SketchLand
 
         private void Update()
         {
-            // Proximity check: close if player moves beyond interact range
-            if (ChestManager.Instance.CurrentOpenChest != null && _chestUIPanel.activeInHierarchy)
-            {
-                Vector2 chestPos = (Vector2)ChestManager.Instance.CurrentOpenChest.RootPosition + new Vector2(0.5f, 0.5f);
-                float distance = Vector2.Distance(Player.Instance.Character.transform.position, chestPos);
+            var chest = _chests.CurrentOpenChest;
+            if (chest == null || !_chestUIPanel.activeInHierarchy) return;
 
-                if (distance > Player.Instance.InteractRange)
-                {
-                    ChestManager.Instance.CloseChest();
-                }
+            var player = Player.Instance;
+            Vector2 chestPosition = (Vector2)chest.RootPosition + new Vector2(0.5f, 0.5f);
+            if (player == null || player.Character == null
+                || Vector2.Distance(player.Character.transform.position, chestPosition) > player.InteractRange)
+            {
+                _chests.CloseChest();
             }
         }
 
@@ -76,7 +77,7 @@ namespace SketchLand
 
         private void OnSlotClicked()
         {
-            ChestManager.Instance.NotifyChestChanged();
+            _chests.NotifyChestChanged();
         }
 
         private void RefreshChestSlots()
@@ -96,7 +97,7 @@ namespace SketchLand
         {
             if (!isInventoryOpen)
             {
-                ChestManager.Instance.CloseChest();
+                _chests.CloseChest();
             }
         }
     }

@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24ddd890fc20042c7a954e03d6047e1a, type: 3}
-  m_Name: Rec_Forge
+  m_Name: Rec_Furnace
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.RecipeSO
   <OutputItem>k__BackingField: {fileID: 11400000, guid: 6f393675a7658455ca34e97ac758ccee, type: 2}
   <OutputAmonut>k__BackingField: 1
