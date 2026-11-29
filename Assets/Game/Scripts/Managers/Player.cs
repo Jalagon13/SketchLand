@@ -22,10 +22,6 @@ namespace SketchLand
         [field: SerializeField] public float JumpBufferDuration { get; private set; }
         [field: SerializeField] public float CoyoteTimeBufferDuration { get; private set; }
 
-        [field: Header("Gravity Settings")]
-        [field: SerializeField] public float GravityForce { get; private set; }
-        [field: SerializeField] public float TerminalVelocity { get; private set; }
-
         [field: Header("Health Settings")]
         [field: SerializeField] public float BaseHealthRegen { get; private set; } = 1f;
 

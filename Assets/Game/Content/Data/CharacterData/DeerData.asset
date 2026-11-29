@@ -60,7 +60,5 @@ MonoBehaviour:
         _maxWanderTime: 8
         _minIdleTime: 3
         _maxIdleTime: 6
-        <GravityForce>k__BackingField: 25
-        <TerminalVelocity>k__BackingField: -40
         <MinJumpSpeed>k__BackingField: 8
         <AirborneMoveSpeedMultiplier>k__BackingField: 0.65

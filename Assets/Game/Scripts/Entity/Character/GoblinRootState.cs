@@ -13,10 +13,6 @@ namespace SketchLand
         private static readonly int IsAirborne = Animator.StringToHash("IsAirborne");
         private static readonly int IsMoving = Animator.StringToHash("IsMoving");
 
-        [field: Header("Gravity Settings")]
-        [field: SerializeField] public float GravityForce { get; private set; }
-        [field: SerializeField] public float TerminalVelocity { get; private set; }
-
         [field: Header("Jump Settings")]
         [field: SerializeField] public float MinJumpSpeed { get; private set; }
         [field: SerializeField] public float AirborneMoveSpeedMultiplier { get; private set; }
@@ -71,8 +67,6 @@ namespace SketchLand
         {
             return new GoblinRootState
             {
-                GravityForce = GravityForce,
-                TerminalVelocity = TerminalVelocity,
                 MinJumpSpeed = MinJumpSpeed,
                 AirborneMoveSpeedMultiplier = AirborneMoveSpeedMultiplier,
                 _minJumpTimerDuration = _minJumpTimerDuration,
@@ -344,8 +338,7 @@ namespace SketchLand
         {
             if (_ctx.IsKnockedBack)
             {
-                var root = (GoblinRootState)Parent;
-                _ctx.ApplyGravity(root.GravityForce, root.TerminalVelocity, fixedDeltaTime);
+                _ctx.ApplyGravity(fixedDeltaTime);
                 return;
             }
 
@@ -395,7 +388,7 @@ namespace SketchLand
                 _ctx.Velocity.y = 0f;
             }
 
-            _ctx.ApplyGravity(root.GravityForce, root.TerminalVelocity, fixedDeltaTime);
+            _ctx.ApplyGravity(fixedDeltaTime);
             root.UpdateHorizontalMovement(fixedDeltaTime, root.AirborneMoveSpeedMultiplier);
         }
     }

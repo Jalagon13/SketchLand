@@ -29,6 +29,9 @@ namespace SketchLand
         public Animator Animator => _animator;
         public float FacingDirection { get; private set; } = 1f;
 
+        private const float GravityForce = 25f;
+        private const float TerminalVelocity = -40f;
+
         // Global speed scale in world units per second, before horizontal/upward ratios.
         // Inspector knockback values are fractions of this maximum (0..1).
         private const float MaxKnockbackSpeed = 40f;
@@ -225,9 +228,9 @@ namespace SketchLand
             Velocity.x = Mathf.MoveTowards(Velocity.x, targetSpeed, acceleration * fixedDeltaTime);
         }
 
-        public void ApplyGravity(float gravityForce, float terminalVelocity, float fixedDeltaTime)
+        public void ApplyGravity(float fixedDeltaTime)
         {
-            Velocity.y = Mathf.Max(Velocity.y - gravityForce * fixedDeltaTime, terminalVelocity);
+            Velocity.y = Mathf.Max(Velocity.y - GravityForce * fixedDeltaTime, TerminalVelocity);
         }
 
         public void ApplyKnockback(float force, Vector2 sourcePosition)

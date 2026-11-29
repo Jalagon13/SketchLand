@@ -2812,7 +2812,7 @@ MonoBehaviour:
   _enableSpawning: 1
   _globalMaxCharacterCap: 200
   _durationTillCharacterDespawns: 15
-  _cursorSpawnCharacter: {fileID: 11400000, guid: e8ced5de931fd400da6f4da2853b1d16, type: 2}
+  _cursorSpawnCharacter: {fileID: 11400000, guid: ba552acffae6b427b9ceaea56ab211f0, type: 2}
 --- !u!114 &653184666
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5974,8 +5974,6 @@ MonoBehaviour:
   <AirborneMoveSpeedMultiplier>k__BackingField: 0.65
   <JumpBufferDuration>k__BackingField: 0.15
   <CoyoteTimeBufferDuration>k__BackingField: 0.15
-  <GravityForce>k__BackingField: 23.809525
-  <TerminalVelocity>k__BackingField: -40
   <BaseHealthRegen>k__BackingField: 0
 --- !u!1 &1247736531
 GameObject:

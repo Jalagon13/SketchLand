@@ -122,7 +122,7 @@ namespace SketchLand
         {
             if(_ctx.IsKnockedBack)
             {
-                _ctx.ApplyGravity(_player.GravityForce, _player.TerminalVelocity, fixedDeltaTime);
+                _ctx.ApplyGravity(fixedDeltaTime);
                 return;
             }
         
@@ -205,7 +205,7 @@ namespace SketchLand
                 _coyoteTimer = 0f;
                 _coyoteJumpRequested = false;
                 _jumpBufferTimer = 0f;
-                _ctx.ApplyGravity(_player.GravityForce, _player.TerminalVelocity, fixedDeltaTime);
+                _ctx.ApplyGravity(fixedDeltaTime);
                 return;
             }
 
@@ -244,13 +244,7 @@ namespace SketchLand
             else
             {
                 _jumpHoldEnded = true;
-
-                _ctx.Velocity.y -= _player.GravityForce * fixedDeltaTime;
-
-                if (_ctx.Velocity.y < _player.TerminalVelocity)
-                {
-                    _ctx.Velocity.y = _player.TerminalVelocity;
-                }
+                _ctx.ApplyGravity(fixedDeltaTime);
             }
         
             // Allow horizontal movement while airborne

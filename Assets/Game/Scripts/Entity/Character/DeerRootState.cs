@@ -14,10 +14,6 @@ namespace SketchLand
         [SerializeField] private float _minIdleTime;
         [SerializeField] private float _maxIdleTime;
 
-        [field: Header("Gravity Settings")]
-        [field: SerializeField] public float GravityForce { get; private set; }
-        [field: SerializeField] public float TerminalVelocity { get; private set; }
-
         [field: Header("Jump Settings")]
         [field: SerializeField] public float MinJumpSpeed { get; private set; }
         [field: SerializeField] public float AirborneMoveSpeedMultiplier { get; private set; }
@@ -39,8 +35,6 @@ namespace SketchLand
                 _maxWanderTime = _maxWanderTime,
                 _minIdleTime = _minIdleTime,
                 _maxIdleTime = _maxIdleTime,
-                GravityForce = GravityForce,
-                TerminalVelocity = TerminalVelocity,
                 MinJumpSpeed = MinJumpSpeed,
                 AirborneMoveSpeedMultiplier = AirborneMoveSpeedMultiplier
             };
@@ -159,8 +153,7 @@ namespace SketchLand
         {
             if (_ctx.IsKnockedBack)
             {
-                var root = (DeerRootState)Parent;
-                _ctx.ApplyGravity(root.GravityForce, root.TerminalVelocity, fixedDeltaTime);
+                _ctx.ApplyGravity(fixedDeltaTime);
                 return;
             }
 
@@ -200,7 +193,7 @@ namespace SketchLand
                 _ctx.Velocity.y = 0f;
             }
 
-            _ctx.ApplyGravity(root.GravityForce, root.TerminalVelocity, fixedDeltaTime);
+            _ctx.ApplyGravity(fixedDeltaTime);
             root.UpdateHorizontalMovement(fixedDeltaTime, root.AirborneMoveSpeedMultiplier);
         }
     }
