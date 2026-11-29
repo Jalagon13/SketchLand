@@ -58,7 +58,7 @@ namespace SketchLand
 
             float fill = maxValue > 0f ? Mathf.Clamp01(currentValue / maxValue) : 0f;
             var rect = _barFg.rectTransform;
-            rect.anchorMax = new Vector2(fill, rect.anchorMax.y);
+            rect.anchorMin = new Vector2(1f - fill, rect.anchorMin.y);
 
             int current = Mathf.RoundToInt(currentValue);
             int max = Mathf.RoundToInt(maxValue);

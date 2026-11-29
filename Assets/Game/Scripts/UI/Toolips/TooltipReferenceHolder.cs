@@ -40,8 +40,9 @@ namespace SketchLand
 
         public void ShowUI()
         {
-            Invoke(nameof(TurnOn), _tooltipDelay);
             _turnOn = true;
+            if (_tooltipDelay <= 0f) TurnOn();
+            else Invoke(nameof(TurnOn), _tooltipDelay);
         }
         
         public void HideUI()
@@ -54,6 +55,7 @@ namespace SketchLand
         {
             for (int i = 0; i < oldPrefabs.Count; i++)
             {
+                oldPrefabs[i].SetActive(false);
                 Destroy(oldPrefabs[i]);
             }
             oldPrefabs.Clear();
