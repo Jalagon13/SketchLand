@@ -11,7 +11,8 @@ namespace SketchLand
         [SerializeField, Min(0f)] private float _maxIdleTime = 3f;
         [SerializeField, Min(0f), Tooltip("Within this distance in tiles, the rabbit picks a random hop direction.")]
         private float _wanderRange = 18f;
-        [SerializeField, Min(0f)] private float _jumpSpeed = 13f;
+        [SerializeField, Min(0f)] private float _minJumpSpeed = 8f;
+        [SerializeField, Min(0f)] private float _maxJumpSpeed = 14f;
 
         private RabbitHopVisuals _visuals;
         private float _idleTimeRemaining;
@@ -25,7 +26,8 @@ namespace SketchLand
                 _minIdleTime = _minIdleTime,
                 _maxIdleTime = _maxIdleTime,
                 _wanderRange = _wanderRange,
-                _jumpSpeed = _jumpSpeed
+                _minJumpSpeed = _minJumpSpeed,
+                _maxJumpSpeed = _maxJumpSpeed
             };
         }
 
@@ -56,7 +58,8 @@ namespace SketchLand
                 {
                     float direction = ChooseHopDirection();
                     _hopHorizontalSpeed = direction * _ctx.Data.BaseSpeed;
-                    _ctx.Velocity = new Vector2(_hopHorizontalSpeed, _jumpSpeed);
+                    float jumpSpeed = UnityEngine.Random.Range(_minJumpSpeed, _maxJumpSpeed);
+                    _ctx.Velocity = new Vector2(_hopHorizontalSpeed, jumpSpeed);
                     _visuals?.Face(direction);
                     return;
                 }

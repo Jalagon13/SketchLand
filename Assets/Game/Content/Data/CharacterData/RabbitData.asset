@@ -59,4 +59,5 @@ MonoBehaviour:
         _minIdleTime: 1
         _maxIdleTime: 3
         _wanderRange: 18
-        _jumpSpeed: 11
+        _minJumpSpeed: 8
+        _maxJumpSpeed: 14
