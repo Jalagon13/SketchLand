@@ -18,7 +18,7 @@ MonoBehaviour:
   <BaseDamage>k__BackingField: 0
   <KnockbackForce>k__BackingField: 0
   <BaseKbResist>k__BackingField: 0.1
-  <BaseSpeed>k__BackingField: 5
+  <BaseSpeed>k__BackingField: 4
   <BaseIFrameDuration>k__BackingField: 0.17
   <BaseTurnSharpness>k__BackingField: 5
   <CanBeKnockedBacked>k__BackingField: 1
@@ -31,18 +31,18 @@ MonoBehaviour:
   <SpawnCost>k__BackingField: 0.5
   <CharacterDamagedSFX>k__BackingField:
     Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 
+      Data1: -625518566
+      Data2: 1300118833
+      Data3: 865802677
+      Data4: 1708618978
+    Path: event:/Character/DeerDamagedSFX
   <CharacterDeathSFX>k__BackingField:
     Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 
+      Data1: 436241729
+      Data2: 1338562015
+      Data3: 1107315596
+      Data4: 1210994109
+    Path: event:/Character/DeerDeathSFX
   RootState:
     rid: 2417915780188864655
   LootDrops:
@@ -55,4 +55,8 @@ MonoBehaviour:
     RefIds:
     - rid: 2417915780188864655
       type: {class: RabbitRootStateAI, ns: SketchLand, asm: Assembly-CSharp}
-      data: 
+      data:
+        _minIdleTime: 1
+        _maxIdleTime: 3
+        _wanderRange: 18
+        _jumpSpeed: 11

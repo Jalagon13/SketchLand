@@ -6,16 +6,27 @@ namespace SketchLand
     [Serializable]
     public class RabbitRootStateAI : CharacterRootState
     {
-        private const float MinIdleTime = 1f;
-        private const float MaxIdleTime = 3f;
-        private const float WanderRange = 18f;
-        private const float JumpSpeed = 13f;
+        [Header("Hop Settings")]
+        [SerializeField] private float _minIdleTime = 1f;
+        [SerializeField, Min(0f)] private float _maxIdleTime = 3f;
+        [SerializeField, Min(0f), Tooltip("Within this distance in tiles, the rabbit picks a random hop direction.")]
+        private float _wanderRange = 18f;
+        [SerializeField, Min(0f)] private float _jumpSpeed = 13f;
 
         private RabbitHopVisuals _visuals;
         private float _idleTimeRemaining;
         private bool _isAirborne;
 
-        public override CharacterRootState CreateInstance() => new RabbitRootStateAI();
+        public override CharacterRootState CreateInstance()
+        {
+            return new RabbitRootStateAI
+            {
+                _minIdleTime = _minIdleTime,
+                _maxIdleTime = _maxIdleTime,
+                _wanderRange = _wanderRange,
+                _jumpSpeed = _jumpSpeed
+            };
+        }
 
         public override void Initialize(ServerCharacter ctx)
         {
@@ -25,7 +36,7 @@ namespace SketchLand
 
         protected override void OnEnter()
         {
-            _idleTimeRemaining = UnityEngine.Random.Range(MinIdleTime, MaxIdleTime);
+            _idleTimeRemaining = UnityEngine.Random.Range(_minIdleTime, _maxIdleTime);
         }
 
         protected override void OnFixedUpdate(float fixedDeltaTime)
@@ -39,7 +50,7 @@ namespace SketchLand
                 if (_idleTimeRemaining <= 0f)
                 {
                     float direction = ChooseHopDirection();
-                    _ctx.Velocity = new Vector2(direction * _ctx.Data.BaseSpeed, JumpSpeed);
+                    _ctx.Velocity = new Vector2(direction * _ctx.Data.BaseSpeed, _jumpSpeed);
                     _visuals?.Face(direction);
                     return;
                 }
@@ -59,7 +70,7 @@ namespace SketchLand
             _visuals?.SetAirborne(isAirborne);
             if (isAirborne) return;
 
-            _idleTimeRemaining = UnityEngine.Random.Range(MinIdleTime, MaxIdleTime);
+            _idleTimeRemaining = UnityEngine.Random.Range(_minIdleTime, _maxIdleTime);
             if (!_ctx.IsKnockedBack)
                 _ctx.Velocity.x = 0f;
         }
@@ -86,7 +97,7 @@ namespace SketchLand
                 nearestOffset = offset;
             }
 
-            if (nearestDistanceSquared > WanderRange * WanderRange && nearestOffset.x != 0f)
+            if (nearestDistanceSquared > _wanderRange * _wanderRange && nearestOffset.x != 0f)
                 return Mathf.Sign(nearestOffset.x);
 
             return UnityEngine.Random.value < 0.5f ? -1f : 1f;

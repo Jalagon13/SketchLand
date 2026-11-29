@@ -5,17 +5,13 @@ namespace SketchLand
 {
     public class RabbitHopVisuals : NetworkBehaviour
     {
-        [SerializeField] private SpriteRenderer _renderer;
-        [SerializeField] private Sprite _hoppingSprite;
+        [SerializeField] private Transform _facingRoot;
+        [SerializeField] private Animator _idleAnimator;
+        [SerializeField] private SpriteRenderer _idleRenderer;
+        [SerializeField] private GameObject _hoppingVisual;
 
         private readonly NetworkVariable<bool> _airborne = new();
         private readonly NetworkVariable<bool> _facingLeft = new();
-        private Sprite _idleSprite;
-
-        private void Awake()
-        {
-            _idleSprite = _renderer.sprite;
-        }
 
         public override void OnNetworkSpawn()
         {
@@ -37,12 +33,17 @@ namespace SketchLand
 
         private void UpdateSprite(bool previous, bool airborne)
         {
-            _renderer.sprite = airborne ? _hoppingSprite : _idleSprite;
+            _idleAnimator.enabled = !airborne;
+            // Keep the skinned rig available for the death effect while the hop pose is visible.
+            _idleRenderer.forceRenderingOff = airborne;
+            _hoppingVisual.SetActive(airborne);
         }
 
         private void UpdateFacing(bool previous, bool facingLeft)
         {
-            _renderer.flipX = facingLeft;
+            Vector3 scale = _facingRoot.localScale;
+            scale.x = Mathf.Abs(scale.x) * (facingLeft ? -1f : 1f);
+            _facingRoot.localScale = scale;
         }
     }
 }

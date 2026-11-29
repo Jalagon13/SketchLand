@@ -266,7 +266,7 @@ namespace SketchLand
                         Vector2 error = bone.Start - target;
                         float a = 1f - bone.Attachment.x, b = bone.Attachment.x, v = bone.Attachment.y;
                         float weight = 1f / (1f + a * a + b * b + 2f * v * v);
-                        // Include the offset socket's torque (important for the deer's shoulders/hips).
+                        // Include torque from the offset joint.
                         bone.Start -= error * weight;
                         parent.Start += (error * a + Perpendicular(error) * v) * weight;
                         parent.End += (error * b - Perpendicular(error) * v) * weight;

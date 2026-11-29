@@ -32,6 +32,8 @@ namespace SketchLand
         }
 
         [SerializeField] private Transform _visuals;
+        [Tooltip("Optional rig to copy when the visible pose uses a different renderer.")]
+        [SerializeField] private Transform _ragdollSource;
         [SerializeField] private Settings _settings = new();
         [Tooltip("Optional joint tuning. Unlisted bones use the default radius and a loose bend limit.")]
         [SerializeField] private BoneOverride[] _boneOverrides = Array.Empty<BoneOverride>();
@@ -60,7 +62,8 @@ namespace SketchLand
             if (_hiddenRenderers != null) return;
             Transform visuals = _visuals != null ? _visuals : GetComponent<ServerCharacter>().Animator?.transform;
             if (visuals == null || WorldManager.Instance == null || !WorldManager.Instance.IsWorldReady) return;
-            if (!CharacterRagdollVisual.TryCreate(visuals, _settings, _boneOverrides, velocity)) return;
+            Transform source = _ragdollSource != null ? _ragdollSource : visuals;
+            if (!CharacterRagdollVisual.TryCreate(source, _settings, _boneOverrides, velocity)) return;
 
             // Only visibility changes on the original. Player death/respawn and NPC despawn stay in control.
             _hiddenRenderers = visuals.GetComponentsInChildren<SpriteRenderer>(true);
