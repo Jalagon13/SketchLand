@@ -39,7 +39,7 @@ namespace SketchLand
 
             foreach (CharacterSpawnEntry entry in _entries)
             {
-                if (entry != null && canSpawn(entry))
+                if (entry != null && entry.Enabled && canSpawn(entry))
                     totalWeight += entry.Weight;
             }
 
@@ -53,7 +53,7 @@ namespace SketchLand
 
             foreach (CharacterSpawnEntry entry in _entries)
             {
-                if (entry == null || !canSpawn(entry))
+                if (entry == null || !entry.Enabled || !canSpawn(entry))
                     continue;
 
                 roll -= entry.Weight;

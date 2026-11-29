@@ -132,15 +132,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Forge_World
+      name: Furnace
       rect:
         serializedVersion: 2
         x: 512
         y: 512
-        width: 512
-        height: 512
-      alignment: 9
-      pivot: {x: 0.25, y: 0.25}
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -347,7 +347,7 @@ TextureImporter:
       Chest_World: -67420636
       Door_Closed_World: 2078231749
       Door_Open_World: 1783058623
-      Forge_World: 1025090947
+      Furnace: 1025090947
       Mushroom_Sprite: 513539437
       Torch_Bg: -227786942
       Torch_Floor: -144446906

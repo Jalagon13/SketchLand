@@ -43,14 +43,17 @@ namespace SketchLand
         [SerializeField] private bool _requireOpenBackground;
         [Tooltip("Only spawn on the outdoor ground, with no solid foreground roof above the spawn column.")]
         [SerializeField] private bool _requireSkyAccess;
+        [SerializeField, Tooltip("Include this entry in natural spawning.")]
+        private bool _enabled = true;
 
+        public bool Enabled => _enabled;
         public bool RequireSkyAccess => _requireSkyAccess;
         public CharacterSpawnLocation SpawnLocation => _spawnLocation;
 
         public bool CanSpawn(WorldZone zone, DayPhase phase, bool openBackground)
         {
             SpawnPhases allowed = zone.AllowsNaturalDaylight ? _surfacePhases : _undergroundPhases;
-            return _character != null && _weight > 0f && (!_requireOpenBackground || openBackground)
+            return _enabled && _character != null && _weight > 0f && (!_requireOpenBackground || openBackground)
                 && (allowed & (SpawnPhases)(1 << (int)phase)) != 0;
         }
 

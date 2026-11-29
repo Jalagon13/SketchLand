@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e3e6628b84a1d44278cce9fcc7e7ef62, type: 3}
-  m_Name: TC_Forge
+  m_Name: TC_Furnace
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.SpriteTileConfigSO
   <RequiredHarvestType>k__BackingField: 1
   <BaseStrikesToBreak>k__BackingField: 2
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0
-  <Size>k__BackingField: {x: 2, y: 2}
+  <Size>k__BackingField: {x: 1, y: 1}
   <TileHitSFX>k__BackingField:
     Guid:
       Data1: 385692146

@@ -15,6 +15,7 @@ namespace SketchLand
 
         private RabbitHopVisuals _visuals;
         private float _idleTimeRemaining;
+        private float _hopHorizontalSpeed;
         private bool _isAirborne;
 
         public override CharacterRootState CreateInstance()
@@ -43,17 +44,27 @@ namespace SketchLand
         {
             if (!_ctx.IsServer) return;
 
-            if (_ctx.CollisionResult.TouchingBottom && _ctx.Velocity.y <= 0f && !_ctx.IsKnockedBack)
+            if (_ctx.IsKnockedBack)
+            {
+                _hopHorizontalSpeed = 0f;
+            }
+            else if (_ctx.CollisionResult.TouchingBottom && _ctx.Velocity.y <= 0f)
             {
                 _ctx.Velocity.x = 0f;
                 _idleTimeRemaining -= fixedDeltaTime;
                 if (_idleTimeRemaining <= 0f)
                 {
                     float direction = ChooseHopDirection();
-                    _ctx.Velocity = new Vector2(direction * _ctx.Data.BaseSpeed, _jumpSpeed);
+                    _hopHorizontalSpeed = direction * _ctx.Data.BaseSpeed;
+                    _ctx.Velocity = new Vector2(_hopHorizontalSpeed, _jumpSpeed);
                     _visuals?.Face(direction);
                     return;
                 }
+            }
+            else if (_hopHorizontalSpeed != 0f)
+            {
+                // Retry sideways movement after a wall cancels it so the hop can clear the ledge.
+                _ctx.Velocity.x = _hopHorizontalSpeed;
             }
 
             _ctx.ApplyGravity(fixedDeltaTime);
@@ -70,6 +81,7 @@ namespace SketchLand
             _visuals?.SetAirborne(isAirborne);
             if (isAirborne) return;
 
+            _hopHorizontalSpeed = 0f;
             _idleTimeRemaining = UnityEngine.Random.Range(_minIdleTime, _maxIdleTime);
             if (!_ctx.IsKnockedBack)
                 _ctx.Velocity.x = 0f;

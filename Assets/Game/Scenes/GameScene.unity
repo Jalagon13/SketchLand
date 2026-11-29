@@ -2835,6 +2835,7 @@ MonoBehaviour:
     _spawnLocation: 0
     _requireOpenBackground: 1
     _requireSkyAccess: 0
+    _enabled: 1
   - _character: {fileID: 11400000, guid: e8ced5de931fd400da6f4da2853b1d16, type: 2}
     _weight: 0.4
     _surfacePhases: 7
@@ -2842,6 +2843,7 @@ MonoBehaviour:
     _spawnLocation: 0
     _requireOpenBackground: 1
     _requireSkyAccess: 1
+    _enabled: 0
   - _character: {fileID: 11400000, guid: e0524bfc9bbc8440991875cb8dab0a36, type: 2}
     _weight: 1
     _surfacePhases: 8
@@ -2849,6 +2851,7 @@ MonoBehaviour:
     _spawnLocation: 1
     _requireOpenBackground: 1
     _requireSkyAccess: 1
+    _enabled: 1
 --- !u!114 &653184667
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5654,10 +5657,14 @@ MonoBehaviour:
     _amount: 1
   - _ingredient: {fileID: 11400000, guid: 56e413806c6d64ffa868bcf95d2c3967, type: 2}
     _amount: 1
-  - _ingredient: {fileID: 11400000, guid: e7abd829c61264bd08d0508539b98356, type: 2}
-    _amount: 1
-  - _ingredient: {fileID: 11400000, guid: dbcbcd20bffa749e2920a1db8a6a1792, type: 2}
-    _amount: 123
+  - _ingredient: {fileID: 11400000, guid: 6f393675a7658455ca34e97ac758ccee, type: 2}
+    _amount: 22
+  - _ingredient: {fileID: 11400000, guid: 7c88a6e8135fd491198a7ef38abd39b0, type: 2}
+    _amount: 22
+  - _ingredient: {fileID: 11400000, guid: 81a74ab6b5b314aa5a95260481a734d8, type: 2}
+    _amount: 555
+  - _ingredient: {fileID: 11400000, guid: a76ba1086b24840afb1ba423bb9128b3, type: 2}
+    _amount: 22
 --- !u!114 &1178486984
 MonoBehaviour:
   m_ObjectHideFlags: 0
