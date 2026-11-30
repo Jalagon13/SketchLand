@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe0e4c828bd83465e82ab75a6c973b41, type: 3}
   m_Name: DefaultWorldPreset
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.WorldGenPipelineSO
-  UseRandomSeed: 0
+  UseRandomSeed: 1
   Seed: 0
   GenColumnsPerFrame: 50
   Width: 1600
@@ -31,6 +31,7 @@ MonoBehaviour:
   - rid: 2783294373672517731
   - rid: 2783294373672517735
   - rid: 2783294373672517732
+  - rid: 2417915780188864747
   - rid: 2783294373672517734
   - rid: 2783294373672517733
   - rid: 2417915422396383457
@@ -50,6 +51,17 @@ MonoBehaviour:
         RunStep: 1
         _mushroom: {fileID: 11400000, guid: 250906ebaf81a4de885dee5cc1e56a2e, type: 2}
         _placementChance: 0.15
+    - rid: 2417915780188864747
+      type: {class: RavineGenStep, ns: SketchLand, asm: Assembly-CSharp}
+      data:
+        RunStep: 1
+        _minCount: 7
+        _maxCount: 10
+        _minDepth: 70
+        _maxDepth: 140
+        _minWidth: 8
+        _maxWidth: 12
+        _spawnClearance: 40
     - rid: 2783294373672517730
       type: {class: SurfaceHeightMapStep, ns: SketchLand, asm: Assembly-CSharp}
       data:
