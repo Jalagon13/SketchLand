@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe0e4c828bd83465e82ab75a6c973b41, type: 3}
   m_Name: DefaultWorldPreset
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.WorldGenPipelineSO
-  UseRandomSeed: 1
+  UseRandomSeed: 0
   Seed: 0
   GenColumnsPerFrame: 50
   Width: 1600
@@ -61,7 +61,7 @@ MonoBehaviour:
         _maxDepth: 140
         _minWidth: 8
         _maxWidth: 12
-        _spawnClearance: 40
+        _spawnClearance: 30
     - rid: 2783294373672517730
       type: {class: SurfaceHeightMapStep, ns: SketchLand, asm: Assembly-CSharp}
       data:
@@ -106,7 +106,16 @@ MonoBehaviour:
       type: {class: CaveGenStep, ns: SketchLand, asm: Assembly-CSharp}
       data:
         RunStep: 1
-        _scale: 3
-        _frequency: 0.35
-        _caveThreshold: 0.6
-        _surfaceCaveThreshold: 0.85
+        _tunnelScale: {x: 54, y: 34}
+        _tunnelBand: 0.06
+        _junctionTightening: 0.85
+        _junctionMinWidth: 14
+        _turbulenceStrength: 15
+        _turbulenceScale: 30
+        _turbulenceOctaves: 3
+        _chamberMaxSize: {x: 30, y: 15}
+        _chamberSpacing: 40
+        _chamberChance: 0.65
+        _chamberRoughness: 0.32
+        _surfaceCover: 6
+        _surfaceTaperDepth: 24

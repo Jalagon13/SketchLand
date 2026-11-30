@@ -5526,6 +5526,10 @@ MonoBehaviour:
     _amount: 999
   - _ingredient: {fileID: 11400000, guid: 81a74ab6b5b314aa5a95260481a734d8, type: 2}
     _amount: 999
+  - _ingredient: {fileID: 11400000, guid: e7abd829c61264bd08d0508539b98356, type: 2}
+    _amount: 1
+  - _ingredient: {fileID: 11400000, guid: dbcbcd20bffa749e2920a1db8a6a1792, type: 2}
+    _amount: 333
 --- !u!114 &1178486984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9571,7 +9575,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51cdf8c1b5c244ce08d3e4b8e345a306, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.LightManager
-  _showLight: 1
+  _showLight: 0
   _fullBrightness: 10
   _extraLightmapPadding: 8
   _lightCellsPerTile: 1
