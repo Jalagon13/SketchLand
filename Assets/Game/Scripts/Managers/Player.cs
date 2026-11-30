@@ -67,7 +67,8 @@ namespace SketchLand
 
         private void Update()
         {
-            if (!WorldManager.Instance.IsWorldReady || Character == null) return;
+            if (!WorldManager.Instance.IsWorldReady || Character == null || GameInput.Instance.IsGameplayInputBlocked)
+                return;
 
             // If player is not dead and is holding down move input keep updating desired direction with it
             if (Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
@@ -104,6 +105,30 @@ namespace SketchLand
             RespawnPoint = spawnPosition;
             _hasInitialSpawn = true;
         }
+
+#if UNITY_EDITOR
+        internal bool TryDebugTeleport(Vector2Int cell)
+        {
+            if (Character == null || Character.Health.CurrentLifeState.Value != LifeState.Alive)
+                return false;
+
+            // Put the player's feet in the selected cell so the first open tile above a floor is usable.
+            Vector3 destination = new(cell.x + 0.5f, cell.y + Character.ColliderSize.y * 0.5f,
+                Character.transform.position.z);
+            if (!WorldManager.Instance.IsSpawnAreaClear(destination, Character.ColliderSize)) return false;
+
+            Character.Velocity = Vector2.zero;
+            Character.DesiredDirection = Vector2.zero;
+            Character.ClearKnockback();
+            Character.ResetFallTracking();
+            JumpPressed = false;
+            if (Character.TryGetComponent(out ClientNetworkTransform networkTransform) && networkTransform.IsSpawned)
+                networkTransform.Teleport(destination, Character.transform.rotation, Character.transform.localScale);
+            else
+                Character.transform.position = destination;
+            return true;
+        }
+#endif
 
         public void BindCharacter(ServerCharacter character)
         {

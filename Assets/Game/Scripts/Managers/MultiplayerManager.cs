@@ -11,6 +11,7 @@ namespace SketchLand
         public static MultiplayerManager Instance { get; private set; }
 
         private readonly Dictionary<ulong, ServerCharacter> _clientCharacters = new();
+        private NetworkManager _session;
 
         private void Awake() 
         {
@@ -25,6 +26,11 @@ namespace SketchLand
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= HandleNetworkLoad;
+            if (_session == null) return;
+
+            _session.OnClientConnectedCallback -= OnClientConnected;
+            _session.OnClientDisconnectCallback -= OnClientDisconnected;
+            _session = null;
         }
 
         private void HandleNetworkLoad(Scene arg0, LoadSceneMode arg1)
@@ -32,11 +38,9 @@ namespace SketchLand
             if (arg0.name != Loader.Scene.GameScene.ToString()) return;
             if (NetworkManager.Singleton == null || NetworkManager.Singleton.IsListening) return;
             
-            NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
-            NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
-            
-            NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnected;
-            NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnected;
+            _session = NetworkManager.Singleton;
+            _session.OnClientConnectedCallback += OnClientConnected;
+            _session.OnClientDisconnectCallback += OnClientDisconnected;
 
             if (Loader.IsHost)
             {

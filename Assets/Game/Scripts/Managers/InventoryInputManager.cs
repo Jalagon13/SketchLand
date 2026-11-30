@@ -81,7 +81,8 @@ namespace SketchLand
 
         private bool CanAct()
         {
-            return WorldManager.Instance.IsWorldReady && Player.Instance.Character != null
+            return !GameInput.Instance.IsGameplayInputBlocked
+                && WorldManager.Instance.IsWorldReady && Player.Instance.Character != null
                 && Player.Instance.Character.Health.CurrentLifeState.Value != LifeState.Dead;
         }
 

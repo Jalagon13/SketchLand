@@ -18,6 +18,7 @@ MonoBehaviour:
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0
   <Size>k__BackingField: {x: 1, y: 1}
+  mapColor: {r: 0.729412, g: 0.776471, b: 0.847059, a: 1}
   <TileHitSFX>k__BackingField:
     Guid:
       Data1: 385692146

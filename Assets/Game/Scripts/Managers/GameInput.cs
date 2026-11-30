@@ -26,7 +26,28 @@ namespace SketchLand
         public bool PrimaryActionHeld { get; private set; }
         public bool SecondaryActionHeld { get; private set; }
 
+        public bool IsGameplayInputBlocked { get; private set; }
+
         private PlayerInput _playerInput;
+
+#if UNITY_EDITOR
+        internal void SetGameplayInputBlocked(bool blocked)
+        {
+            if (IsGameplayInputBlocked == blocked) return;
+
+            IsGameplayInputBlocked = blocked;
+            if (blocked)
+            {
+                _playerInput.Disable();
+                MoveInput = Vector2.zero;
+                JumpHold = SprintHeld = PrimaryActionHeld = SecondaryActionHeld = false;
+            }
+            else
+            {
+                _playerInput.Enable();
+            }
+        }
+#endif
 
         private void Awake()
         {
@@ -82,6 +103,7 @@ namespace SketchLand
             _playerInput.UI.TogglePauseMenu.started -= PlayerInput_OnTogglePauseMenu;
 
             _playerInput.Disable();
+            _playerInput.Dispose();
         }
 
         private void GameInput_OnThrowItem(InputAction.CallbackContext context)

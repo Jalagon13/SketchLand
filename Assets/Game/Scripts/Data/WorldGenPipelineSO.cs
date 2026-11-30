@@ -29,11 +29,11 @@ namespace SketchLand
         [SerializeReference]
         public List<WorldGenStep> Steps = new();
 
-        public IEnumerator RunGenPipelineRoutine(Action<WorldGenContext> onComplete, Action<float, string> onProgress = null)
+        public IEnumerator RunGenPipelineRoutine(Action<WorldGenContext> onComplete, Action<float, string> onProgress = null, int? seedOverride = null)
         {
             Debug.Log($"[WorldGen] Generation Started");
         
-            int actualSeed = UseRandomSeed ? UnityEngine.Random.Range(0, 100000) : Seed;
+            int actualSeed = seedOverride ?? (UseRandomSeed ? UnityEngine.Random.Range(0, 100000) : Seed);
             var context = new WorldGenContext(Width, Height, actualSeed, UndergroundBottomLevel, GenColumnsPerFrame, RoughSurfaceHeight, ResolveZones());
 
             for (int i = 0; i < Steps.Count; i++)

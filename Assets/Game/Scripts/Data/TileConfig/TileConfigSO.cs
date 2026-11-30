@@ -15,6 +15,11 @@ namespace SketchLand
         [field: SerializeField] public bool IsSolid { get; private set; } = true;
         [field: SerializeField] public Vector2Int Size { get; private set; } = new(1, 1);
 
+        [SerializeField, ColorUsage(false)]
+        [Tooltip("Solid color for this tile on the world generation debug map.")]
+        private Color mapColor = new(0.68f, 0.68f, 0.68f);
+        public Color MapColor => mapColor;
+
         public static event System.Action VisualsChanged; // Lets the renderer refresh when an asset is edited in the Inspector.
 
         protected virtual void OnValidate()
