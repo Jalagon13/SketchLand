@@ -9575,7 +9575,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51cdf8c1b5c244ce08d3e4b8e345a306, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.LightManager
-  _showLight: 0
+  _showLight: 1
   _fullBrightness: 10
   _extraLightmapPadding: 8
   _lightCellsPerTile: 1

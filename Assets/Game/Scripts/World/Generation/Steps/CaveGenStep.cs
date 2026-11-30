@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SketchLand
@@ -14,6 +15,8 @@ namespace SketchLand
         private float _tunnelBand = 0.066f;
         [SerializeField, Range(0f, 1f), Tooltip("Higher values make winding tunnels favor longer sideways runs. Zero uses the original layout. Ravines are controlled by their own step.")]
         private float _horizontalBias;
+        [SerializeField, Range(0f, 1f), Tooltip("Makes some passages taper into solid rock. Higher values create more dead ends at all depths. Zero uses the original layout.")]
+        private float _deadEndStrength;
 
         [Header("Natural Junctions")]
         [SerializeField, Range(0f, 1f), Tooltip("Tightens broad openings in the ridge network. Zero uses the original tunnel layout. Higher values trim more from wide junctions and pockets.")]
@@ -34,10 +37,22 @@ namespace SketchLand
         private Vector2Int _chamberMaxSize = new(20, 12);
         [SerializeField, Min(1), Tooltip("Nominal spacing between chamber locations in tiles. Increase this to spread them farther apart.")]
         private int _chamberSpacing = 50;
-        [SerializeField, Range(0f, 1f), Tooltip("Chance to try adding a chamber at each location. Zero gives only ridge tunnels.")]
+        [SerializeField, Range(0f, 1f), Tooltip("Chance to try adding a tunnel chamber at each location. Zero disables tunnel chambers.")]
         private float _chamberChance = 0.65f;
         [SerializeField, Range(0f, 0.65f), Tooltip("How strongly the chamber outline is cut inward by noise. Zero gives smooth walls.")]
         private float _chamberRoughness = 0.32f;
+
+        [Header("Cheese Caves")]
+        [SerializeField, Range(0f, 1f), Tooltip("Chance to look for a cheese cave location in each part of the underground. Pockets leave a tile between themselves and other openings carved by this step. Zero disables cheese caves.")]
+        private float _cheeseCaveChance = 0.45f;
+        [SerializeField, Min(1), Tooltip("Nominal distance in tiles between candidate locations. Larger caves automatically get enough space to fit.")]
+        private int _cheeseCaveSpacing = 58;
+        [SerializeField, Tooltip("Minimum width (X) and height (Y) in tiles. Each dimension must be at least 3 tiles.")]
+        private Vector2Int _cheeseCaveMinSize = new(14, 9);
+        [SerializeField, Tooltip("Maximum width (X) and height (Y) in tiles. Each dimension is at least its matching minimum.")]
+        private Vector2Int _cheeseCaveMaxSize = new(26, 16);
+        [SerializeField, Range(0f, 1f), Tooltip("Makes cave walls more irregular and asymmetrical. Zero makes smooth oval pockets.")]
+        private float _cheeseCaveRuggedness = 0.65f;
 
         [Header("Surface")]
         [SerializeField, Min(0), Tooltip("Number of tiles at the top of each terrain column protected from cave carving. Ravines can still reach the caves.")]
@@ -56,6 +71,8 @@ namespace SketchLand
             int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
             int surfaceCover = Mathf.Max(0, _surfaceCover);
             var carveTop = new int[ctx.Width];
+            var caveOpenings = new bool[ctx.Width, ctx.Height];
+            var pinched = _deadEndStrength > 0f ? new bool[ctx.Width, ctx.Height] : null;
             float tightening = Mathf.Clamp01(_junctionTightening);
             var ridgeDistances = tightening > 0f ? new float[ctx.Width, ctx.Height] : null;
             var clearance = tightening > 0f ? new int[ctx.Width + 2, ctx.Height + 2] : null;
@@ -68,16 +85,19 @@ namespace SketchLand
                 for (int y = 0; y <= top; y++)
                 {
                     float ridgeDistance = RidgeDistance(sampleX, y * horizontalStretch, sampleScale, ridgeOffset);
-                    float band = TunnelBandAtDepth(top - y);
+                    float openness = PassageOpenness(x, y, ridgeOffset);
+                    float band = TunnelBandAtDepth(top - y) * openness;
+                    if (pinched != null)
+                        pinched[x, y] = openness < 1f;
                     if (ridgeDistances != null)
                     {
                         ridgeDistances[x, y] = ridgeDistance;
-                        if (ridgeDistance <= band)
+                        if (band > 0f && ridgeDistance <= band)
                             clearance[x + 1, y + 1] = UnreachedDistance;
                     }
-                    else if (ridgeDistance <= band)
+                    else if (band > 0f && ridgeDistance <= band)
                     {
-                        ctx.FgGrid[x, y] = TileData.Air;
+                        caveOpenings[x, y] = true;
                     }
                 }
 
@@ -85,9 +105,41 @@ namespace SketchLand
             }
 
             if (clearance != null)
-                yield return CarveTightenedTunnels(ctx, carveTop, ridgeDistances, clearance, tightening, columnsPerFrame);
+                yield return CarveTightenedTunnels(ctx, carveTop, ridgeDistances, clearance, caveOpenings, ridgeOffset, tightening, columnsPerFrame);
 
-            if (_chamberChance <= 0f || ctx.Width == 0 || ctx.Height == 0) yield break;
+            if (ctx.Width == 0 || ctx.Height == 0) yield break;
+            int topOfTerrain = Mathf.Max(carveTop);
+
+            if (_chamberChance > 0f)
+                yield return CarveChambers(ctx, carveTop, topOfTerrain, ridgeDistances, caveOpenings, ridgeOffset, sampleScale, horizontalStretch);
+
+            // Use the original footprints for cheese placement so rounding an ending
+            // does not shift an independent cheese cave to a new location.
+            var cheeseExclusions = pinched != null && _cheeseCaveChance > 0f
+                ? (bool[,])caveOpenings.Clone()
+                : caveOpenings;
+            int fastColumnsPerFrame = Mathf.Max(columnsPerFrame, 128);
+            if (pinched != null)
+                yield return CleanPinchedPassages(caveOpenings, pinched, fastColumnsPerFrame);
+
+            for (int x = 0; x < ctx.Width; x++)
+            {
+                for (int y = 0; y <= carveTop[x]; y++)
+                    if (caveOpenings[x, y])
+                        ctx.FgGrid[x, y] = TileData.Air;
+
+                if ((x + 1) % fastColumnsPerFrame == 0) yield return null;
+            }
+
+            if (_cheeseCaveChance > 0f)
+                yield return CarveCheeseCaves(ctx, carveTop, topOfTerrain, cheeseExclusions);
+        }
+
+        private IEnumerator CarveChambers(WorldGenContext ctx, int[] carveTop, int topOfTerrain,
+            float[,] ridgeDistances, bool[,] caveOpenings, Vector2 ridgeOffset, Vector2 sampleScale, float horizontalStretch)
+        {
+            int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
+            float inverseHorizontalStretch = 1f / horizontalStretch;
 
             // Fit the chamber inside its own cell so even at full chance, chambers cannot merge
             // into a larger room by overlapping each other.
@@ -95,7 +147,6 @@ namespace SketchLand
             int maxHeight = Mathf.Clamp(_chamberMaxSize.y, 1, ctx.Height);
             int stepX = Mathf.Max(_chamberSpacing, maxWidth + 2);
             int stepY = Mathf.Max(_chamberSpacing, maxHeight + 2);
-            int topOfTerrain = Mathf.Max(carveTop);
             var chamberRandom = new System.Random(ctx.Seed ^ 0x3A720B45);
             int nextYield = columnsPerFrame;
 
@@ -130,9 +181,9 @@ namespace SketchLand
                             : RidgeDistance(x * inverseHorizontalStretch, y * horizontalStretch, sampleScale, ridgeOffset);
                         if (ridgeDistance > TunnelBandAtDepth(depth)) continue;
 
-                        // Keep the existing anchor choice if tightening has narrowed this chamber's entrance.
-                        if (ctx.FgGrid[x, y].IsAir)
-                            CarveChamber(ctx, carveTop, x, y, radiusX, radiusY, ridgeOffset);
+                        // Keep the existing anchor choice if tightening or a dead end has closed the entrance.
+                        if (caveOpenings[x, y])
+                            CarveChamber(carveTop, caveOpenings, x, y, radiusX, radiusY, ridgeOffset);
                         break;
                     }
                 }
@@ -145,12 +196,129 @@ namespace SketchLand
             }
         }
 
+        private IEnumerator CarveCheeseCaves(WorldGenContext ctx, int[] carveTop, int topOfTerrain, bool[,] caveOpenings)
+        {
+            int minWidth = Mathf.Max(3, _cheeseCaveMinSize.x);
+            int minHeight = Mathf.Max(3, _cheeseCaveMinSize.y);
+            if (minWidth > ctx.Width - 2 || minHeight > topOfTerrain - 1) yield break;
+
+            int maxWidth = Mathf.Clamp(_cheeseCaveMaxSize.x, minWidth, ctx.Width - 2);
+            int maxHeight = Mathf.Clamp(_cheeseCaveMaxSize.y, minHeight, topOfTerrain - 1);
+            int stepX = Mathf.Max(maxWidth + 2, Mathf.Min(_cheeseCaveSpacing, ctx.Width));
+            int stepY = Mathf.Max(maxHeight + 2, Mathf.Min(_cheeseCaveSpacing, topOfTerrain + 1));
+            int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
+            int nextYield = columnsPerFrame;
+            var random = new System.Random(ctx.Seed ^ 0x4F612D83);
+            var footprint = new List<Vector2Int>();
+            const int placementAttempts = 24;
+
+            // A jittered grid spreads candidates across all depths. Each footprint fits inside
+            // its own cell, with a rock margin to keep adjacent cheese caves from merging.
+            for (int cellX = 0; cellX < ctx.Width; cellX += stepX)
+            {
+                int cellWidth = Mathf.Min(stepX, ctx.Width - cellX) - 2;
+                if (cellWidth < minWidth) break;
+                for (int cellY = 0; cellY <= topOfTerrain; cellY += stepY)
+                {
+                    var cellRandom = new System.Random(random.Next());
+                    if (cellRandom.NextDouble() >= _cheeseCaveChance) continue;
+
+                    int cellHeight = Mathf.Min(stepY, topOfTerrain + 1 - cellY) - 2;
+                    if (cellHeight < minHeight) continue;
+
+                    int width = cellRandom.Next(minWidth, Mathf.Min(maxWidth, cellWidth) + 1);
+                    int height = cellRandom.Next(minHeight, Mathf.Min(maxHeight, cellHeight) + 1);
+                    BuildCheeseCaveFootprint(width, height, cellRandom, footprint);
+
+                    for (int attempt = 0; attempt < placementAttempts; attempt++)
+                    {
+                        int x = cellX + cellRandom.Next(1, cellWidth - width + 2);
+                        int top = cellY + cellHeight;
+                        for (int column = x; column < x + width; column++)
+                            top = Mathf.Min(top, carveTop[column]);
+                        if (top - cellY < height) continue;
+
+                        int y = cellRandom.Next(cellY + 1, top - height + 2);
+                        if (!HasClearCaveBorder(caveOpenings, footprint, x, y)) continue;
+
+                        foreach (Vector2Int tile in footprint)
+                        {
+                            caveOpenings[x + tile.x, y + tile.y] = true;
+                            ctx.FgGrid[x + tile.x, y + tile.y] = TileData.Air;
+                        }
+                        break;
+                    }
+                }
+
+                if (cellX + stepX >= nextYield)
+                {
+                    nextYield = cellX + stepX + columnsPerFrame;
+                    yield return null;
+                }
+            }
+        }
+
+        private void BuildCheeseCaveFootprint(int width, int height, System.Random random, List<Vector2Int> footprint)
+        {
+            footprint.Clear();
+            float ruggedness = Mathf.Clamp01(_cheeseCaveRuggedness);
+            int centerX = CheeseCaveCenter(width, ruggedness, random);
+            int centerY = CheeseCaveCenter(height, ruggedness, random);
+            float offsetX = (float)random.NextDouble() * 1024f;
+            float offsetY = (float)random.NextDouble() * 1024f;
+
+            for (int x = 0; x < width; x++)
+            {
+                float dx = (x - centerX) / (float)(x < centerX ? centerX : width - 1 - centerX);
+                for (int y = 0; y < height; y++)
+                {
+                    float dy = (y - centerY) / (float)(y < centerY ? centerY : height - 1 - centerY);
+                    float distanceSquared = dx * dx + dy * dy;
+                    float radiusSquared = 1f;
+                    if (ruggedness > 0f && dx != 0f && dy != 0f)
+                    {
+                        // Vary the radius along the contour. The four cardinal points stay
+                        // in place so ruggedness cannot change the chosen width and height.
+                        float distance = Mathf.Sqrt(distanceSquared);
+                        float u = dx / distance;
+                        float v = dy / distance;
+                        float lobes = Mathf.PerlinNoise(offsetX + u * 1.35f, offsetY + v * 1.35f) - 0.5f;
+                        float detail = Mathf.PerlinNoise(offsetY + u * 4.6f, offsetX + v * 4.6f) - 0.5f;
+                        float fade = Mathf.Clamp01(4f * Mathf.Abs(u * v));
+                        radiusSquared += ruggedness * fade * (lobes * 1.1f + detail * 0.45f);
+                    }
+
+                    if (distanceSquared <= radiusSquared)
+                        footprint.Add(new Vector2Int(x, y));
+                }
+            }
+        }
+
+        private static bool HasClearCaveBorder(bool[,] caveOpenings, List<Vector2Int> footprint, int x, int y)
+        {
+            // Check one tile around the shape, including diagonals, against this step's openings.
+            foreach (Vector2Int tile in footprint)
+            {
+                for (int column = x + tile.x - 1; column <= x + tile.x + 1; column++)
+                    for (int row = y + tile.y - 1; row <= y + tile.y + 1; row++)
+                        if (caveOpenings[column, row]) return false;
+            }
+
+            return true;
+        }
+
+        private static int CheeseCaveCenter(int size, float ruggedness, System.Random random)
+        {
+            float center = 0.5f + ((float)random.NextDouble() - 0.5f) * 0.25f * ruggedness;
+            return Mathf.Clamp(Mathf.RoundToInt((size - 1) * center), 1, size - 2);
+        }
+
         // Distance is measured in thirds of a tile, with diagonal steps approximated by four.
         private const int UnreachedDistance = int.MaxValue / 2;
         private const int DistancePerTile = 3;
 
         private IEnumerator CarveTightenedTunnels(WorldGenContext ctx, int[] carveTop, float[,] ridgeDistances,
-            int[,] clearance, float tightening, int columnsPerFrame)
+            int[,] clearance, bool[,] caveOpenings, Vector2 ridgeOffset, float tightening, int columnsPerFrame)
         {
             int maxWidth = Mathf.Max(4, Mathf.Min(ctx.Width, ctx.Height) + 2);
             int minWidth = Mathf.Clamp(_junctionMinWidth, 4, maxWidth);
@@ -172,16 +340,88 @@ namespace SketchLand
 
             for (int x = 0; x < ctx.Width; x++)
             {
-                for (int y = 0; y <= carveTop[x]; y++)
+                int top = carveTop[x];
+                for (int y = 0; y <= top; y++)
                 {
                     float influence = Mathf.InverseLerp(fadeDistance, radiusDistance, clearance[x + 1, y + 1]);
-                    float band = TunnelBandAtDepth(carveTop[x] - y);
-                    if (ridgeDistances[x, y] <= band * (1f - influence * tightening * 0.4f))
-                        ctx.FgGrid[x, y] = TileData.Air;
+                    float band = TunnelBandAtDepth(top - y) * PassageOpenness(x, y, ridgeOffset);
+                    if (band > 0f && ridgeDistances[x, y] <= band * (1f - influence * tightening * 0.4f))
+                        caveOpenings[x, y] = true;
                 }
 
                 if ((x + 1) % fastColumnsPerFrame == 0) yield return null;
             }
+        }
+
+        private static IEnumerator CleanPinchedPassages(bool[,] caveOpenings, bool[,] pinched, int columnsPerFrame)
+        {
+            int width = caveOpenings.GetLength(0);
+            int height = caveOpenings.GetLength(1);
+            var tiles = new List<Vector2Int>();
+
+            // Keep pinched tiles only where they belong to a two-by-two opening. This trims
+            // pointed tips and closes cracks too short for the player to fit through.
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                    if (pinched[x, y] && caveOpenings[x, y] && !HasTwoByTwoOpening(caveOpenings, x, y, width, height))
+                        tiles.Add(new Vector2Int(x, y));
+
+                if ((x + 1) % columnsPerFrame == 0) yield return null;
+            }
+            foreach (Vector2Int tile in tiles)
+                caveOpenings[tile.x, tile.y] = false;
+
+            // A small isolated patch can still contain a two-by-two opening. Close it only
+            // if the whole patch was affected by pinching.
+            const int maxFragmentTiles = 8;
+            var visited = new bool[width, height];
+            void Visit(int x, int y)
+            {
+                if (x < 0 || x >= width || y < 0 || y >= height || visited[x, y] || !caveOpenings[x, y]) return;
+                visited[x, y] = true;
+                tiles.Add(new Vector2Int(x, y));
+            }
+
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    if (!pinched[x, y] || !caveOpenings[x, y] || visited[x, y]) continue;
+
+                    tiles.Clear();
+                    Visit(x, y);
+                    bool entirelyPinched = true;
+                    for (int i = 0; i < tiles.Count; i++)
+                    {
+                        Vector2Int tile = tiles[i];
+                        entirelyPinched &= pinched[tile.x, tile.y];
+                        Visit(tile.x - 1, tile.y);
+                        Visit(tile.x + 1, tile.y);
+                        Visit(tile.x, tile.y - 1);
+                        Visit(tile.x, tile.y + 1);
+
+                        if ((i + 1) % 8192 == 0) yield return null;
+                    }
+
+                    if (entirelyPinched && tiles.Count <= maxFragmentTiles)
+                        foreach (Vector2Int tile in tiles)
+                            caveOpenings[tile.x, tile.y] = false;
+                }
+
+                if ((x + 1) % columnsPerFrame == 0) yield return null;
+            }
+        }
+
+        private static bool HasTwoByTwoOpening(bool[,] openings, int x, int y, int width, int height)
+        {
+            for (int left = Mathf.Max(0, x - 1); left <= x && left + 1 < width; left++)
+                for (int bottom = Mathf.Max(0, y - 1); bottom <= y && bottom + 1 < height; bottom++)
+                    if (openings[left, bottom] && openings[left + 1, bottom]
+                        && openings[left, bottom + 1] && openings[left + 1, bottom + 1])
+                        return true;
+
+            return false;
         }
 
         private static IEnumerator MeasureDistance(int[,] distance, int width, int height, int columnsPerFrame)
@@ -215,6 +455,16 @@ namespace SketchLand
         {
             if (_surfaceTaperDepth <= 0 || depth >= _surfaceTaperDepth) return _tunnelBand;
             return _tunnelBand * Mathf.Lerp(0.45f, 1f, depth / (float)_surfaceTaperDepth);
+        }
+
+        private float PassageOpenness(int x, int y, Vector2 offset)
+        {
+            if (_deadEndStrength <= 0f) return 1f;
+
+            // Coherent patches pinch off neighbouring passages together using the same cutoff at every depth.
+            float cutoff = Mathf.Lerp(-0.08f, 0.53f, _deadEndStrength);
+            float noise = Mathf.PerlinNoise(offset.y + 149.2f + x / 59f, offset.x + 91.7f + y / 49f);
+            return Mathf.SmoothStep(0f, 1f, (noise - cutoff) / 0.18f);
         }
 
         private float RidgeDistance(float x, float y, Vector2 sampleScale, Vector2 offset)
@@ -254,7 +504,7 @@ namespace SketchLand
                 offset.y + 0.6f * ridgeX + 0.8f * ridgeY) - 0.5f);
         }
 
-        private void CarveChamber(WorldGenContext ctx, int[] carveTop, int centerX, int centerY,
+        private void CarveChamber(int[] carveTop, bool[,] caveOpenings, int centerX, int centerY,
             float radiusX, float radiusY, Vector2 offset)
         {
             int minX = Mathf.CeilToInt(centerX - radiusX);
@@ -273,9 +523,10 @@ namespace SketchLand
                     if (distanceSquared >= 1f) continue;
 
                     float noise = Mathf.PerlinNoise(x * 0.17f + offset.y, y * 0.17f + offset.x);
-                    float radius = 1f - _chamberRoughness * Mathf.Clamp01(noise);
+                    // Keep chambers from punching through the rock at a dead end.
+                    float radius = (1f - _chamberRoughness * Mathf.Clamp01(noise)) * PassageOpenness(x, y, offset);
                     if (distanceSquared < radius * radius)
-                        ctx.FgGrid[x, y] = TileData.Air;
+                        caveOpenings[x, y] = true;
                 }
             }
         }

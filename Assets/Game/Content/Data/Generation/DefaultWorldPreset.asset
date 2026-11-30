@@ -55,8 +55,8 @@ MonoBehaviour:
       type: {class: RavineGenStep, ns: SketchLand, asm: Assembly-CSharp}
       data:
         RunStep: 1
-        _minCount: 7
-        _maxCount: 10
+        _minCount: 8
+        _maxCount: 11
         _minDepth: 70
         _maxDepth: 140
         _minWidth: 8
@@ -109,6 +109,7 @@ MonoBehaviour:
         _tunnelScale: {x: 54, y: 34}
         _tunnelBand: 0.065
         _horizontalBias: 0.15
+        _deadEndStrength: 0.4
         _junctionTightening: 0.875
         _junctionMinWidth: 14
         _turbulenceStrength: 15
@@ -118,5 +119,10 @@ MonoBehaviour:
         _chamberSpacing: 40
         _chamberChance: 0.65
         _chamberRoughness: 0.32
+        _cheeseCaveChance: 0.45
+        _cheeseCaveSpacing: 47
+        _cheeseCaveMinSize: {x: 14, y: 9}
+        _cheeseCaveMaxSize: {x: 26, y: 16}
+        _cheeseCaveRuggedness: 0.65
         _surfaceCover: 6
         _surfaceTaperDepth: 24
