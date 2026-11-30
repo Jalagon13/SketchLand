@@ -107,13 +107,14 @@ MonoBehaviour:
       data:
         RunStep: 1
         _tunnelScale: {x: 54, y: 34}
-        _tunnelBand: 0.06
-        _junctionTightening: 0.85
+        _tunnelBand: 0.065
+        _horizontalBias: 0.15
+        _junctionTightening: 0.875
         _junctionMinWidth: 14
         _turbulenceStrength: 15
         _turbulenceScale: 30
         _turbulenceOctaves: 3
-        _chamberMaxSize: {x: 30, y: 15}
+        _chamberMaxSize: {x: 25, y: 18}
         _chamberSpacing: 40
         _chamberChance: 0.65
         _chamberRoughness: 0.32

@@ -12,6 +12,8 @@ namespace SketchLand
         private Vector2 _tunnelScale = new(54f, 34f);
         [SerializeField, Range(0.005f, 0.2f), Tooltip("How far from the Perlin ridge the cave carves. Higher values widen the tunnels and join more passages.")]
         private float _tunnelBand = 0.066f;
+        [SerializeField, Range(0f, 1f), Tooltip("Higher values make winding tunnels favor longer sideways runs. Zero uses the original layout. Ravines are controlled by their own step.")]
+        private float _horizontalBias;
 
         [Header("Natural Junctions")]
         [SerializeField, Range(0f, 1f), Tooltip("Tightens broad openings in the ridge network. Zero uses the original tunnel layout. Higher values trim more from wide junctions and pockets.")]
@@ -48,6 +50,9 @@ namespace SketchLand
             // Keep the pipeline's two random draws for the ridge offset. Rooms use their own stream.
             var ridgeOffset = new Vector2((float)ctx.Random.NextDouble(), (float)ctx.Random.NextDouble()) * 2048f;
             var sampleScale = new Vector2(1f / Mathf.Max(4f, _tunnelScale.x), 1f / Mathf.Max(4f, _tunnelScale.y));
+            // Stretch the whole noise field sideways and compress it vertically by the same factor.
+            float horizontalStretch = Mathf.Sqrt(Mathf.Lerp(1f, 2.3f, _horizontalBias));
+            float inverseHorizontalStretch = 1f / horizontalStretch;
             int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
             int surfaceCover = Mathf.Max(0, _surfaceCover);
             var carveTop = new int[ctx.Width];
@@ -57,11 +62,12 @@ namespace SketchLand
 
             for (int x = 0; x < ctx.Width; x++)
             {
+                float sampleX = x * inverseHorizontalStretch;
                 int top = Mathf.Min(ctx.Height - 1, ctx.SurfaceHeightMap[x] - surfaceCover);
                 carveTop[x] = top;
                 for (int y = 0; y <= top; y++)
                 {
-                    float ridgeDistance = RidgeDistance(x, y, sampleScale, ridgeOffset);
+                    float ridgeDistance = RidgeDistance(sampleX, y * horizontalStretch, sampleScale, ridgeOffset);
                     float band = TunnelBandAtDepth(top - y);
                     if (ridgeDistances != null)
                     {
@@ -121,7 +127,7 @@ namespace SketchLand
                         if (depth < paddingY) continue;
                         float ridgeDistance = ridgeDistances != null
                             ? ridgeDistances[x, y]
-                            : RidgeDistance(x, y, sampleScale, ridgeOffset);
+                            : RidgeDistance(x * inverseHorizontalStretch, y * horizontalStretch, sampleScale, ridgeOffset);
                         if (ridgeDistance > TunnelBandAtDepth(depth)) continue;
 
                         // Keep the existing anchor choice if tightening has narrowed this chamber's entrance.
@@ -211,7 +217,7 @@ namespace SketchLand
             return _tunnelBand * Mathf.Lerp(0.45f, 1f, depth / (float)_surfaceTaperDepth);
         }
 
-        private float RidgeDistance(int x, int y, Vector2 sampleScale, Vector2 offset)
+        private float RidgeDistance(float x, float y, Vector2 sampleScale, Vector2 offset)
         {
             float sampleX = x;
             float sampleY = y;
