@@ -17,11 +17,13 @@ namespace SketchLand
         [HideInInspector] public Vector2 ColliderSize;
         
         public GridPhysics.CollisionResult CollisionResult { get; private set; }
+        protected virtual bool CollidesWithLadderTops => false;
 
         // Updating and moving the entity
         public virtual void FixedTick(float fixedDeltaTime) 
         {
-            CollisionResult = GridPhysics.MoveAndResolve(transform.position, Velocity, ColliderSize, fixedDeltaTime, _ignoreCollision);
+            CollisionResult = GridPhysics.MoveAndResolve(transform.position, Velocity, ColliderSize, fixedDeltaTime,
+                _ignoreCollision, CollidesWithLadderTops);
             transform.position = CollisionResult.NewPosition;
         }
 

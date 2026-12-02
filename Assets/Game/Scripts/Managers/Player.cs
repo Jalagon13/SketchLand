@@ -183,9 +183,7 @@ namespace SketchLand
         {
             if(!WorldManager.Instance.IsWorldReady || Character.Health.CurrentLifeState.Value == LifeState.Dead || Character.IsKnockedBack) return;
         
-            bool canJumpFromGround = Character.CollisionResult.TouchingBottom;
-
-            if (canJumpFromGround)
+            if (Character.CollisionResult.TouchingBottom || Character.RootState is PlayerRootState { IsClimbingLadder: true })
             {
                 JumpPressed = true;
             }

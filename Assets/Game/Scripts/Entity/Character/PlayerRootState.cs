@@ -10,12 +10,20 @@ namespace SketchLand
     {
         public bool IsSprinting => _isSprinting;
         public bool IsAirborne => ActiveChild == Airborne;
+        public bool IsClimbingLadder => ActiveChild is PlayerLadderClimbingState;
+        internal bool CanStandOnLadderTop => !IsClimbingLadder || _ladderClimbing.IsMountingTop;
+        internal float GroundHorizontalInput => _mountedHorizontalPressCount == GameInput.Instance.HorizontalMovePressCount
+            ? 0f : _ctx.DesiredDirection.x;
 
         public PlayerGroundedState Grounded { get; private set; }
         public PlayerAirborneState Airborne { get; private set; }
         public float MovementSpeed { get; private set; }
 
         private bool _isSprinting;
+        private float _previousVerticalInput;
+        private bool _blockGrabUntilUpReleased;
+        private uint? _mountedHorizontalPressCount;
+        private PlayerLadderClimbingState _ladderClimbing;
 
         // Parameterless constructor for Unity serialization
         public PlayerRootState() : base() { }
@@ -29,6 +37,7 @@ namespace SketchLand
             // Construct child states once the context is available
             Grounded = new PlayerGroundedState(null, this, ctx);
             Airborne = new PlayerAirborneState(null, this, ctx);
+            _ladderClimbing = new PlayerLadderClimbingState(this, ctx);
         }
 
         protected override State GetInitialState() => Grounded;
@@ -38,15 +47,40 @@ namespace SketchLand
             MovementSpeed = _ctx.Data.BaseSpeed;
         }
 
+        protected override void OnUpdate(float deltaTime)
+        {
+            if (!_ctx.IsOwner) return;
+
+            if (ActiveChild != Grounded) _mountedHorizontalPressCount = null;
+
+            const float threshold = PlayerLadderClimbingState.InputThreshold;
+            float verticalInput = GameInput.Instance.MoveInput.y;
+            bool upHeld = verticalInput > threshold;
+            if (!upHeld) _blockGrabUntilUpReleased = false;
+
+            bool walking = ActiveChild == Grounded && Mathf.Abs(GroundHorizontalInput) > threshold;
+            bool grabFromBelow = upHeld && !_blockGrabUntilUpReleased && (_previousVerticalInput <= threshold || walking);
+            bool downPressed = verticalInput < -threshold && _previousVerticalInput >= -threshold;
+            _previousVerticalInput = verticalInput;
+
+            if (!IsClimbingLadder && (grabFromBelow || downPressed) && _ladderClimbing.TryPrepareGrab(downPressed))
+                Machine.ChangeState(Leaf(), _ladderClimbing);
+        }
+
+        internal void BlockGrabUntilUpReleased() => _blockGrabUntilUpReleased = true;
+
+        internal void KeepStandingAfterMount() => _mountedHorizontalPressCount = GameInput.Instance.HorizontalMovePressCount;
+
         protected override void OnFixedUpdate(float fixedDeltaTime)
         {
             var player = Player.Instance;
             
             bool sprintHeld = GameInput.Instance.SprintHeld;
             bool walkOnly = _ctx.IsOwner && player.Actions != null && player.Actions.BlocksSprint;
-            bool moving = Mathf.Abs(_ctx.DesiredDirection.x) > 0.01f
-                && !(_ctx.DesiredDirection.x > 0f ? _ctx.CollisionResult.TouchingRight : _ctx.CollisionResult.TouchingLeft);
-            _isSprinting = _ctx.IsOwner && sprintHeld && !walkOnly && moving && !_ctx.IsKnockedBack;
+            float horizontalInput = ActiveChild == Grounded ? GroundHorizontalInput : _ctx.DesiredDirection.x;
+            bool moving = Mathf.Abs(horizontalInput) > 0.01f
+                && !(horizontalInput > 0f ? _ctx.CollisionResult.TouchingRight : _ctx.CollisionResult.TouchingLeft);
+            _isSprinting = _ctx.IsOwner && sprintHeld && !walkOnly && moving && !_ctx.IsKnockedBack && !IsClimbingLadder;
 
             float targetSpeed = _isSprinting ? player.SprintSpeed : _ctx.Data.BaseSpeed;
             float blend = 1f - Mathf.Exp(-player.SprintTransitionSharpness * fixedDeltaTime);
@@ -59,6 +93,166 @@ namespace SketchLand
     }
 
     #endregion
+
+    public sealed class PlayerLadderClimbingState : State
+    {
+        internal const float InputThreshold = 0.01f;
+        private const float TopMotionDuration = 0.24f;
+        private const float PositionTolerance = 0.001f;
+
+        private enum TopMotion { None, Mount, Enter }
+
+        private readonly ServerCharacter _ctx;
+        private readonly PlayerRootState _root;
+        private uint _horizontalPressCountOnGrab;
+        private Vector2Int _rung;
+        private TopMotion _topMotion;
+        private float _topMotionStartY;
+        private float _topMotionElapsed;
+
+        internal bool IsMountingTop => _topMotion == TopMotion.Mount;
+
+        private float HalfHeight => _ctx.ColliderSize.y * 0.5f;
+        private float StandingY => _rung.y + 1f + HalfHeight;
+        private float RegrabY => _rung.y + Mathf.Clamp(HalfHeight, 0.5f, 0.99f);
+        private float TopMotionTargetY => IsMountingTop ? StandingY : RegrabY;
+
+        public PlayerLadderClimbingState(PlayerRootState parent, ServerCharacter ctx) : base(null, parent)
+        {
+            _root = parent;
+            _ctx = ctx;
+        }
+
+        internal bool TryPrepareGrab(bool fromTop)
+        {
+            if (_ctx.IsKnockedBack || _ctx.Health.CurrentLifeState.Value != LifeState.Alive)
+                return false;
+
+            var world = WorldManager.Instance;
+            Vector2 position = _ctx.transform.position;
+            if (fromTop)
+            {
+                if (!_ctx.CollisionResult.TouchingBottom || _ctx.Velocity.y > 0f ||
+                    !GridPhysics.TryGetLadderTopSupport(world.FgGrid, position, _ctx.ColliderSize, out _rung) ||
+                    !IsPositionClear(RegrabY))
+                    return false;
+            }
+            else
+            {
+                _rung = Vector2Int.FloorToInt(position);
+                if (!LadderTileConfigSO.IsLadder(world.FgGrid, _rung.x, _rung.y)) return false;
+            }
+
+            if (!IsPositionClear(position.y)) return false;
+            BeginTopMotion(fromTop ? TopMotion.Enter : TopMotion.None);
+            return true;
+        }
+
+        protected override void OnEnter()
+        {
+            _horizontalPressCountOnGrab = GameInput.Instance.HorizontalMovePressCount;
+            Vector3 position = _ctx.transform.position;
+            position.x = _rung.x + 0.5f;
+            _ctx.transform.position = position;
+            _ctx.Velocity = Vector2.zero;
+        }
+
+        protected override State GetTransition()
+        {
+            if (_ctx.IsKnockedBack) return _root.Airborne;
+
+            if (_ctx.Health.CurrentLifeState.Value != LifeState.Alive) return _root.Airborne;
+
+            if (Player.Instance.JumpPressed)
+            {
+                _root.BlockGrabUntilUpReleased();
+                _ctx.Velocity.y = Player.Instance.MinJumpSpeed;
+                return _root.Airborne;
+            }
+
+            bool sidewaysPressed = GameInput.Instance.HorizontalMovePressCount != _horizontalPressCountOnGrab;
+            if (sidewaysPressed || !HasLadderSupport())
+            {
+                if (sidewaysPressed) _root.BlockGrabUntilUpReleased();
+                _ctx.Velocity = Vector2.zero;
+                return _ctx.CollisionResult.TouchingBottom ? _root.Grounded : _root.Airborne;
+            }
+
+            if (_topMotion != TopMotion.None && Mathf.Abs(_ctx.transform.position.y - TopMotionTargetY) <= PositionTolerance &&
+                (!IsMountingTop || _ctx.CollisionResult.TouchingBottom))
+            {
+                _ctx.Velocity = Vector2.zero;
+                if (IsMountingTop)
+                {
+                    _root.KeepStandingAfterMount();
+                    return _root.Grounded;
+                }
+
+                _topMotion = TopMotion.None;
+            }
+
+            return null;
+        }
+
+        protected override void OnFixedUpdate(float fixedDeltaTime)
+        {
+            if (_ctx.IsKnockedBack) return;
+
+            _ctx.Velocity = Vector2.zero;
+            if (!HasLadderSupport()) return;
+
+            Vector2 position = _ctx.transform.position;
+            float vertical = GameInput.Instance.MoveInput.y;
+            if (_topMotion == TopMotion.None)
+            {
+                _rung = Vector2Int.FloorToInt(position);
+                if (vertical > InputThreshold && position.y >= _rung.y + 0.5f &&
+                    LadderTileConfigSO.IsTopRung(WorldManager.Instance.FgGrid, _rung.x, _rung.y))
+                {
+                    if (!IsPositionClear(StandingY)) return;
+                    BeginTopMotion(TopMotion.Mount);
+                }
+            }
+
+            if (_topMotion == TopMotion.None)
+            {
+                _ctx.Velocity.y = vertical * _ctx.Data.BaseSpeed;
+                return;
+            }
+
+            // Drive the eased move through grid collision, including the last step onto the surface.
+            _topMotionElapsed += fixedDeltaTime;
+            float progress = Mathf.SmoothStep(0f, 1f, _topMotionElapsed / TopMotionDuration);
+            float nextY = Mathf.Lerp(_topMotionStartY, TopMotionTargetY, progress);
+            _ctx.Velocity.y = (nextY - position.y) / fixedDeltaTime;
+        }
+
+        protected override void OnExit()
+        {
+            _topMotion = TopMotion.None;
+            Player.Instance.JumpPressed = false;
+        }
+
+        private void BeginTopMotion(TopMotion motion)
+        {
+            _topMotion = motion;
+            _topMotionStartY = _ctx.transform.position.y;
+            _topMotionElapsed = 0f;
+        }
+
+        private bool HasLadderSupport()
+        {
+            TileGrid grid = WorldManager.Instance.FgGrid;
+            if (_topMotion != TopMotion.None)
+                return LadderTileConfigSO.IsTopRung(grid, _rung.x, _rung.y) && IsPositionClear(TopMotionTargetY);
+
+            Vector2Int cell = Vector2Int.FloorToInt(_ctx.transform.position);
+            return LadderTileConfigSO.IsLadder(grid, cell.x, cell.y);
+        }
+
+        private bool IsPositionClear(float y) => WorldManager.Instance.IsSpawnAreaClear(
+            new Vector2(_rung.x + 0.5f, y), _ctx.ColliderSize);
+    }
 
     #region Grounded State
 
@@ -310,8 +504,8 @@ namespace SketchLand
             if (_ctx.IsKnockedBack)
                 return;
 
-            var currentSpeed = ((PlayerRootState)Parent.Parent).MovementSpeed;
-            _ctx.UpdateHorizontalMovement(_ctx.DesiredDirection.x * currentSpeed, fixedDeltaTime);
+            var root = (PlayerRootState)Parent.Parent;
+            _ctx.UpdateHorizontalMovement(root.GroundHorizontalInput * root.MovementSpeed, fixedDeltaTime);
 
         }
     }
@@ -349,8 +543,8 @@ namespace SketchLand
             if (_ctx.IsKnockedBack)
                 return;
 
-            var currentSpeed = ((PlayerRootState)Parent.Parent).MovementSpeed;
-            _ctx.UpdateHorizontalMovement(_ctx.DesiredDirection.x * currentSpeed, fixedDeltaTime);
+            var root = (PlayerRootState)Parent.Parent;
+            _ctx.UpdateHorizontalMovement(root.GroundHorizontalInput * root.MovementSpeed, fixedDeltaTime);
         }
     }
 

@@ -30,6 +30,15 @@ namespace SketchLand
             return state == Left && LeftDrawTile != null ? LeftDrawTile : DrawTile;
         }
 
+        public static bool IsLadder(TileGrid grid, int x, int y)
+        {
+            TileData tile = grid.GetTileData(x, y);
+            return tile.HasTile && tile.TileConfig is LadderTileConfigSO;
+        }
+
+        public static bool IsTopRung(TileGrid grid, int x, int y) =>
+            IsLadder(grid, x, y) && !IsLadder(grid, x, y + 1);
+
         private static byte? GetNeighborState(TileGrid grid, Vector2Int position)
         {
             // When bridging two ladders with different orientations, prefer the one below.

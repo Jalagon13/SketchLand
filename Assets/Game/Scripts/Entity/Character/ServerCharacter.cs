@@ -26,6 +26,7 @@ namespace SketchLand
         public CharacterStats Stats { get; private set; }
         public DamageReceiver DamageReceiver { get; private set; }
         public CharacterRootState RootState { get; private set; }
+        protected override bool CollidesWithLadderTops => RootState is PlayerRootState { CanStandOnLadderTop: true };
         public Animator Animator => _animator;
         public float FacingDirection { get; private set; } = 1f;
 
@@ -158,7 +159,8 @@ namespace SketchLand
         private void UpdateFallDamage(float previousY, float incomingVerticalVelocity)
         {
             // Disabled characters never allocate a tracker or perform fall detection.
-            if (!Data.CanTakeFallDamage || !IsServer || Health.CurrentLifeState.Value == LifeState.Dead)
+            if (!Data.CanTakeFallDamage || !IsServer || Health.CurrentLifeState.Value == LifeState.Dead ||
+                RootState is PlayerRootState { IsClimbingLadder: true })
             {
                 ResetFallTracking();
                 return;

@@ -7,6 +7,7 @@ namespace SketchLand
     public static class GridPhysics
     {
         private const float SKIN_SIZE = 0.01f;
+        private const float ContactInset = 0.02f;
 
         public struct CollisionResult
         {
@@ -17,7 +18,8 @@ namespace SketchLand
             public bool TouchingTop;
         }
 
-        public static CollisionResult MoveAndResolve(Vector2 currentPos, Vector2 velocity, Vector2 size, float deltaTime, bool ignoreCollisions = false)
+        public static CollisionResult MoveAndResolve(Vector2 currentPos, Vector2 velocity, Vector2 size, float deltaTime,
+            bool ignoreCollisions = false, bool collideWithLadderTops = false)
         {
             CollisionResult result = new();
 
@@ -193,6 +195,18 @@ namespace SketchLand
             
             if(!ignoreCollisions) // If we are ignoring collisions, do not calculate touching checks
             {
+                if (collideWithLadderTops && velocity.y < 0f)
+                {
+                    int highestRung = Mathf.FloorToInt(startBottom) - 1;
+                    int lowestRung = Mathf.CeilToInt(currentPos.y - halfHeight) - 1;
+                    for (int y = highestRung; y >= lowestRung; y--)
+                    {
+                        if (!TryFindLadderTop(world.FgGrid, currentPos.x, halfWidth, y, out _)) continue;
+                        currentPos.y = y + 1f + halfHeight;
+                        break;
+                    }
+                }
+
                 // Skin contact monitoring
                 // Recompute the final player boundaries after all movement resolutions are done
                 float finalLeft = currentPos.x - halfWidth;
@@ -202,7 +216,7 @@ namespace SketchLand
 
                 // We slightly pull the perpendicular corners inward to prevent side-walls 
                 // from falsely flagging as ground contact or ceiling contact.
-                float inset = 0.02f;
+                const float inset = ContactInset;
 
                 // Check Bottom Contact (Grounded Check)
                 int bMinX = Mathf.FloorToInt(finalLeft + inset);
@@ -214,6 +228,8 @@ namespace SketchLand
 
                     if ((fgTd.HasTile && fgTd.IsSolid) || fgTd.IsOutOfBounds) result.TouchingBottom = true;
                 }
+                if (collideWithLadderTops && !result.TouchingBottom)
+                    result.TouchingBottom = TryGetLadderTopSupport(world.FgGrid, currentPos, size, out _);
 
                 // Check Top Contact (Ceiling Check)
                 int tMinX = Mathf.FloorToInt(finalLeft + inset);
@@ -255,6 +271,39 @@ namespace SketchLand
 
             result.NewPosition = currentPos;
             return result;
+        }
+
+        public static bool TryGetLadderTopSupport(TileGrid grid, Vector2 position, Vector2 size, out Vector2Int rung)
+        {
+            float feet = position.y - size.y * 0.5f;
+            int surface = Mathf.FloorToInt(feet);
+            if (feet - surface <= SKIN_SIZE)
+                return TryFindLadderTop(grid, position.x, size.x * 0.5f, surface - 1, out rung);
+
+            rung = default;
+            return false;
+        }
+
+        private static bool TryFindLadderTop(TileGrid grid, float centerX, float halfWidth, int y, out Vector2Int rung)
+        {
+            int minX = Mathf.FloorToInt(centerX - halfWidth + ContactInset);
+            int maxX = Mathf.FloorToInt(centerX + halfWidth - ContactInset);
+            int centerCell = Mathf.FloorToInt(centerX);
+            if (LadderTileConfigSO.IsTopRung(grid, centerCell, y))
+            {
+                rung = new Vector2Int(centerCell, y);
+                return true;
+            }
+
+            for (int x = minX; x <= maxX; x++)
+            {
+                if (x == centerCell || !LadderTileConfigSO.IsTopRung(grid, x, y)) continue;
+                rung = new Vector2Int(x, y);
+                return true;
+            }
+
+            rung = default;
+            return false;
         }
 
         public static void CheckOverlap(List<Entity> entities)

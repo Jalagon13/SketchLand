@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace SketchLand
 {
@@ -21,6 +22,7 @@ namespace SketchLand
         public event Action OnSprintPressed;
 
         public Vector2 MoveInput { get; private set; }
+        public uint HorizontalMovePressCount { get; private set; }
         public bool JumpHold { get; private set; }
         public bool SprintHeld { get; private set; }
         public bool PrimaryActionHeld { get; private set; }
@@ -29,6 +31,8 @@ namespace SketchLand
         public bool IsGameplayInputBlocked { get; private set; }
 
         private PlayerInput _playerInput;
+        private InputAction _horizontalMoveButtons;
+        private int _analogHorizontalDirection;
 
 #if UNITY_EDITOR
         internal void SetGameplayInputBlocked(bool blocked)
@@ -39,12 +43,15 @@ namespace SketchLand
             if (blocked)
             {
                 _playerInput.Disable();
+                _horizontalMoveButtons.Disable();
                 MoveInput = Vector2.zero;
+                _analogHorizontalDirection = 0;
                 JumpHold = SprintHeld = PrimaryActionHeld = SecondaryActionHeld = false;
             }
             else
             {
                 _playerInput.Enable();
+                _horizontalMoveButtons.Enable();
             }
         }
 #endif
@@ -55,6 +62,16 @@ namespace SketchLand
 
             _playerInput = new PlayerInput();
             _playerInput.Enable();
+
+            // Observe each horizontal button independently, even when opposite presses cancel in MoveInput.
+            _horizontalMoveButtons = new InputAction(type: InputActionType.PassThrough);
+            foreach (var binding in _playerInput.Player.Move.bindings)
+            {
+                if (binding.isPartOfComposite && (binding.name == "left" || binding.name == "right"))
+                    _horizontalMoveButtons.AddBinding(binding.effectivePath);
+            }
+            _horizontalMoveButtons.performed += OnHorizontalMoveButton;
+            _horizontalMoveButtons.Enable();
 
             _playerInput.Player.Move.started += GameInput_OnMove;
             _playerInput.Player.Move.performed += GameInput_OnMove;
@@ -104,6 +121,8 @@ namespace SketchLand
 
             _playerInput.Disable();
             _playerInput.Dispose();
+            _horizontalMoveButtons.performed -= OnHorizontalMoveButton;
+            _horizontalMoveButtons.Dispose();
         }
 
         private void GameInput_OnThrowItem(InputAction.CallbackContext context)
@@ -202,11 +221,27 @@ namespace SketchLand
         private void GameInput_OnMove(InputAction.CallbackContext context)
         {
             MoveInput = context.ReadValue<Vector2>();
+            // Keyboard diagonals are normalized by Move, but walking and climbing use independent axes.
+            if (context.control is ButtonControl)
+                MoveInput = new Vector2(Math.Sign(MoveInput.x), Math.Sign(MoveInput.y));
+
+            int direction = context.control is Vector2Control && Mathf.Abs(MoveInput.x) > 0.01f
+                ? (MoveInput.x > 0f ? 1 : -1)
+                : 0;
+            if (direction != 0 && direction != _analogHorizontalDirection)
+                HorizontalMovePressCount++;
+            _analogHorizontalDirection = direction;
 
             if (context.phase == InputActionPhase.Started || context.phase == InputActionPhase.Performed || context.phase == InputActionPhase.Canceled)
             {
                 OnMoveInputPressed?.Invoke(MoveInput);
             }
+        }
+
+        private void OnHorizontalMoveButton(InputAction.CallbackContext context)
+        {
+            if (context.control is ButtonControl { isPressed: true })
+                HorizontalMovePressCount++;
         }
     }
 }
