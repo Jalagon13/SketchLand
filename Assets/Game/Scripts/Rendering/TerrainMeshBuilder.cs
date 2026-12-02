@@ -7,6 +7,8 @@ namespace SketchLand
 {
     public sealed class TerrainMeshBuilder
     {
+        private const int MaxOutlineSegments = 64;
+
         private static readonly Vector2[] Corners =
         {
             Vector2.zero,
@@ -39,6 +41,8 @@ namespace SketchLand
         private readonly CornerShape[] _cornerShapes = new CornerShape[4];
         private readonly Vector2[] _edgeCuts = new Vector2[4];
         private readonly List<Vector2> _edgePoints = new();
+        private readonly Vector2[] _curvePoints = new Vector2[MaxOutlineSegments + 1];
+        private readonly float[] _curveDistances = new float[MaxOutlineSegments + 1];
         private readonly HashSet<(Vector2, float, Color)> _inkJoints = new();
 
         private Vector2 _origin;
@@ -386,9 +390,19 @@ namespace SketchLand
             float constrained = 1f - Mathf.InverseLerp(0.5f, requestedRadius, Mathf.Max(radii.x, radii.y));
             float tangent = Mathf.Lerp(quarterCircleTangent, 0.4f, extraSoftness * constrained);
             int steps = GetOutlineSegments((radii.x + radii.y) * Mathf.PI * 0.25f, style, 6);
-            bool startsHorizontal = from.y == corner.y;
             Vector2 controlA = Vector2.Lerp(from, corner, tangent);
             Vector2 controlB = Vector2.Lerp(to, corner, tangent);
+            _curvePoints[0] = from;
+            for (int i = 1; i <= steps; i++)
+            {
+                float t = i / (float)steps;
+                float u = 1f - t;
+                _curvePoints[i] = i == steps ? to :
+                    u * u * u * from + 3f * u * u * t * controlA + 3f * u * t * t * controlB + t * t * t * to;
+                _curveDistances[i] = _curveDistances[i - 1] + Vector2.Distance(_curvePoints[i - 1], _curvePoints[i]);
+            }
+
+            float length = _curveDistances[steps];
             Vector2 last = from;
             List<int> patchTriangles = null;
             Vector2 textureSize = default;
@@ -405,13 +419,15 @@ namespace SketchLand
 
             for (int i = 1; i <= steps; i++)
             {
-                float t = i / (float)steps;
-                float u = 1f - t;
-                Vector2 point = i == steps ? to :
-                    u * u * u * from + 3f * u * u * t * controlA + 3f * u * t * t * controlB + t * t * t * to;
-
+                Vector2 point = _curvePoints[i];
                 if (i < steps && style.OutlineWobble > 0f)
-                    point = WarpCorner(point, corner, radii, startsHorizontal, t, style);
+                {
+                    // Measure the wave along the bend to keep its wavelength in world units.
+                    float distance = _curveDistances[i];
+                    float offset = SampleOutlineOffset(corner.x + corner.y + distance, corner.y - corner.x,
+                        Mathf.Min(distance, length - distance), style);
+                    point = OffsetCorner(point, corner, radii, offset);
+                }
 
                 if (cutFromCell && i < steps)
                     _polygon.Add(point);
@@ -459,29 +475,32 @@ namespace SketchLand
         {
             _edgePoints.Clear();
             Vector2 direction = b - a;
-            _edgePoints.Add(a + direction * startCut);
-            
-            int segments = boundary && style.OutlineWobble > 0f ? GetOutlineSegments(1f, style, 8) : 1;
+            Vector2 start = a + direction * startCut;
+            Vector2 end = b - direction * endCut;
+            _edgePoints.Add(start);
+
             bool horizontal = Mathf.Abs(direction.x) > 0f;
             bool forward = horizontal ? b.x > a.x : b.y > a.y;
-            
-            Vector2 minimum = Vector2.Min(a, b);
-            Vector2 axis = horizontal ? Vector2.right : Vector2.up;
-            
+            Vector2 low = forward ? start : end;
+            Vector2 high = forward ? end : start;
+            Vector2 normal = horizontal ? Vector2.up : Vector2.right;
+            float length = Vector2.Distance(low, high);
+            int segments = boundary && style.OutlineWobble > 0f && length > 0.00001f
+                ? GetOutlineSegments(length, style, 8)
+                : 1;
+
             for (int i = 1; i < segments; i++)
             {
-                float t = i / (float)segments;
-                if (t <= startCut || t >= 1f - endCut)
-                    continue;
-                    
                 // Canonical coordinates make both sides of a material seam identical.
                 int canonicalIndex = forward ? i : segments - i;
-                Vector2 point = minimum + axis * (direction.magnitude * canonicalIndex / (float)segments);
-                float localT = (t - startCut) / (1f - startCut - endCut);
-                float offset = SampleOutlineOffset(point, horizontal, style) * Mathf.Sin(localT * Mathf.PI);
-                _edgePoints.Add(point + (horizontal ? Vector2.up : Vector2.right) * offset);
+                float t = canonicalIndex / (float)segments;
+                Vector2 point = Vector2.Lerp(low, high, t);
+                float distanceToJoin = Mathf.Min(t, 1f - t) * length;
+                float along = horizontal ? point.x : point.y;
+                float across = horizontal ? point.y : point.x;
+                _edgePoints.Add(point + normal * SampleOutlineOffset(along, across, distanceToJoin, style));
             }
-            _edgePoints.Add(b - direction * endCut);
+            _edgePoints.Add(end);
         }
 
         private static int GetOutlineSegments(float length, TerrainTileConfigSO style, int minimum)
@@ -490,16 +509,11 @@ namespace SketchLand
                 return minimum;
 
             float wavelength = Mathf.Max(0.1f, style.OutlineWavelength);
-            return Mathf.Clamp(Mathf.CeilToInt(6f * length / wavelength), minimum, 64);
+            return Mathf.Clamp(Mathf.CeilToInt(6f * length / wavelength), minimum, MaxOutlineSegments);
         }
 
-        private static Vector2 WarpCorner(Vector2 point, Vector2 corner, Vector2 radii, bool startsHorizontal, float t,
-            TerrainTileConfigSO style)
+        private static Vector2 OffsetCorner(Vector2 point, Vector2 corner, Vector2 radii, float offset)
         {
-            float startOffset = SampleOutlineOffset(point, startsHorizontal, style);
-            float endOffset = SampleOutlineOffset(point, !startsHorizontal, style);
-            float offset = Mathf.Lerp(startOffset, endOffset, t) * Mathf.Sin(t * Mathf.PI);
-
             // Keep the patch inside its corner and preserve the angular order of its triangles.
             // Both materials and the ink use these same points.
             Vector2 radial = point - corner;
@@ -514,16 +528,15 @@ namespace SketchLand
             return corner + radial * scale;
         }
 
-        private static float SampleOutlineOffset(Vector2 point, bool horizontal, TerrainTileConfigSO style)
+        private static float SampleOutlineOffset(float along, float across, float distanceToJoin, TerrainTileConfigSO style)
         {
             float amplitude = Mathf.Clamp(style.OutlineWobble, 0f, 0.08f);
             float wavelength = Mathf.Max(0.1f, style.OutlineWavelength);
-            float along = horizontal ? point.x : point.y;
-            float across = horizontal ? point.y : point.x;
             float phase = along * (2f * Mathf.PI / wavelength) + across * 1.73f;
             float wave = (Mathf.Sin(phase) + 0.35f * Mathf.Sin(phase * 1.93f + across * 0.37f)) / 1.35f;
-            
-            return wave * amplitude;
+            // Pin shared endpoints while letting the pattern run at full strength nearby.
+            float fade = Mathf.SmoothStep(0f, 1f, distanceToJoin / Mathf.Min(0.08f, wavelength * 0.2f));
+            return wave * amplitude * fade;
         }
 
         private int AddFillVertex(Vector2 point, TerrainTileConfigSO config, Vector2 textureSize)

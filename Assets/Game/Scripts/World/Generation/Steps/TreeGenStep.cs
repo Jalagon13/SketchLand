@@ -7,45 +7,34 @@ namespace SketchLand
     public class TreeGenStep : WorldGenStep
     {
         [SerializeField] private TreeTileConfigSO _tree;
+        [SerializeField] private TileConfigSO _grassTile;
         [SerializeField] private int _minTreeSpace = 1;
         [SerializeField] private int _maxTreeSpace = 4;
     
         public override IEnumerator Execute(WorldGenContext ctx)
         {
-            for (int x = 0; x < ctx.Width; x++)
+            if (_tree == null || _grassTile == null) yield break;
+
+            ushort grassId = _grassTile.GetId();
+            if (grassId == TileData.AIR_ID) yield break;
+
+            int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
+            int minimumSurfaceY = Mathf.Max(0, ctx.RoughSurfaceHeight);
+            for (int x = 1; x < ctx.Width - 1; x++)
             {
-                int startY = ctx.Height - 2;
-
-                // Travel from the top of the mpa to sea level
-                for (int y = startY; y >= ctx.RoughSurfaceHeight; y--)
+                int y = ctx.SurfaceHeightMap[x];
+                if (y >= minimumSurfaceY && y < ctx.Height - 1 &&
+                    ctx.SurfaceHeightMap[x - 1] == y && ctx.SurfaceHeightMap[x + 1] == y &&
+                    ctx.FgGrid[x - 1, y].TileId == grassId &&
+                    ctx.FgGrid[x, y].TileId == grassId &&
+                    ctx.FgGrid[x + 1, y].TileId == grassId &&
+                    _tree.TryGrowTree(ctx, x, y))
                 {
-                    bool hasTile = ctx.FgGrid[x, y].HasTile;
-                    bool hasTileAbove = ctx.FgGrid[x, y + 1].HasTile;
-
-                    // Only place trees on top-facing exposed tiles
-                    if (!hasTile || hasTileAbove)
-                    {
-                        continue;
-                    }
-
-                    // Attempt to grow a tree at this surface position
-                    if (_tree.TryGrowTree(ctx, x, y))
-                    {
-                        // Successfully placed! Pick a random space and jump ahead
-                        int space = ctx.Random.Next(_minTreeSpace, _maxTreeSpace + 1);
-                        x += space;
-                    }
-
-                    // Stop scanning downward in this column (we reached the surface)
-                    break;
+                    x += ctx.Random.Next(_minTreeSpace, _maxTreeSpace + 1);
                 }
 
-                if (x % ctx.GenColumnsPerFrame == 0) yield return null;
+                if (x % columnsPerFrame == 0) yield return null;
             }
-
-            
         }
-        
-        
     }
 }
