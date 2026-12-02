@@ -76,7 +76,8 @@ namespace SketchLand
             Vector2 mouseWorldPos = WorldManager.MouseWorldPosition;
             Vector2Int mouseTilePos = WorldManager.MouseWorldTilePosition;
 
-            float distanceToPlayer = Vector2.Distance(Player.Instance.Character.transform.position, mouseWorldPos);
+            Vector2 playerPosition = Player.Instance.Character.transform.position;
+            float distanceToPlayer = Vector2.Distance(playerPosition, mouseWorldPos);
             if (distanceToPlayer > Player.Instance.InteractRange) return false;
 
             var world = WorldManager.Instance;
@@ -100,7 +101,8 @@ namespace SketchLand
             if (!tileConfig.CanPlace(world.FgGrid, world.BgGrid, mouseTilePos, activeLayer)) return false;
 
             // If everything is good then we can proceed to place the tile
-            var tileToPlaceTd = new TileData(tileConfig.GetId());
+            byte state = tileConfig.GetPlacementState(targetGrid, mouseTilePos, playerPosition);
+            var tileToPlaceTd = new TileData(tileConfig.GetId(), state: state);
 
             if (activeLayer == WorldManager.LayerType.Foreground && tileConfig.IsMultiTile)
             {

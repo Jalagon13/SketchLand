@@ -4762,6 +4762,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 09ffb8f718e624a1f9bf447ddc3404a3, type: 2}
   - {fileID: 11400000, guid: 250906ebaf81a4de885dee5cc1e56a2e, type: 2}
   - {fileID: 11400000, guid: bf560e59912da46cc98588173971f193, type: 2}
+  - {fileID: 11400000, guid: a80214ba0f56f4c8f9c15d338f48ae0f, type: 2}
   _itemDatabase:
   - {fileID: 11400000, guid: a8ba4590c8abf433dbe1aa7470e8b094, type: 2}
   - {fileID: 11400000, guid: b424afe4dee6641ca97d9b23d029ab30, type: 2}
@@ -4791,6 +4792,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8e15c7c6ace6646ff8392f4fb979c620, type: 2}
   - {fileID: 11400000, guid: f67612d08c6b041a1aac86717b265596, type: 2}
   - {fileID: 11400000, guid: d50f80275fd59493e95768304c085ff8, type: 2}
+  - {fileID: 11400000, guid: 8c377e693b66541769c33cd05e18d275, type: 2}
 --- !u!114 &970924661
 MonoBehaviour:
   m_ObjectHideFlags: 0

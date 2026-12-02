@@ -38,6 +38,8 @@ namespace SketchLand
 
         public bool IsMultiTile => Size != new Vector2Int(1, 1);
 
+        public virtual byte GetPlacementState(TileGrid targetGrid, Vector2Int position, Vector2 playerPosition) => 0;
+
         public virtual bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
         {
             bool isBackground = layer == WorldManager.LayerType.Background;
