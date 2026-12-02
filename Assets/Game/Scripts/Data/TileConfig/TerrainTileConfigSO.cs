@@ -26,7 +26,14 @@ namespace SketchLand
         [Range(0.1f, 3f)]
         public float OutlineWavelength = 0.65f;
 
-        [Range(0f, 0.2f)]
+        [Header("Terrain Shape")]
+        public const float MaxCornerSoftness = 1f;
+
+        [Tooltip("How far outside corners, inside corners, and diagonal joins curve along a tile edge. Zero keeps foreground tiles square.")]
+        [Range(0f, MaxCornerSoftness)]
         public float CornerSoftness = 0.1f;
+
+        [Tooltip("Higher values win when two materials compete for a corner, including corners at surface steps.")]
+        public int DiagonalJoinPriority;
     }
 }

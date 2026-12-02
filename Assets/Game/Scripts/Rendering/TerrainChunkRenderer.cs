@@ -425,8 +425,9 @@ namespace SketchLand
 
         private void MarkDirty(Layer layer, Vector2Int position)
         {
-            // Background coverage extends half a cell; its outline also samples neighbours.
-            int radius = layer == _background ? 2 : 1;
+            // Background overhang and foreground curves in open corners can both
+            // depend on tiles two cells away.
+            const int radius = 2;
             for (int dy = -radius; dy <= radius; dy++)
             {
                 for (int dx = -radius; dx <= radius; dx++)

@@ -24,7 +24,7 @@ namespace SketchLand
                 for (int y = 0; y <= surfaceHeight; y++)
                 {
                     TileConfigSO tile = y > surfaceHeight - dirtDepth ? _dirtTile : _stoneTile;
-                    if (y == surfaceHeight) tile = _grassTile;
+                    if (y >= surfaceHeight) tile = _grassTile;
 
                     ctx.FgGrid[x, y] = new TileData(tile.GetId());
                 }

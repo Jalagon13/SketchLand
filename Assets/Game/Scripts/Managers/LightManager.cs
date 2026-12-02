@@ -60,6 +60,13 @@ namespace SketchLand
         private static readonly Vector2Int[] _directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
         
         public float FullBrightness => _fullBrightness;
+        public bool LightmapVisible => _showLight;
+
+        public void SetLightmapVisible(bool visible)
+        {
+            _showLight = visible;
+            ApplyLightmapVisibility();
+        }
 
         private void Awake()
         {
@@ -96,7 +103,7 @@ namespace SketchLand
 
         private void LateUpdate()
         {
-            Shader.SetGlobalFloat(LightingEnabledId, _showLight && _backgroundLightmapTexture != null ? 1f : 0f);
+            ApplyLightmapVisibility();
             var world = WorldManager.Instance;
             if (world == null || !world.IsWorldReady || GetDaylightLevel(world.Clock) == _lastDaylightLevel) return;
 
@@ -244,7 +251,13 @@ namespace SketchLand
             Shader.SetGlobalTexture(BackgroundLightmapId, _backgroundLightmapTexture);
             Shader.SetGlobalVector(LightmapBoundsId,
                 new Vector4(_lmBounds.xMin, _lmBounds.yMin, _lmBounds.width, _lmBounds.height));
-            Shader.SetGlobalFloat(LightingEnabledId, _showLight && isActiveAndEnabled ? 1f : 0f);
+            ApplyLightmapVisibility();
+        }
+
+        private void ApplyLightmapVisibility()
+        {
+            Shader.SetGlobalFloat(LightingEnabledId,
+                _showLight && isActiveAndEnabled && _backgroundLightmapTexture != null ? 1f : 0f);
         }
 
         private byte ToGrayscale(float fraction)

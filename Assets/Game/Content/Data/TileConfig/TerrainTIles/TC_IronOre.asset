@@ -48,7 +48,8 @@ MonoBehaviour:
   OutlineWidth: 0.08
   OutlineWobble: 0.0617
   OutlineWavelength: 2.05
-  CornerSoftness: 0.0846
+  CornerSoftness: 0.34
+  DiagonalJoinPriority: 20
   references:
     version: 2
     RefIds:

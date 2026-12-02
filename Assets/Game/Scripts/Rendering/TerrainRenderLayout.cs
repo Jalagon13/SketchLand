@@ -13,6 +13,8 @@ namespace SketchLand
         private readonly bool _background;
         private const float BackgroundOverhang = 0.4f;
 
+        public bool IsBackground => _background;
+
         private float Coordinate(int index)
         {
             if (!_background) return index;

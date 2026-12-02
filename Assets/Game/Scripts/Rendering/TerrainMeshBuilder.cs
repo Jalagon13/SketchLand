@@ -35,12 +35,36 @@ namespace SketchLand
         private readonly List<int> _inkTriangles = new();
         private readonly List<Vector2> _polygon = new();
 
-        private readonly TerrainTileConfigSO[] _neighbourConfigs = new TerrainTileConfigSO[4];
-        private readonly TileData[] _neighbourData = new TileData[4];
+        private readonly TerrainSample[] _neighbours = new TerrainSample[4];
+        private readonly CornerShape[] _cornerShapes = new CornerShape[4];
+        private readonly Vector2[] _edgeCuts = new Vector2[4];
         private readonly List<Vector2> _edgePoints = new();
         private readonly HashSet<(Vector2, float, Color)> _inkJoints = new();
 
         private Vector2 _origin;
+
+        private readonly struct TerrainSample
+        {
+            public readonly TerrainTileConfigSO Config;
+            public readonly ushort Id;
+
+            public TerrainSample(TileData tile, TerrainTileConfigSO config)
+            {
+                Config = config;
+                Id = tile.TileId;
+            }
+        }
+
+        private struct CornerShape
+        {
+            public float Radius;
+            public float PreviousCut;
+            public float NextCut;
+            public float AirCut;
+
+            public float IncomingCut => Mathf.Max(Radius, PreviousCut);
+            public float OutgoingCut => Mathf.Max(Radius, NextCut);
+        }
 
         public static TerrainTileConfigSO GetVisualConfig(TileData tile)
         {
@@ -92,7 +116,7 @@ namespace SketchLand
                     Material material = getMaterial(config);
                     int materialIndex = GetMaterialIndex(material);
 
-                    AddCell(layout, x, y, tile, config, materialIndex);
+                    AddCell(layout, x, y, new TerrainSample(tile, config), materialIndex, getMaterial);
                 }
             }
 
@@ -142,26 +166,25 @@ namespace SketchLand
             return index;
         }
 
-        private void AddCell(TerrainRenderLayout layout, int x, int y, TileData tile, TerrainTileConfigSO config, int materialIndex)
+        private void AddCell(TerrainRenderLayout layout, int x, int y, TerrainSample tile, int materialIndex,
+            Func<TerrainTileConfigSO, Material> getMaterial)
         {
-            BuildCellPolygon(layout, x, y, tile, config, true);
+            BuildCellPolygon(layout, x, y, tile, getMaterial);
             Rect cell = layout.GetCellBounds(x, y);
 
-            Vector2 textureSize = new Vector2(Mathf.Max(0.01f, config.TextureWorldSize.x), Mathf.Max(0.01f, config.TextureWorldSize.y));
-
-            int center = AddFillVertex(cell.center, config, textureSize);
-
+            Vector2 textureSize = GetTextureSize(tile.Config);
+            int center = AddFillVertex(cell.center, tile.Config, textureSize);
             List<int> triangles = _triangles[materialIndex];
+            int first = _vertices.Count;
+
+            for (int i = 0; i < _polygon.Count; i++)
+                AddFillVertex(_polygon[i], tile.Config, textureSize);
 
             for (int i = 0; i < _polygon.Count; i++)
             {
-                int a = AddFillVertex(_polygon[i], config, textureSize);
-
-                int b = AddFillVertex(_polygon[(i + 1) % _polygon.Count], config, textureSize);
-
                 triangles.Add(center);
-                triangles.Add(a);
-                triangles.Add(b);
+                triangles.Add(first + i);
+                triangles.Add(first + (i + 1) % _polygon.Count);
             }
         }
 
@@ -171,105 +194,265 @@ namespace SketchLand
             TileData tile = grid.GetTileData(position.x, position.y);
             TerrainTileConfigSO config = GetVisualConfig(tile);
             if (config == null) return Array.Empty<Vector2>();
-            BuildCellPolygon(new TerrainRenderLayout(grid, false), position.x, position.y, tile, config, false);
+            BuildCellPolygon(new TerrainRenderLayout(grid, false), position.x, position.y, new TerrainSample(tile, config), null);
             return _polygon.ToArray();
         }
 
-        private void BuildCellPolygon(TerrainRenderLayout layout, int x, int y, TileData tile,
-            TerrainTileConfigSO config, bool drawInk)
+        private void BuildCellPolygon(TerrainRenderLayout layout, int x, int y, TerrainSample tile,
+            Func<TerrainTileConfigSO, Material> getMaterial)
         {
             for (int i = 0; i < 4; i++)
-            {
-                Vector2Int offset = Neighbours[i];
-
-                _neighbourData[i] =
-                    layout.Sample(x + offset.x, y + offset.y);
-
-                _neighbourConfigs[i] =
-                    GetVisualConfig(_neighbourData[i]);
-            }
+                _neighbours[i] = Sample(layout, x, y, Neighbours[i]);
 
             Rect cell = layout.GetCellBounds(x, y);
-            Vector2 cellOrigin = cell.min;
-
-            float radius = Mathf.Clamp(config.CornerSoftness, 0f, Mathf.Min(0.2f, Mathf.Min(cell.width, cell.height) * 0.5f));
+            ResolveCorners(layout, x, y, tile, cell);
+            for (int edge = 0; edge < 4; edge++)
+            {
+                float length = edge % 2 == 0 ? cell.width : cell.height;
+                float start = _cornerShapes[edge].OutgoingCut;
+                float end = _cornerShapes[(edge + 1) % 4].IncomingCut;
+                _edgeCuts[edge] = new Vector2(FitCornerCut(start, end, length), FitCornerCut(end, start, length));
+            }
 
             _polygon.Clear();
 
             for (int edge = 0; edge < 4; edge++)
             {
                 int next = (edge + 1) % 4;
-                int previous = (edge + 3) % 4;
-
-                Vector2 a = cellOrigin + Vector2.Scale(Corners[edge], cell.size);
-                Vector2 b = cellOrigin + Vector2.Scale(Corners[next], cell.size);
-                TerrainTileConfigSO neighbour = _neighbourConfigs[edge];
-
-                bool boundary = neighbour != config;
-                bool exposed = neighbour == null;
-
-                bool roundStart = exposed && _neighbourConfigs[previous] == null;
-                bool roundEnd = exposed && _neighbourConfigs[next] == null;
-
-                TerrainTileConfigSO edgeStyle = ResolveStyle(config, tile.TileId, neighbour, _neighbourData[edge].TileId);
-
+                Vector2 a = cell.min + Vector2.Scale(Corners[edge], cell.size);
+                Vector2 b = cell.min + Vector2.Scale(Corners[next], cell.size);
+                TerrainSample neighbour = _neighbours[edge];
+                CornerShape start = _cornerShapes[edge];
+                CornerShape end = _cornerShapes[next];
+                bool boundary = neighbour.Config != tile.Config;
+                bool exposed = neighbour.Config == null;
+                TerrainTileConfigSO edgeStyle = ResolveStyle(tile, neighbour, layout.IsBackground);
                 float edgeLength = Vector2.Distance(a, b);
-                BuildEdgePoints(a, b, roundStart ? radius / edgeLength : 0f, roundEnd ? radius / edgeLength : 0f, boundary, edgeStyle);
 
+                // Each side clips the visible seam by the same amount. The receiving
+                // material still fills to the grid corner and meets the transferred patch there.
+                BuildEdgePoints(a, b, _edgeCuts[edge].x / edgeLength, _edgeCuts[edge].y / edgeLength, boundary, edgeStyle);
+
+                if (start.NextCut > 0f) _polygon.Add(a);
                 _polygon.AddRange(_edgePoints);
+                if (end.PreviousCut > 0f) _polygon.Add(b);
 
                 // Each shared edge is owned by its left/bottom cell.
-                bool ownsBoundary = exposed || edge == 1 || edge == 2;
-
-                if (drawInk && boundary && ownsBoundary)
+                if (getMaterial != null && boundary && (exposed || edge == 1 || edge == 2))
                 {
-                    float width = edgeStyle.OutlineWidth;
-
                     for (int i = 0; i < _edgePoints.Count - 1; i++)
-                    {
-                        AddInkStrip( _edgePoints[i], _edgePoints[i + 1], width, edgeStyle.OutlineColor);
-                    }
+                        AddInkStrip(_edgePoints[i], _edgePoints[i + 1], edgeStyle.OutlineWidth, edgeStyle.OutlineColor);
                 }
 
-                if (roundEnd)
+                if (end.Radius > 0f)
                 {
-                    Vector2 following = b + (Corners[(next + 1) % 4] - Corners[next]) * radius;
+                    Vector2 following = b + (Vector2)Neighbours[(next + 1) % 4] * _edgeCuts[next].x;
+                    AddRoundedCorner(_edgePoints[_edgePoints.Count - 1], b, following,
+                        end.Radius, edgeStyle, getMaterial, neighbour.Config, true);
+                }
 
-                    Vector2 start = _edgePoints[_edgePoints.Count - 1];
-                    Vector2 last = start;
-                    // The fill and ink follow exactly the same rounded corner.
-                    for (int i = 1; i <= 6; i++)
-                    {
-                        float t = i / 6f;
-                        Vector2 point = (1f - t) * (1f - t) * start + 2f * (1f - t) * t * b + t * t * following;
-                        if (i < 6)
-                            _polygon.Add(point);
-                            
-                        if (drawInk) AddInkStrip(last, point, config.OutlineWidth, config.OutlineColor);
-                        last = point;
-                    }
+                if (getMaterial != null && end.AirCut > 0f)
+                {
+                    // The opposite solid tile draws the notch once, using the material on its two sides.
+                    TerrainTileConfigSO notchMaterial = neighbour.Config;
+                    Vector2Int airOffset = Neighbours[edge] + Neighbours[next];
+                    int airCorner = (next + 2) % 4;
+                    Vector2 cuts = GetAirCornerCuts(layout, x + airOffset.x, y + airOffset.y, airCorner, end.AirCut);
+                    Vector2 from = b + (Vector2)Neighbours[next] * cuts.x;
+                    Vector2 to = b + (Vector2)Neighbours[edge] * cuts.y;
+                    AddRoundedCorner(from, b, to, end.AirCut, notchMaterial, getMaterial, notchMaterial, false);
                 }
             }
-
         }
 
-        private static TerrainTileConfigSO ResolveStyle(TerrainTileConfigSO a, ushort aId, TerrainTileConfigSO b, ushort bId)
+        private static TerrainSample Sample(TerrainRenderLayout layout, int x, int y, Vector2Int offset)
         {
-            if (b == null)
+            TileData tile = layout.Sample(x + offset.x, y + offset.y);
+            return new TerrainSample(tile, GetVisualConfig(tile));
+        }
+
+        private void ResolveCorners(TerrainRenderLayout layout, int x, int y, TerrainSample tile, Rect cell)
+        {
+            for (int corner = 0; corner < 4; corner++)
+            {
+                int previousEdge = (corner + 3) % 4;
+                TerrainSample previous = _neighbours[previousEdge];
+                TerrainSample next = _neighbours[corner];
+                _cornerShapes[corner] = default;
+
+                // Background walls use their existing subdivided footprints.
+                if (layout.IsBackground)
+                {
+                    if (previous.Config == null && next.Config == null)
+                    {
+                        float maxRadius = Mathf.Min(0.2f, Mathf.Min(cell.width, cell.height) * 0.5f);
+                        _cornerShapes[corner].Radius = Mathf.Clamp(tile.Config.CornerSoftness, 0f, maxRadius);
+                    }
+                    continue;
+                }
+
+                TerrainSample diagonal = Sample(layout, x, y, Neighbours[previousEdge] + Neighbours[corner]);
+                _cornerShapes[corner] = GetCornerShape(tile, previous, diagonal, next);
+            }
+        }
+
+        private static CornerShape GetCornerShape(TerrainSample tile, TerrainSample previous, TerrainSample diagonal, TerrainSample next)
+        {
+            return new CornerShape
+            {
+                Radius = ResolveCornerCut(tile, previous, diagonal, next),
+                PreviousCut = ResolveCornerCut(previous, diagonal, next, tile),
+                NextCut = ResolveCornerCut(next, tile, previous, diagonal),
+                AirCut = diagonal.Config == null ? ResolveCornerCut(diagonal, next, tile, previous) : 0f
+            };
+        }
+
+        private static CornerShape SampleCorner(TerrainRenderLayout layout, int x, int y, TerrainSample tile, int corner)
+        {
+            Vector2Int previous = Neighbours[(corner + 3) % 4];
+            Vector2Int next = Neighbours[corner];
+            return GetCornerShape(tile, Sample(layout, x, y, previous), Sample(layout, x, y, previous + next),
+                Sample(layout, x, y, next));
+        }
+
+        private static Vector2 GetAirCornerCuts(TerrainRenderLayout layout, int x, int y, int corner, float radius)
+        {
+            if (radius + TerrainTileConfigSO.MaxCornerSoftness <= 1f)
+                return new Vector2(radius, radius);
+
+            // The air patch is drawn from a different cell. Look up the other end of
+            // each edge so its endpoints match the adjacent solid cells' outlines.
+            TerrainSample air = Sample(layout, x, y, Vector2Int.zero);
+            CornerShape previous = SampleCorner(layout, x, y, air, (corner + 3) % 4);
+            CornerShape next = SampleCorner(layout, x, y, air, (corner + 1) % 4);
+            return new Vector2(FitCornerCut(radius, previous.OutgoingCut, 1f), FitCornerCut(radius, next.IncomingCut, 1f));
+        }
+
+        private static float FitCornerCut(float cut, float oppositeCut, float edgeLength)
+        {
+            // Both ends can reach beyond the midpoint individually. If they meet, divide
+            // the edge in proportion to the requested cuts without crossing over.
+            return cut * (edgeLength / Mathf.Max(edgeLength, cut + oppositeCut));
+        }
+
+        // The arguments are the four quadrants in cyclic order. Every chunk looking at
+        // the same junction uses the same rule, with a stable tile ID tie-breaker.
+        private static float ResolveCornerCut(TerrainSample tile, TerrainSample sideA, TerrainSample diagonal, TerrainSample sideB)
+        {
+            const float maxRadius = TerrainTileConfigSO.MaxCornerSoftness;
+            TerrainTileConfigSO host = sideA.Config;
+            if (host != sideB.Config || host == tile.Config)
+                return 0f;
+
+            if (host == null)
+                return Mathf.Clamp(tile.Config.CornerSoftness, 0f, maxRadius);
+
+            float radius = Mathf.Clamp(host.CornerSoftness, 0f, maxRadius);
+            if (radius == 0f || tile.Id == TileData.OUT_OF_BOUNDS_ID ||
+                (tile.Config != null && tile.Config.CornerSoftness <= 0f))
+                return 0f;
+
+            if (diagonal.Config == host)
+                return radius;
+
+            // At a surface step the winner takes the solid corner and rounds into the open
+            // corner with the same radius, widening the join on both sides of the grid vertex.
+            if (tile.Config == null || diagonal.Config == null)
+            {
+                TerrainTileConfigSO other = tile.Config ?? diagonal.Config;
+                return other != null && other.CornerSoftness > 0f &&
+                    host.DiagonalJoinPriority > other.DiagonalJoinPriority ? radius : 0f;
+            }
+
+            if (diagonal.Config.CornerSoftness <= 0f)
+                return 0f;
+
+            if (diagonal.Config == tile.Config &&
+                (tile.Config.DiagonalJoinPriority > host.DiagonalJoinPriority ||
+                 (tile.Config.DiagonalJoinPriority == host.DiagonalJoinPriority && tile.Id > sideA.Id)))
+                return 0f;
+
+            return radius;
+        }
+
+        private void AddRoundedCorner(Vector2 from, Vector2 corner, Vector2 to, float requestedRadius, TerrainTileConfigSO style,
+            Func<TerrainTileConfigSO, Material> getMaterial, TerrainTileConfigSO patchConfig, bool cutFromCell)
+        {
+            const float quarterCircleTangent = 0.55228475f;
+            Vector2 radii = new Vector2(Mathf.Abs(to.x - from.x), Mathf.Abs(to.y - from.y));
+            // At high softness, deepen a curve whose two edges have run out of room.
+            // The control points stay on those edges so the curve still joins them tangentially.
+            float extraSoftness = Mathf.InverseLerp(0.65f, 0.78f, requestedRadius);
+            float constrained = 1f - Mathf.InverseLerp(0.5f, requestedRadius, Mathf.Max(radii.x, radii.y));
+            float tangent = Mathf.Lerp(quarterCircleTangent, 0.4f, extraSoftness * constrained);
+            int steps = GetOutlineSegments((radii.x + radii.y) * Mathf.PI * 0.25f, style, 6);
+            bool startsHorizontal = from.y == corner.y;
+            Vector2 controlA = Vector2.Lerp(from, corner, tangent);
+            Vector2 controlB = Vector2.Lerp(to, corner, tangent);
+            Vector2 last = from;
+            List<int> patchTriangles = null;
+            Vector2 textureSize = default;
+            int patchCenter = 0;
+            int lastVertex = 0;
+
+            if (getMaterial != null && patchConfig != null)
+            {
+                patchTriangles = _triangles[GetMaterialIndex(getMaterial(patchConfig))];
+                textureSize = GetTextureSize(patchConfig);
+                patchCenter = AddFillVertex(corner, patchConfig, textureSize);
+                lastVertex = AddFillVertex(from, patchConfig, textureSize);
+            }
+
+            for (int i = 1; i <= steps; i++)
+            {
+                float t = i / (float)steps;
+                float u = 1f - t;
+                Vector2 point = i == steps ? to :
+                    u * u * u * from + 3f * u * u * t * controlA + 3f * u * t * t * controlB + t * t * t * to;
+
+                if (i < steps && style.OutlineWobble > 0f)
+                    point = WarpCorner(point, corner, radii, startsHorizontal, t, style);
+
+                if (cutFromCell && i < steps)
+                    _polygon.Add(point);
+
+                if (getMaterial != null)
+                    AddInkStrip(last, point, style.OutlineWidth, style.OutlineColor);
+
+                if (patchTriangles != null)
+                {
+                    int pointVertex = AddFillVertex(point, patchConfig, textureSize);
+                    patchTriangles.Add(patchCenter);
+                    patchTriangles.Add(pointVertex);
+                    patchTriangles.Add(lastVertex);
+                    lastVertex = pointVertex;
+                }
+
+                last = point;
+            }
+        }
+
+        private static TerrainTileConfigSO ResolveStyle(TerrainSample tile, TerrainSample neighbour, bool background)
+        {
+            TerrainTileConfigSO a = tile.Config;
+            TerrainTileConfigSO b = neighbour.Config;
+            if (b == null || a == b)
                 return a;
+
+            if (!background && (a.CornerSoftness <= 0f) != (b.CornerSoftness <= 0f))
+                return a.CornerSoftness <= 0f ? a : b;
 
             float aWobble = Mathf.Max(0f, a.OutlineWobble);
             float bWobble = Mathf.Max(0f, b.OutlineWobble);
+            if (aWobble != bWobble)
+                return aWobble > bWobble ? a : b;
 
-            // The more pronounced outline supplies the shared boundary style.
-            if (aWobble > bWobble)
-                return a;
+            return tile.Id >= neighbour.Id ? a : b;
+        }
 
-            if (bWobble > aWobble)
-                return b;
-
-            // Stable tie-breaker, independent of processing order.
-            return aId >= bId ? a : b;
+        private static Vector2 GetTextureSize(TerrainTileConfigSO config)
+        {
+            return new Vector2(Mathf.Max(0.01f, config.TextureWorldSize.x), Mathf.Max(0.01f, config.TextureWorldSize.y));
         }
 
         private void BuildEdgePoints(Vector2 a, Vector2 b, float startCut, float endCut, bool boundary, TerrainTileConfigSO style)
@@ -278,8 +461,7 @@ namespace SketchLand
             Vector2 direction = b - a;
             _edgePoints.Add(a + direction * startCut);
             
-            float wavelength = Mathf.Max(0.1f, style.OutlineWavelength);
-            int segments = boundary && style.OutlineWobble > 0f ? Mathf.Clamp(Mathf.CeilToInt(6f / wavelength), 8, 64) : 1;
+            int segments = boundary && style.OutlineWobble > 0f ? GetOutlineSegments(1f, style, 8) : 1;
             bool horizontal = Mathf.Abs(direction.x) > 0f;
             bool forward = horizontal ? b.x > a.x : b.y > a.y;
             
@@ -296,12 +478,43 @@ namespace SketchLand
                 int canonicalIndex = forward ? i : segments - i;
                 Vector2 point = minimum + axis * (direction.magnitude * canonicalIndex / (float)segments);
                 float localT = (t - startCut) / (1f - startCut - endCut);
-                _edgePoints.Add(WarpEdge(point, horizontal, style, Mathf.Sin(localT * Mathf.PI)));
+                float offset = SampleOutlineOffset(point, horizontal, style) * Mathf.Sin(localT * Mathf.PI);
+                _edgePoints.Add(point + (horizontal ? Vector2.up : Vector2.right) * offset);
             }
             _edgePoints.Add(b - direction * endCut);
         }
 
-        private static Vector2 WarpEdge(Vector2 point, bool horizontal, TerrainTileConfigSO style, float envelope)
+        private static int GetOutlineSegments(float length, TerrainTileConfigSO style, int minimum)
+        {
+            if (style.OutlineWobble <= 0f)
+                return minimum;
+
+            float wavelength = Mathf.Max(0.1f, style.OutlineWavelength);
+            return Mathf.Clamp(Mathf.CeilToInt(6f * length / wavelength), minimum, 64);
+        }
+
+        private static Vector2 WarpCorner(Vector2 point, Vector2 corner, Vector2 radii, bool startsHorizontal, float t,
+            TerrainTileConfigSO style)
+        {
+            float startOffset = SampleOutlineOffset(point, startsHorizontal, style);
+            float endOffset = SampleOutlineOffset(point, !startsHorizontal, style);
+            float offset = Mathf.Lerp(startOffset, endOffset, t) * Mathf.Sin(t * Mathf.PI);
+
+            // Keep the patch inside its corner and preserve the angular order of its triangles.
+            // Both materials and the ink use these same points.
+            Vector2 radial = point - corner;
+            if (radii.x == 0f || radii.y == 0f)
+                return point;
+
+            float extent = Mathf.Abs(radial.x) / radii.x + Mathf.Abs(radial.y) / radii.y;
+            if (extent == 0f)
+                return point;
+
+            float scale = Mathf.Clamp(1f + offset / radial.magnitude, 0.5f, 1f / extent);
+            return corner + radial * scale;
+        }
+
+        private static float SampleOutlineOffset(Vector2 point, bool horizontal, TerrainTileConfigSO style)
         {
             float amplitude = Mathf.Clamp(style.OutlineWobble, 0f, 0.08f);
             float wavelength = Mathf.Max(0.1f, style.OutlineWavelength);
@@ -310,7 +523,7 @@ namespace SketchLand
             float phase = along * (2f * Mathf.PI / wavelength) + across * 1.73f;
             float wave = (Mathf.Sin(phase) + 0.35f * Mathf.Sin(phase * 1.93f + across * 0.37f)) / 1.35f;
             
-            return point + (horizontal ? Vector2.up : Vector2.right) * (wave * amplitude * envelope);
+            return wave * amplitude;
         }
 
         private int AddFillVertex(Vector2 point, TerrainTileConfigSO config, Vector2 textureSize)

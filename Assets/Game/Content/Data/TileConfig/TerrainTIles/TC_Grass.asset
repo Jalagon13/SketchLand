@@ -36,7 +36,7 @@ MonoBehaviour:
   <InteractBehavior>k__BackingField:
     rid: -2
   LootDrops:
-  - _item: {fileID: 11400000, guid: b424afe4dee6641ca97d9b23d029ab30, type: 2}
+  - _item: {fileID: 11400000, guid: d50f80275fd59493e95768304c085ff8, type: 2}
     _minAmount: 1
     _maxAmount: 1
     _dropChance: 1
@@ -48,7 +48,8 @@ MonoBehaviour:
   OutlineWidth: 0.08
   OutlineWobble: 0.074
   OutlineWavelength: 0.35
-  CornerSoftness: 0.2
+  CornerSoftness: 1
+  DiagonalJoinPriority: 41
   references:
     version: 2
     RefIds:
