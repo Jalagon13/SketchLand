@@ -37,7 +37,7 @@ namespace SketchLand
         private float Random(float min, float max) => Mathf.Lerp(min, max, (float)_random.NextDouble());
 
         public void Emit(Vector2[] silhouette, TerrainTileConfigSO config, Material fill, Material ink,
-            TileGrid terrain, int sortingLayer, int sortingOrder, int objectLayer, float z, Color tint)
+            TileGrid terrain, int sortingLayer, int sortingOrder, int objectLayer, float z, Color tint, bool background)
         {
             if (silhouette.Length < 3 || !Application.isPlaying) return;
             _properties ??= new MaterialPropertyBlock();
@@ -81,6 +81,7 @@ namespace SketchLand
                 fragment.Renderer.sharedMaterials = new[] { fill, ink };
                 _properties.Clear();
                 _properties.SetColor("_LayerTint", tint);
+                _properties.SetFloat("_TerrainSurface", background ? 0f : 1f);
                 fragment.Renderer.SetPropertyBlock(_properties);
                 fragment.Root.transform.SetPositionAndRotation(new Vector3(fragment.Position.x, fragment.Position.y, z), Quaternion.identity);
                 fragment.Root.transform.localScale = Vector3.one * 0.78f;

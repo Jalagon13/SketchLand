@@ -87,8 +87,8 @@ namespace SketchLand
             _backgroundObjects.Render(_background, bounds);
             _foregroundObjects.Render(_foreground, bounds, _background);
 
-            _backgroundDamage.Render(_background, bounds, _backgroundObjects.Tilemap);
-            _foregroundDamage.Render(_foreground, bounds, _foregroundObjects.Tilemap);
+            _backgroundDamage.Render(_background, bounds, _backgroundObjects.Tilemap, background: true);
+            _foregroundDamage.Render(_foreground, bounds, _foregroundObjects.Tilemap, background: false);
         }
 
         public void RequestRefresh()

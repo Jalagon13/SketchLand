@@ -23,8 +23,6 @@ namespace SketchLand
         private int _lastDaylightLevel = -1;
 
         [Header("Light Attenuation")]
-        [Tooltip("Distance in game tiles that light travels before it starts dimming.")]
-        [SerializeField, Min(0)] private int _tileAmountBeforeAttenuationBegins = 2;
         [FormerlySerializedAs("_solidFgTransmission")]
         [SerializeField, Min(0f)] private float _solidForegroundAttenuation = 2f;
         [FormerlySerializedAs("_bgTransmission")]
@@ -36,13 +34,8 @@ namespace SketchLand
         [SerializeField, Range(0.25f, 2f)] private float _foregroundBlurRadius = 0.5f;
         [SerializeField, Range(1, 4)] private int _foregroundBlurPasses = 1;
 
-        [Header("Lightmap Filtering")]
-        [SerializeField] private FilterMode _backgroundLightmapFilterMode = FilterMode.Bilinear;
-        [SerializeField] private FilterMode _foregroundLightmapFilterMode = FilterMode.Bilinear;
-
         private RectInt _lmBounds;
         private static readonly int LightmapBoundsId = Shader.PropertyToID("_WorldLightmapBounds");
-        private static readonly int LightmapTexelSizeId = Shader.PropertyToID("_WorldLightmapTexelSize");
         private static readonly int ForegroundLightmapId = Shader.PropertyToID("_WorldForegroundLightmap");
         private static readonly int BackgroundLightmapId = Shader.PropertyToID("_WorldBackgroundLightmap");
         private static readonly int LightingEnabledId = Shader.PropertyToID("_WorldLightingEnabled");
@@ -54,7 +47,6 @@ namespace SketchLand
         private float[,] _foregroundLightGrid;
         private float[,] _blurGrid;
         private bool[,] _foregroundMask;
-        private int[,] _distanceGrid;
 
         private Queue<Vector2Int> _lightQueue;
         private static readonly Vector2Int[] _directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
@@ -130,37 +122,30 @@ namespace SketchLand
             int lightmapWidth = tileWidth * _lightCellsPerTile;
             int lightmapHeight = tileHeight * _lightCellsPerTile;
 
-            Shader.SetGlobalVector(LightmapTexelSizeId,
-                new Vector4(1f / lightmapWidth, 1f / lightmapHeight, lightmapWidth, lightmapHeight));
-
             if (_foregroundLightmapTexture == null) // Initialize if new
             {
                 _foregroundLightmapTexture = new(lightmapWidth, lightmapHeight, TextureFormat.RGBA32, false)
                 {
-                    filterMode = _foregroundLightmapFilterMode,
+                    filterMode = FilterMode.Bilinear,
                     wrapMode = TextureWrapMode.Clamp
                 };
             }
             else if (_foregroundLightmapTexture.width != lightmapWidth || _foregroundLightmapTexture.height != lightmapHeight) // dynamically set it when camera changes dimensions
             {
                 _foregroundLightmapTexture.Reinitialize(lightmapWidth, lightmapHeight);
-                _foregroundLightmapTexture.filterMode = _foregroundLightmapFilterMode;
-                _foregroundLightmapTexture.wrapMode = TextureWrapMode.Clamp;
             }
 
             if (_backgroundLightmapTexture == null) // Initialize if new
             {
                 _backgroundLightmapTexture = new(lightmapWidth, lightmapHeight, TextureFormat.RGBA32, false)
                 {
-                    filterMode = _backgroundLightmapFilterMode,
+                    filterMode = FilterMode.Bilinear,
                     wrapMode = TextureWrapMode.Clamp
                 };
             }
             else if (_backgroundLightmapTexture.width != lightmapWidth || _backgroundLightmapTexture.height != lightmapHeight) // dynamically set it when camera changes dimensions
             {
                 _backgroundLightmapTexture.Reinitialize(lightmapWidth, lightmapHeight);
-                _backgroundLightmapTexture.filterMode = _backgroundLightmapFilterMode;
-                _backgroundLightmapTexture.wrapMode = TextureWrapMode.Clamp;
             }
 
             // Manage light grid and color buffer sizes safely
@@ -170,7 +155,6 @@ namespace SketchLand
                 _foregroundLightGrid = new float[lightmapWidth, lightmapHeight];
                 _blurGrid = new float[lightmapWidth, lightmapHeight];
                 _foregroundMask = new bool[lightmapWidth, lightmapHeight];
-                _distanceGrid = new int[lightmapWidth, lightmapHeight];
                 _foregroundColorBuffer = new Color32[lightmapWidth * lightmapHeight];
                 _backgroundColorBuffer = new Color32[lightmapWidth * lightmapHeight];
             }
@@ -180,13 +164,6 @@ namespace SketchLand
             }
 
             _lightQueue.Clear();
-            for (int x = 0; x < lightmapWidth; x++)
-            {
-                for (int y = 0; y < lightmapHeight; y++)
-                {
-                    _distanceGrid[x, y] = int.MaxValue;
-                }
-            }
 
             _lastDaylightLevel = GetDaylightLevel(world.Clock);
             float daylight = _lastDaylightLevel / 255f;
@@ -238,10 +215,8 @@ namespace SketchLand
                 }
             }
 
-            _foregroundLightmapTexture.filterMode = _foregroundLightmapFilterMode;
             _foregroundLightmapTexture.SetPixels32(_foregroundColorBuffer);
             _foregroundLightmapTexture.Apply(false);
-            _backgroundLightmapTexture.filterMode = _backgroundLightmapFilterMode;
             _backgroundLightmapTexture.SetPixels32(_backgroundColorBuffer);
             _backgroundLightmapTexture.Apply(false);
 
@@ -336,7 +311,6 @@ namespace SketchLand
                 {
                     Vector2Int lightPosition = new(lightX + x, lightY + y);
                     _lightGrid[lightPosition.x, lightPosition.y] = lightValue;
-                    _distanceGrid[lightPosition.x, lightPosition.y] = 0;
                     _lightQueue.Enqueue(lightPosition);
                 }
             }
@@ -344,14 +318,12 @@ namespace SketchLand
 
         private void PropagateLight(WorldManager world, int width, int height)
         {
-            int unattenuatedDistance = _tileAmountBeforeAttenuationBegins * _lightCellsPerTile;
             float cellSize = 1f / _lightCellsPerTile;
 
             while (_lightQueue.Count > 0)
             {
                 Vector2Int current = _lightQueue.Dequeue();
                 float currentLight = _lightGrid[current.x, current.y];
-                int nextDistance = _distanceGrid[current.x, current.y] + 1;
 
                 foreach (Vector2Int direction in _directions)
                 {
@@ -363,25 +335,16 @@ namespace SketchLand
                     int worldY = _lmBounds.yMin + y / _lightCellsPerTile;
                     if (!world.FgGrid.IsInBounds(worldX, worldY)) continue;
 
-                    float attenuation = 0f;
-                    if (nextDistance > unattenuatedDistance)
-                    {
-                        var foreground = world.FgGrid.GetTileData(worldX, worldY);
-                        // SketchLand's non-solid foreground tiles transmit like open/background cells.
-                        attenuation = (foreground.HasTile && foreground.IsSolid
-                            ? _solidForegroundAttenuation
-                            : _backgroundOnlyAttenuation) * cellSize;
-                    }
+                    var foreground = world.FgGrid.GetTileData(worldX, worldY);
+                    // Non-solid foreground tiles transmit like open/background cells.
+                    float attenuation = (foreground.HasTile && foreground.IsSolid
+                        ? _solidForegroundAttenuation
+                        : _backgroundOnlyAttenuation) * cellSize;
 
                     float nextLight = currentLight - attenuation;
-                    if (nextLight <= 0f) continue;
-
-                    // Equal light arriving by a shorter path retains more of the undimmed range.
-                    if (nextLight > _lightGrid[x, y] ||
-                        (nextLight == _lightGrid[x, y] && nextDistance < _distanceGrid[x, y]))
+                    if (nextLight > _lightGrid[x, y])
                     {
                         _lightGrid[x, y] = nextLight;
-                        _distanceGrid[x, y] = nextDistance;
                         _lightQueue.Enqueue(new Vector2Int(x, y));
                     }
                 }

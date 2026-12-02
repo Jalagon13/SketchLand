@@ -215,7 +215,7 @@ namespace SketchLand
             _destruction.Emit(_builder.CaptureTileOutline(layer.Grid, position), config,
                 GetFillMaterial(config), GetInkMaterial(), WorldManager.Instance.FgGrid,
                 SortingLayer.NameToID(settings.SortingLayerName), settings.SortingOrder + 2,
-                settings.GameObjectLayer, settings.Z, settings.Tint);
+                settings.GameObjectLayer, settings.Z, settings.Tint, layer == _background);
         }
 
         private RectInt GetVisibleChunkRange(int width, int height)
@@ -339,6 +339,7 @@ namespace SketchLand
             chunk.InkRenderer.sortingOrder = 1;
             _properties.Clear();
             _properties.SetColor("_LayerTint", settings.Tint);
+            _properties.SetFloat("_TerrainSurface", layer == _background ? 0f : 1f);
             chunk.Renderer.SetPropertyBlock(_properties);
             chunk.InkRenderer.SetPropertyBlock(_properties);
             chunk.Renderer.sharedMaterials = _builder.Build(layer.Grid, region, chunk.Mesh, chunk.InkMesh,

@@ -9859,14 +9859,11 @@ MonoBehaviour:
   _lightContrast: 2
   _dayBrightness: 1
   _nightBrightness: 0.125
-  _tileAmountBeforeAttenuationBegins: 0
   _solidForegroundAttenuation: 1.5
   _backgroundOnlyAttenuation: 0.75
   _enableForegroundBlur: 1
   _foregroundBlurRadius: 1
   _foregroundBlurPasses: 1
-  _backgroundLightmapFilterMode: 1
-  _foregroundLightmapFilterMode: 1
 --- !u!114 &2043979322
 MonoBehaviour:
   m_ObjectHideFlags: 0
