@@ -176,7 +176,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_3
+      name: Wood_Ladder_Icon
       rect:
         serializedVersion: 2
         x: 768
@@ -485,7 +485,6 @@ TextureImporter:
       Placeables_13: 1064479256
       Placeables_14: 1688407921
       Placeables_15: 347512274
-      Placeables_3: -2136120868
       Placeables_4: 466414708
       Placeables_5: -1820392239
       Placeables_6: -814561727
@@ -493,6 +492,7 @@ TextureImporter:
       Placeables_8: -1853561767
       Placeables_9: 1503429587
       Torch: -1411864203
+      Wood_Ladder_Icon: -2136120868
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
