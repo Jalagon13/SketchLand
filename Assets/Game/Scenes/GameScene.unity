@@ -5044,7 +5044,7 @@ MonoBehaviour:
   m_StartAxis: 0
   m_CellSize: {x: 45, y: 45}
   m_Spacing: {x: 5, y: 5}
-  m_Constraint: 1
+  m_Constraint: 0
   m_ConstraintCount: 3
 --- !u!1 &1016575492
 GameObject:
@@ -8118,6 +8118,8 @@ MonoBehaviour:
   _defaultCraftingRecipes:
   - {fileID: 11400000, guid: 32f2a8d6efd894ce7a9cd6e0ac408b05, type: 2}
   - {fileID: 11400000, guid: 9db2f3b32a9ec45c395e98ce94eb0fee, type: 2}
+  - {fileID: 11400000, guid: 59f631ab380344a57a5271b9c7989642, type: 2}
+  - {fileID: 11400000, guid: 61aade5bd490a4893949bb667b321899, type: 2}
 --- !u!114 &1672959641
 MonoBehaviour:
   m_ObjectHideFlags: 0

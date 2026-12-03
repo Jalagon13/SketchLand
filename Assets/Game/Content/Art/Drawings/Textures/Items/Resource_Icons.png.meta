@@ -286,7 +286,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Resources_9
+      name: Grass_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -480,6 +480,7 @@ TextureImporter:
       Berry: -2132018790
       Cooked_Meat: 1425448261
       Dirt: -724094166
+      Grass_Icon: -1501257001
       Mushroom_Icon: 38323398
       Ore_Iro: -1134669434
       Ore_Iron: -63505906
@@ -490,7 +491,6 @@ TextureImporter:
       Resources_13: 1633050589
       Resources_14: -136511233
       Resources_15: 1889336526
-      Resources_9: -1501257001
       Stone: 184825950
       Wood: -1327560853
   mipmapLimitGroupName: 
