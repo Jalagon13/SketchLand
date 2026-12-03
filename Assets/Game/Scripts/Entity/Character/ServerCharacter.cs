@@ -27,6 +27,8 @@ namespace SketchLand
         public DamageReceiver DamageReceiver { get; private set; }
         public CharacterRootState RootState { get; private set; }
         protected override bool CollidesWithLadderTops => RootState is PlayerRootState { CanStandOnLadderTop: true };
+        protected override bool CollidesWithPlatforms => RootState is PlayerRootState { IsClimbingLadder: false };
+        protected override int? IgnoredPlatformRow => (RootState as PlayerRootState)?.IgnoredPlatformRow;
         public Animator Animator => _animator;
         public float FacingDirection { get; private set; } = 1f;
 

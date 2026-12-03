@@ -12,6 +12,7 @@ namespace SketchLand
         public bool IsAirborne => ActiveChild == Airborne;
         public bool IsClimbingLadder => ActiveChild is PlayerLadderClimbingState;
         internal bool CanStandOnLadderTop => !IsClimbingLadder || _ladderClimbing.IsMountingTop;
+        internal int? IgnoredPlatformRow { get; private set; }
         internal float GroundHorizontalInput => _mountedHorizontalPressCount == GameInput.Instance.HorizontalMovePressCount
             ? 0f : _ctx.DesiredDirection.x;
 
@@ -71,8 +72,14 @@ namespace SketchLand
 
         internal void KeepStandingAfterMount() => _mountedHorizontalPressCount = GameInput.Instance.HorizontalMovePressCount;
 
+        internal void DropThroughPlatform(int row) => IgnoredPlatformRow = row;
+
         protected override void OnFixedUpdate(float fixedDeltaTime)
         {
+            if (IgnoredPlatformRow is int row &&
+                _ctx.transform.position.y - _ctx.ColliderSize.y * 0.5f < row + PlatformTileConfigSO.SurfaceHeight)
+                IgnoredPlatformRow = null;
+
             var player = Player.Instance;
             
             bool sprintHeld = GameInput.Instance.SprintHeld;
@@ -291,6 +298,13 @@ namespace SketchLand
                 
                 return (Parent as PlayerRootState).Airborne;
             }
+
+            if (_ctx.IsOwner && _ctx.CollisionResult.PlatformRow is int row && GameInput.Instance.MoveInput.y < -0.01f)
+            {
+                var root = (PlayerRootState)Parent;
+                root.DropThroughPlatform(row);
+                return root.Airborne;
+            }
         
             if(!_ctx.CollisionResult.TouchingBottom || _ctx.Velocity.y > 0f)
             {
@@ -364,7 +378,8 @@ namespace SketchLand
             _player = Player.Instance;
             _ctx.ColliderSize = _player.Character.Data.BodyColliderSize;
             _jumpBufferTimer = 0;
-            _coyoteTimer = _ctx.Velocity.y <= 0f ? _player.CoyoteTimeBufferDuration : 0f;
+            _coyoteTimer = _ctx.Velocity.y <= 0f && ((PlayerRootState)Parent).IgnoredPlatformRow == null
+                ? _player.CoyoteTimeBufferDuration : 0f;
             _coyoteJumpRequested = false;
             _topTouchedFlag = false;
 

@@ -16,10 +16,12 @@ namespace SketchLand
             public bool TouchingRight;
             public bool TouchingBottom; // Can use this for grounded flag
             public bool TouchingTop;
+            public int? PlatformRow;
         }
 
         public static CollisionResult MoveAndResolve(Vector2 currentPos, Vector2 velocity, Vector2 size, float deltaTime,
-            bool ignoreCollisions = false, bool collideWithLadderTops = false)
+            bool ignoreCollisions = false, bool collideWithLadderTops = false, bool collideWithPlatforms = false,
+            int? ignoredPlatformRow = null)
         {
             CollisionResult result = new();
 
@@ -207,6 +209,11 @@ namespace SketchLand
                     }
                 }
 
+                if (collideWithPlatforms && velocity.y < 0f &&
+                    TryFindPlatformRow(world.FgGrid, currentPos.x, halfWidth, currentPos.y - halfHeight, startBottom,
+                        ignoredPlatformRow, out int landingRow))
+                    currentPos.y = landingRow + PlatformTileConfigSO.SurfaceHeight + halfHeight;
+
                 // Skin contact monitoring
                 // Recompute the final player boundaries after all movement resolutions are done
                 float finalLeft = currentPos.x - halfWidth;
@@ -230,6 +237,14 @@ namespace SketchLand
                 }
                 if (collideWithLadderTops && !result.TouchingBottom)
                     result.TouchingBottom = TryGetLadderTopSupport(world.FgGrid, currentPos, size, out _);
+
+                if (collideWithPlatforms && !result.TouchingBottom &&
+                    TryFindPlatformRow(world.FgGrid, currentPos.x, halfWidth, finalBottom - SKIN_SIZE, finalBottom,
+                        ignoredPlatformRow, out int standingRow))
+                {
+                    result.TouchingBottom = true;
+                    result.PlatformRow = standingRow;
+                }
 
                 // Check Top Contact (Ceiling Check)
                 int tMinX = Mathf.FloorToInt(finalLeft + inset);
@@ -271,6 +286,31 @@ namespace SketchLand
 
             result.NewPosition = currentPos;
             return result;
+        }
+
+        private static bool TryFindPlatformRow(TileGrid grid, float centerX, float halfWidth, float minHeight,
+            float maxHeight, int? ignoredRow, out int row)
+        {
+            int minX = Mathf.FloorToInt(centerX - halfWidth + ContactInset);
+            int maxX = Mathf.FloorToInt(centerX + halfWidth - ContactInset);
+            int firstRow = Mathf.FloorToInt(maxHeight - PlatformTileConfigSO.SurfaceHeight);
+            int lastRow = Mathf.CeilToInt(minHeight - PlatformTileConfigSO.SurfaceHeight);
+            for (int y = firstRow; y >= lastRow; y--)
+            {
+                if (y == ignoredRow) continue;
+
+                for (int x = minX; x <= maxX; x++)
+                {
+                    TileData tile = grid.GetTileData(x, y);
+                    if (!tile.HasTile || tile.TileConfig is not PlatformTileConfigSO) continue;
+
+                    row = y;
+                    return true;
+                }
+            }
+
+            row = default;
+            return false;
         }
 
         public static bool TryGetLadderTopSupport(TileGrid grid, Vector2 position, Vector2 size, out Vector2Int rung)

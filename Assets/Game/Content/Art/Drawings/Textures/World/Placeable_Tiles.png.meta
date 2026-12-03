@@ -404,7 +404,7 @@ TextureImporter:
         width: 256
         height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -426,7 +426,7 @@ TextureImporter:
         width: 256
         height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -448,7 +448,7 @@ TextureImporter:
         width: 256
         height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -457,6 +457,28 @@ TextureImporter:
       bones: []
       spriteID: 81979862d0e1f4b6a9a69ea132d2da28
       internalID: 230651916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wood_Plat_Flanked_Tile
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6bad6d8a4fb649c883f81dd5274f30a
+      internalID: 171562524
       vertices: []
       indices: 
       edges: []
@@ -487,6 +509,7 @@ TextureImporter:
       Torch_Bg_Tile: -227786942
       Torch_Floor_Tile: -144446906
       Torch_Wall_Tile: 1975926915
+      Wood_Plat_Flanked_Tile: 171562524
       Wood_Plat_Left_Tile: 816464926
       Wood_Plat_Middle_Tile: -970438387
       Wood_Plat_Right_Tile: 230651916

@@ -58,14 +58,18 @@ namespace SketchLand
             return HasForegroundPlacementSupport(foreground, x - 1, y) ||
                    HasForegroundPlacementSupport(foreground, x + 1, y) ||
                    HasForegroundPlacementSupport(foreground, x, y - 1) ||
-                   foreground.GetTileData(x, y + 1) is { HasTile: true, IsSolid: true } ||
+                   HasOverheadPlacementSupport(foreground.GetTileData(x, y + 1)) ||
                    background.GetTileData(x, y).HasTile || HasNeighbor(background, x, y);
         }
+
+        private bool HasOverheadPlacementSupport(TileData tile) =>
+            tile.HasTile && (tile.IsSolid ||
+                ((this is LadderTileConfigSO or PlatformTileConfigSO) && tile.TileConfig is PlatformTileConfigSO));
 
         protected static bool HasForegroundPlacementSupport(TileGrid grid, int x, int y)
         {
             TileData tile = grid.GetTileData(x, y);
-            return tile.HasTile && (tile.IsSolid || tile.TileConfig is LadderTileConfigSO);
+            return tile.HasTile && (tile.IsSolid || tile.TileConfig is LadderTileConfigSO or PlatformTileConfigSO);
         }
 
         private static bool HasNeighbor(TileGrid grid, int x, int y, bool solidOnly = false)

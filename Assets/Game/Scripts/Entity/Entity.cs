@@ -18,12 +18,14 @@ namespace SketchLand
         
         public GridPhysics.CollisionResult CollisionResult { get; private set; }
         protected virtual bool CollidesWithLadderTops => false;
+        protected virtual bool CollidesWithPlatforms => false;
+        protected virtual int? IgnoredPlatformRow => null;
 
         // Updating and moving the entity
         public virtual void FixedTick(float fixedDeltaTime) 
         {
             CollisionResult = GridPhysics.MoveAndResolve(transform.position, Velocity, ColliderSize, fixedDeltaTime,
-                _ignoreCollision, CollidesWithLadderTops);
+                _ignoreCollision, CollidesWithLadderTops, CollidesWithPlatforms, IgnoredPlatformRow);
             transform.position = CollisionResult.NewPosition;
         }
 
