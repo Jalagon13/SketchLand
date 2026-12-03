@@ -67,6 +67,44 @@ namespace SketchLand
             _isPlacing = false;
         }
 
+        internal void QuickPlaceTorch(TorchTileConfigSO torch, InventorySlot slot, Vector2 playerPosition, float range)
+        {
+            var world = WorldManager.Instance;
+            const WorldManager.LayerType layer = WorldManager.LayerType.Foreground;
+            Vector2 cursor = WorldManager.MouseWorldPosition;
+            Vector2 aim = cursor - playerPosition;
+            Vector2Int cursorTile = WorldManager.MouseWorldTilePosition;
+            float rangeSquared = range * range;
+            Vector2Int min = Vector2Int.FloorToInt(playerPosition - Vector2.one * range);
+            Vector2Int max = Vector2Int.FloorToInt(playerPosition + Vector2.one * range);
+            float bestDistanceSquared = float.PositiveInfinity;
+            Vector2Int bestTile = default;
+
+            for (int y = min.y; y <= max.y; y++)
+            {
+                for (int x = min.x; x <= max.x; x++)
+                {
+                    Vector2Int tile = new(x, y);
+                    Vector2 center = new(x + 0.5f, y + 0.5f);
+                    Vector2 offset = center - playerPosition;
+                    if (offset.sqrMagnitude > rangeSquared) continue;
+
+                    // Honor the tile under the cursor. Fallback tiles must be in the forward half-plane.
+                    if (tile != cursorTile && aim != Vector2.zero && Vector2.Dot(aim, offset) <= 0f) continue;
+
+                    float distanceSquared = (center - cursor).sqrMagnitude;
+                    if (distanceSquared > bestDistanceSquared || (distanceSquared == bestDistanceSquared && tile != cursorTile)) continue;
+                    if (!CanPlaceAt(world, torch, tile, layer)) continue;
+
+                    bestTile = tile;
+                    bestDistanceSquared = distanceSquared;
+                }
+            }
+
+            if (bestDistanceSquared < float.PositiveInfinity)
+                PlaceAt(world.FgGrid, torch, bestTile, layer, playerPosition, slot);
+        }
+
         private bool TryPerformPlace(TileItemSO tileItem)
         {
             if (tileItem == null || tileItem.PlaceTileDataSO == null) return false;
@@ -84,43 +122,48 @@ namespace SketchLand
             var tileConfig = tileItem.PlaceTileDataSO;
             // The layer toggle applies only to terrain; objects always occupy the foreground.
             var activeLayer = tileConfig is TerrainTileConfigSO ? world.ActiveLayer : WorldManager.LayerType.Foreground;
+            if (!CanPlaceAt(world, tileConfig, mouseTilePos, activeLayer)) return false;
+
             var targetGrid = activeLayer == WorldManager.LayerType.Foreground ? world.FgGrid : world.BgGrid;
+            var slot = InventoryInputManager.Instance.GetActiveInvSlot();
+            if (!PlaceAt(targetGrid, tileConfig, mouseTilePos, activeLayer, playerPosition, slot)) return false;
 
-            // Check if the targeted layer already has a tile at this cell
-            var targetTileData = targetGrid.GetTileData(mouseTilePos.x, mouseTilePos.y);
-            if(targetTileData.HasTile) return false;
+            float interval = _placementsPerSecond > 0f ? 1f / _placementsPerSecond : 0.25f;
+            _nextPlaceTime = Time.time + interval;
+            return true;
+        }
 
-            Vector2Int placementSize = tileConfig.Size;
+        private static bool CanPlaceAt(WorldManager world, TileConfigSO tileConfig, Vector2Int tile, WorldManager.LayerType layer)
+        {
+            var targetGrid = layer == WorldManager.LayerType.Foreground ? world.FgGrid : world.BgGrid;
+            if (!targetGrid.IsInBounds(tile.x, tile.y) || targetGrid.GetTileData(tile.x, tile.y).HasTile) return false;
 
             // Make sure entity overlap check only works for solid foreground tiles
-            if (activeLayer == WorldManager.LayerType.Foreground && tileConfig.IsSolid && HasEntityOverlappingTileArea(mouseTilePos, placementSize))
-            {
+            if (layer == WorldManager.LayerType.Foreground && tileConfig.IsSolid && HasEntityOverlappingTileArea(tile, tileConfig.Size))
                 return false;
-            }
 
-            if (!tileConfig.CanPlace(world.FgGrid, world.BgGrid, mouseTilePos, activeLayer)) return false;
+            return tileConfig.CanPlace(world.FgGrid, world.BgGrid, tile, layer);
+        }
 
-            // If everything is good then we can proceed to place the tile
-            byte state = tileConfig.GetPlacementState(targetGrid, mouseTilePos, playerPosition);
+        private static bool PlaceAt(TileGrid targetGrid, TileConfigSO tileConfig, Vector2Int tile,
+            WorldManager.LayerType layer, Vector2 playerPosition, InventorySlot slot)
+        {
+            byte state = tileConfig.GetPlacementState(targetGrid, tile, playerPosition);
             var tileToPlaceTd = new TileData(tileConfig.GetId(), state: state);
 
-            if (activeLayer == WorldManager.LayerType.Foreground && tileConfig.IsMultiTile)
+            if (layer == WorldManager.LayerType.Foreground && tileConfig.IsMultiTile)
             {
-                bool placed = world.FgGrid.PlaceMultiTileData(mouseTilePos.x, mouseTilePos.y, tileToPlaceTd, refreshCurrentBounds: true, manualyPlaced: true);
+                bool placed = targetGrid.PlaceMultiTileData(tile.x, tile.y, tileToPlaceTd, refreshCurrentBounds: true, manualyPlaced: true);
                 if (!placed) return false;
             }
             else
             {
-                targetGrid.SetTileData(mouseTilePos.x, mouseTilePos.y, tileToPlaceTd, refreshCurrentBounds: true, manualyPlaced: true);
+                targetGrid.SetTileData(tile.x, tile.y, tileToPlaceTd, refreshCurrentBounds: true, manualyPlaced: true);
             }
 
-            AudioManager.Instance.PlayOneShot(tileItem.PlaceTileDataSO.TileHitSFX, new(mouseTilePos.x, mouseTilePos.y));
-            InventoryInputManager.Instance.GetActiveInvSlot().RemoveFromCurrentAmount(1);
+            AudioManager.Instance.PlayOneShot(tileConfig.TileHitSFX, new(tile.x, tile.y));
+            slot.RemoveFromCurrentAmount(1);
             InventoryManager.Instance.RefreshInventory();
-
-            float interval = _placementsPerSecond > 0f ? 1f / _placementsPerSecond : 0.25f;
-            _nextPlaceTime = Time.time + interval;
-            
             return true;
         }
 

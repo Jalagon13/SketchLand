@@ -163,6 +163,16 @@ namespace SketchLand
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""PlaceTorch"",
+                    ""type"": ""Button"",
+                    ""id"": ""8341ef2f-7858-46c6-a0c7-5cd09ff4e0ce"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -383,6 +393,17 @@ namespace SketchLand
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
                     ""action"": ""ThrowItem"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c33309c8-f8cb-4484-9a27-9b95a331089b"",
+                    ""path"": ""<Keyboard>/r"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""PlaceTorch"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -652,6 +673,7 @@ namespace SketchLand
             m_Player_ToggleBuildLayer = m_Player.FindAction("ToggleBuildLayer", throwIfNotFound: true);
             m_Player_Sprint = m_Player.FindAction("Sprint", throwIfNotFound: true);
             m_Player_ThrowItem = m_Player.FindAction("ThrowItem", throwIfNotFound: true);
+            m_Player_PlaceTorch = m_Player.FindAction("PlaceTorch", throwIfNotFound: true);
             // UI
             m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
             m_UI_ScrollWheel = m_UI.FindAction("ScrollWheel", throwIfNotFound: true);
@@ -746,6 +768,7 @@ namespace SketchLand
         private readonly InputAction m_Player_ToggleBuildLayer;
         private readonly InputAction m_Player_Sprint;
         private readonly InputAction m_Player_ThrowItem;
+        private readonly InputAction m_Player_PlaceTorch;
         /// <summary>
         /// Provides access to input actions defined in input action map "Player".
         /// </summary>
@@ -785,6 +808,10 @@ namespace SketchLand
             /// Provides access to the underlying input action "Player/ThrowItem".
             /// </summary>
             public InputAction @ThrowItem => m_Wrapper.m_Player_ThrowItem;
+            /// <summary>
+            /// Provides access to the underlying input action "Player/PlaceTorch".
+            /// </summary>
+            public InputAction @PlaceTorch => m_Wrapper.m_Player_PlaceTorch;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -832,6 +859,9 @@ namespace SketchLand
                 @ThrowItem.started += instance.OnThrowItem;
                 @ThrowItem.performed += instance.OnThrowItem;
                 @ThrowItem.canceled += instance.OnThrowItem;
+                @PlaceTorch.started += instance.OnPlaceTorch;
+                @PlaceTorch.performed += instance.OnPlaceTorch;
+                @PlaceTorch.canceled += instance.OnPlaceTorch;
             }
 
             /// <summary>
@@ -864,6 +894,9 @@ namespace SketchLand
                 @ThrowItem.started -= instance.OnThrowItem;
                 @ThrowItem.performed -= instance.OnThrowItem;
                 @ThrowItem.canceled -= instance.OnThrowItem;
+                @PlaceTorch.started -= instance.OnPlaceTorch;
+                @PlaceTorch.performed -= instance.OnPlaceTorch;
+                @PlaceTorch.canceled -= instance.OnPlaceTorch;
             }
 
             /// <summary>
@@ -1147,6 +1180,13 @@ namespace SketchLand
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnThrowItem(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "PlaceTorch" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnPlaceTorch(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.

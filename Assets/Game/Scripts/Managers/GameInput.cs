@@ -12,6 +12,7 @@ namespace SketchLand
         public event Action<Vector2> OnMoveInputPressed;
         public event Action OnJumpPressed;
         public event Action OnThrowItemPressed;
+        public event Action OnPlaceTorchPressed;
         public event Action<InputAction.CallbackContext> OnPrimaryActionPressed;
         public event Action<InputAction.CallbackContext> OnSecondaryActionPressed;
         public event Action<InputAction.CallbackContext> OnScrollWheel;
@@ -86,6 +87,7 @@ namespace SketchLand
             _playerInput.Player.Sprint.started += GameInput_OnSprintAction;
             _playerInput.Player.Sprint.canceled += GameInput_OnSprintAction;
             _playerInput.Player.ThrowItem.started += GameInput_OnThrowItem;
+            _playerInput.Player.PlaceTorch.performed += GameInput_OnPlaceTorch;
             
             _playerInput.UI.ScrollWheel.performed += PlayerInput_OnScrollWheel;
             _playerInput.UI.SelectSlot.started += PlayerInput_OnSelectSlot;
@@ -113,6 +115,7 @@ namespace SketchLand
             _playerInput.Player.Sprint.started -= GameInput_OnSprintAction;
             _playerInput.Player.Sprint.canceled -= GameInput_OnSprintAction;
             _playerInput.Player.ThrowItem.started -= GameInput_OnThrowItem;
+            _playerInput.Player.PlaceTorch.performed -= GameInput_OnPlaceTorch;
 
             _playerInput.UI.ScrollWheel.performed -= PlayerInput_OnScrollWheel;
             _playerInput.UI.SelectSlot.started -= PlayerInput_OnSelectSlot;
@@ -128,6 +131,11 @@ namespace SketchLand
         private void GameInput_OnThrowItem(InputAction.CallbackContext context)
         {
             OnThrowItemPressed?.Invoke();
+        }
+
+        private void GameInput_OnPlaceTorch(InputAction.CallbackContext context)
+        {
+            OnPlaceTorchPressed?.Invoke();
         }
 
         private void GameInput_OnSprintAction(InputAction.CallbackContext context)

@@ -45,6 +45,7 @@ namespace SketchLand
         {
             GameInput.Instance.OnMoveInputPressed += OnMoveInputPressed;
             GameInput.Instance.OnJumpPressed += OnJumpPressed;
+            GameInput.Instance.OnPlaceTorchPressed += OnPlaceTorchPressed;
             WorldManager.Instance.OnWorldReady += InitializeSpawn;
             AudioManager.Instance.StartSurfaceAmbience(FMODEvents.Instance.SurfaceAmbience);
 
@@ -55,6 +56,7 @@ namespace SketchLand
         {
             GameInput.Instance.OnMoveInputPressed -= OnMoveInputPressed;
             GameInput.Instance.OnJumpPressed -= OnJumpPressed;
+            GameInput.Instance.OnPlaceTorchPressed -= OnPlaceTorchPressed;
             WorldManager.Instance.OnWorldReady -= InitializeSpawn;
 
             if (Character != null) Character.Health.CurrentLifeState.OnValueChanged -= OnLifeStateChanged;
@@ -177,6 +179,26 @@ namespace SketchLand
                 return true;
             }
             return false;
+        }
+
+        private void OnPlaceTorchPressed()
+        {
+            var world = WorldManager.Instance;
+            var inventory = InventoryManager.Instance;
+            var placing = PlacingManager.Instance;
+            if (!isActiveAndEnabled || Character == null || Character.Health.CurrentLifeState.Value != LifeState.Alive ||
+                Time.timeScale <= 0f || GameInput.Instance.IsGameplayInputBlocked ||
+                world == null || !world.IsWorldReady || world.MouseOverUI || inventory == null || placing == null)
+                return;
+
+            foreach (var slot in inventory.PlayerInventory)
+            {
+                if (slot.IsEmpty || slot.GetItemSO() is not TileItemSO { PlaceTileDataSO: TorchTileConfigSO torch })
+                    continue;
+
+                placing.QuickPlaceTorch(torch, slot, Character.transform.position, InteractRange);
+                return;
+            }
         }
 
         private void OnJumpPressed()
