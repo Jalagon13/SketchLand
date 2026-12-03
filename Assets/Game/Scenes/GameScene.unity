@@ -5803,20 +5803,6 @@ MonoBehaviour:
     _amount: 1
   - _ingredient: {fileID: 11400000, guid: 1c2c9103005254e2096a71428bc94070, type: 2}
     _amount: 333
-  - _ingredient: {fileID: 11400000, guid: 81a74ab6b5b314aa5a95260481a734d8, type: 2}
-    _amount: 333
-  - _ingredient: {fileID: 11400000, guid: e7abd829c61264bd08d0508539b98356, type: 2}
-    _amount: 1
-  - _ingredient: {fileID: 11400000, guid: dbcbcd20bffa749e2920a1db8a6a1792, type: 2}
-    _amount: 333
-  - _ingredient: {fileID: 11400000, guid: 8c377e693b66541769c33cd05e18d275, type: 2}
-    _amount: 333
-  - _ingredient: {fileID: 11400000, guid: d1cffd30204934fb790ea664b99500a7, type: 2}
-    _amount: 333
-  - _ingredient: {fileID: 11400000, guid: 6f393675a7658455ca34e97ac758ccee, type: 2}
-    _amount: 33
-  - _ingredient: {fileID: 11400000, guid: f67612d08c6b041a1aac86717b265596, type: 2}
-    _amount: 33
 --- !u!114 &1178486984
 MonoBehaviour:
   m_ObjectHideFlags: 0
