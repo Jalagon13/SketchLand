@@ -49,13 +49,23 @@ namespace SketchLand
             if (!target.IsInBounds(x, y) || target.GetTileData(x, y).HasTile) return false;
             if (isBackground && (this is not TerrainTileConfigSO || IsMultiTile)) return false;
 
-            bool solidNeighbor = HasNeighbor(target, x, y, solidOnly: true);
-            bool backgroundNeighbor = HasNeighbor(background, x, y);
-            bool foregroundNeighbor = HasNeighbor(foreground, x, y);
+            if (isBackground)
+            {
+                return HasNeighbor(background, x, y, solidOnly: true) || foreground.GetTileData(x, y).HasTile ||
+                       (!HasNeighbor(background, x, y) && HasNeighbor(foreground, x, y));
+            }
 
-            return solidNeighbor || (isBackground
-                ? foreground.GetTileData(x, y).HasTile || (!backgroundNeighbor && foregroundNeighbor)
-                : background.GetTileData(x, y).HasTile || backgroundNeighbor);
+            return HasForegroundPlacementSupport(foreground, x - 1, y) ||
+                   HasForegroundPlacementSupport(foreground, x + 1, y) ||
+                   HasForegroundPlacementSupport(foreground, x, y - 1) ||
+                   foreground.GetTileData(x, y + 1) is { HasTile: true, IsSolid: true } ||
+                   background.GetTileData(x, y).HasTile || HasNeighbor(background, x, y);
+        }
+
+        protected static bool HasForegroundPlacementSupport(TileGrid grid, int x, int y)
+        {
+            TileData tile = grid.GetTileData(x, y);
+            return tile.HasTile && (tile.IsSolid || tile.TileConfig is LadderTileConfigSO);
         }
 
         private static bool HasNeighbor(TileGrid grid, int x, int y, bool solidOnly = false)

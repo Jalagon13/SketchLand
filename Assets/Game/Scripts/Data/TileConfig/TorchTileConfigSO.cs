@@ -12,7 +12,7 @@ namespace SketchLand
         [field: Header("Torch Sprites")]
         [field: SerializeField] public Sprite FloorSprite { get; private set; }
         [field: SerializeField, FormerlySerializedAs("<LeftWallSprite>k__BackingField")]
-        [field: Tooltip("Draw attached to a solid tile LEFT of the torch. Mirrored horizontally for a tile on the right.")]
+        [field: Tooltip("Draw attached to a supporting tile LEFT of the torch. Mirrored horizontally for a tile on the right.")]
         public Sprite WallSprite { get; private set; }
         [field: SerializeField, Tooltip("Attached to the background tile in the torch's own cell.")]
         public Sprite BackgroundSprite { get; private set; }
@@ -25,9 +25,11 @@ namespace SketchLand
             if (!foreground.IsInBounds(position.x, position.y)) return Attachment.None;
 
             // Stable priority when several supports exist. A ceiling alone never supports a torch.
-            if (HasSolidTile(foreground, position + Vector2Int.down)) return Attachment.Floor;
-            if (HasSolidTile(foreground, position + Vector2Int.left)) return Attachment.LeftWall;
-            if (HasSolidTile(foreground, position + Vector2Int.right)) return Attachment.RightWall;
+            int x = position.x;
+            int y = position.y;
+            if (HasForegroundPlacementSupport(foreground, x, y - 1)) return Attachment.Floor;
+            if (HasForegroundPlacementSupport(foreground, x - 1, y)) return Attachment.LeftWall;
+            if (HasForegroundPlacementSupport(foreground, x + 1, y)) return Attachment.RightWall;
             if (background != null && background.GetTileData(position.x, position.y).HasTile)
                 return Attachment.Background;
 
@@ -81,12 +83,6 @@ namespace SketchLand
                 ? Matrix4x4.Scale(new Vector3(-1f, 1f, 1f))
                 : Matrix4x4.identity;
             return tile;
-        }
-
-        private static bool HasSolidTile(TileGrid grid, Vector2Int position)
-        {
-            TileData tile = grid.GetTileData(position.x, position.y);
-            return tile.HasTile && tile.IsSolid;
         }
 
         private void OnDisable()
