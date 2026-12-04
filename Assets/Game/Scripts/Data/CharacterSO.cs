@@ -17,7 +17,7 @@ namespace SketchLand
         [field: SerializeField, Range(0f, 1f)] public float KnockbackForce { get; private set; }
         [field: Tooltip("Fraction of incoming knockback blocked. 0 = no resistance, 1 = immune.")]
         [field: SerializeField, Range(0f, 1f)] public float BaseKbResist { get; private set; }
-        [field: SerializeField] public int BaseSpeed { get; private set; }
+        [field: SerializeField] public float BaseSpeed { get; private set; }
         [field: SerializeField] public float BaseIFrameDuration { get; private set; }
         [field: SerializeField] public float BaseTurnSharpness { get; private set; }
         [field: SerializeField] public bool CanBeKnockedBacked { get; private set; } = true;

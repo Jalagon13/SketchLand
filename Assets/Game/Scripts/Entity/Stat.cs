@@ -5,13 +5,13 @@ namespace SketchLand
 {
     public class Stat
     {
-        private readonly int _baseAmount;
+        private readonly float _baseAmount;
         private readonly List<StatModifier> _modifiers = new();
 
         private bool _dirty = true;
-        private int _finalValue;
+        private float _finalValue;
 
-        public Stat(int baseAmount)
+        public Stat(float baseAmount)
         {
             _baseAmount = baseAmount;
         }
@@ -30,7 +30,9 @@ namespace SketchLand
             }
         }
 
-        public int GetValue()
+        public int GetValue() => Mathf.RoundToInt(GetFloatValue());
+
+        public float GetFloatValue()
         {
             if (_dirty) Recalculate();
             return _finalValue;
@@ -53,7 +55,7 @@ namespace SketchLand
                 }
             }
 
-            _finalValue = Mathf.RoundToInt((_baseAmount + flat) * percent);
+            _finalValue = (_baseAmount + flat) * percent;
             _dirty = false;
         }
     }

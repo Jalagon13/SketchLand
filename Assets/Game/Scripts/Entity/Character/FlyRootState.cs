@@ -39,7 +39,7 @@ namespace SketchLand
             _movement.Tick(deltaTime);
             if (!_ctx.IsKnockedBack)
             {
-                Vector2 desiredVelocity = GetPursuitDirection() * _ctx.Stats.MoveSpeed.GetValue();
+                Vector2 desiredVelocity = GetPursuitDirection() * _ctx.Stats.MoveSpeed.GetFloatValue();
                 _ctx.Velocity = _movement.Steer(_ctx.Velocity, desiredVelocity, _ctx.Data.BaseTurnSharpness, deltaTime);
             }
 

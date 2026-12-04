@@ -49,7 +49,7 @@ namespace SketchLand
         public Vector2 PatrolCenter => _patrolCenter;
         public bool IsLeaving => _leaving || WorldManager.Instance.Clock.CurrentPhase != DayPhase.Night
             || _timeSinceCombat >= Mathf.Max(0.1f, Settings._combatInactivityTimeout);
-        public float FlightSpeed => Mathf.Max(0, _ctx.Stats.MoveSpeed.GetValue());
+        public float FlightSpeed => Mathf.Max(0, _ctx.Stats.MoveSpeed.GetFloatValue());
         public float SwoopSteering => Mathf.Max(0f, Settings._swoopSteering);
         public float MaximumSwoopDuration => Mathf.Max(0.1f, Settings._maximumSwoopDuration);
 
