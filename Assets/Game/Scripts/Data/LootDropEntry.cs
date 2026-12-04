@@ -9,11 +9,11 @@ namespace SketchLand
         [Tooltip("The item ScriptableObject to drop.")]
         [SerializeField] private ItemSO _item;
 
-        [Tooltip("Minimum amount dropped when the roll succeeds.")]
-        [SerializeField] private int _minAmount;
+        [Tooltip("Minimum amount rolled when the drop chance succeeds. A roll of zero drops nothing.")]
+        [SerializeField, Min(0)] private int _minAmount;
 
         [Tooltip("Maximum amount dropped when the roll succeeds.")]
-        [SerializeField] private int _maxAmount;
+        [SerializeField, Min(0)] private int _maxAmount;
 
         [Tooltip("Drop probability: 1 = 100%, 0.5 = 50%, 0.05 = 5%, etc.")]
         [SerializeField, Range(0f, 1f)] private float _dropChance;
@@ -30,11 +30,12 @@ namespace SketchLand
             // Roll against the drop chance (Random.value returns a float between 0.0 and 1.0)
             if (UnityEngine.Random.value <= _dropChance)
             {
-                int min = Mathf.Max(1, _minAmount);
+                int min = Mathf.Max(0, _minAmount);
                 int max = Mathf.Max(min, _maxAmount);
                 int amountToDrop = UnityEngine.Random.Range(min, max + 1);
 
-                GameManager.Instance.SpawnItem(_item, amountToDrop, position);
+                if (amountToDrop > 0)
+                    GameManager.Instance.SpawnItem(_item, amountToDrop, position);
             }
         }
     }
