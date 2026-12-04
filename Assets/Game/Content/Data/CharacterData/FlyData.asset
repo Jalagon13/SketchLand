@@ -15,15 +15,15 @@ MonoBehaviour:
   <BodyColliderSize>k__BackingField: {x: 0.55, y: 0.55}
   <BaseMaxHealth>k__BackingField: 6
   <BaseDefense>k__BackingField: 0
-  <BaseDamage>k__BackingField: 0
-  <KnockbackForce>k__BackingField: 0
+  <BaseDamage>k__BackingField: 3
+  <KnockbackForce>k__BackingField: 0.1
   <BaseKbResist>k__BackingField: 0
-  <BaseSpeed>k__BackingField: 0
+  <BaseSpeed>k__BackingField: 2
   <BaseIFrameDuration>k__BackingField: 0
-  <BaseTurnSharpness>k__BackingField: 0
+  <BaseTurnSharpness>k__BackingField: 3
   <CanBeKnockedBacked>k__BackingField: 1
   <CanDie>k__BackingField: 1
-  <CanDamagePlayerOnTouch>k__BackingField: 0
+  <CanDamagePlayerOnTouch>k__BackingField: 1
   <CharacterPrefab>k__BackingField: {fileID: 2531296918952826994, guid: ae4d348f3a88340fa8e15699fbf1115b, type: 3}
   <CanTakeFallDamage>k__BackingField: 0
   <FallDamageThreshold>k__BackingField: 5
@@ -51,4 +51,6 @@ MonoBehaviour:
     RefIds:
     - rid: 5575534508880167005
       type: {class: FlyRootState, ns: SketchLand, asm: Assembly-CSharp}
-      data: 
+      data:
+        _bounceDamping: 0.65
+        _bounceSteeringRecovery: 0.4

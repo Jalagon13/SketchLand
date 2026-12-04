@@ -45,7 +45,8 @@ namespace SketchLand
         public static bool TryCreate(Transform source, CharacterDeathEffect.Settings settings,
             CharacterDeathEffect.BoneOverride[] overrides, Vector2 velocity)
         {
-            var skins = source.GetComponentsInChildren<SpriteSkin>(false);
+            // A death-only rig can be inactive on the live character.
+            var skins = source.GetComponentsInChildren<SpriteSkin>(!source.gameObject.activeSelf);
             if (skins.Length == 0 || WorldManager.Instance == null) return false;
 
             var root = new GameObject(source.name + " corpse (visual)");
