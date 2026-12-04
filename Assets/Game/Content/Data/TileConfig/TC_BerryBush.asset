@@ -40,6 +40,8 @@ MonoBehaviour:
     _minAmount: 1
     _maxAmount: 1
     _dropChance: 1
+  <BreakOnAttackHit>k__BackingField: 1
+  <RequiresSolidTileBelow>k__BackingField: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 782e00bcfd8ad40a68a908cd0902311b, type: 2}
   references:
     version: 2

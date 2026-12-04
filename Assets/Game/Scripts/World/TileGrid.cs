@@ -37,7 +37,7 @@ namespace SketchLand
             return _tiles[y * _width + x];
         }
 
-        public bool HasLineOfSight(Vector2 from, Vector2 to)
+        public bool HasLineOfSight(Vector2 from, Vector2 to, bool allowSolidDestination = false)
         {
             // Traverse every foreground tile touched by the actual world-space segment.
             Vector2Int cell = Vector2Int.FloorToInt(from);
@@ -54,10 +54,10 @@ namespace SketchLand
 
             while (true)
             {
+                if (cell == end) return allowSolidDestination || !BlocksLineOfSight(cell.x, cell.y);
                 if (BlocksLineOfSight(cell.x, cell.y)) return false;
-                if (cell == end) return true;
                 if (Mathf.Min(nextX, nextY) >= 1f)
-                    return !BlocksLineOfSight(end.x, end.y);
+                    return allowSolidDestination || !BlocksLineOfSight(end.x, end.y);
                 if (nextX < nextY)
                 {
                     cell.x += stepX;
@@ -85,6 +85,49 @@ namespace SketchLand
         {
             var tile = GetTileData(x, y);
             return tile.IsOutOfBounds || (tile.HasTile && tile.IsSolid);
+        }
+
+        internal void BreakTilesInPlayerStrike(StrikeZone zone, Vector2 lineOfSightOrigin)
+        {
+            Vector2 extent = Vector2.one * zone.Reach;
+            Vector2Int min = Vector2Int.CeilToInt(zone.Origin - extent) - Vector2Int.one;
+            Vector2Int max = Vector2Int.FloorToInt(zone.Origin + extent);
+
+            for (int y = min.y; y <= max.y; y++)
+            for (int x = min.x; x <= max.x; x++)
+            {
+                if (!BreaksOnAttackHit(x, y)) continue;
+
+                Vector2 center = new(x + 0.5f, y + 0.5f);
+                if (zone.Intersects(center, Vector2.one) && HasLineOfSight(lineOfSightOrigin, center, allowSolidDestination: true))
+                    ApplyBreakProgress(x, y, 1d);
+            }
+        }
+
+        internal void BreakTilesAlongProjectile(Vector2 start, Vector2 end, Vector2 size)
+        {
+            Vector2 halfSize = size * 0.5f;
+            Vector2Int min = Vector2Int.CeilToInt(Vector2.Min(start, end) - halfSize) - Vector2Int.one;
+            Vector2Int max = Vector2Int.FloorToInt(Vector2.Max(start, end) + halfSize);
+            var path = new Ray(start, end - start);
+            float travel = Vector2.Distance(start, end);
+
+            for (int y = min.y; y <= max.y; y++)
+            for (int x = min.x; x <= max.x; x++)
+            {
+                if (!BreaksOnAttackHit(x, y)) continue;
+
+                // Expanding the cell by the projectile size lets its center ray test the swept hitbox.
+                var bounds = new Bounds(new Vector3(x + 0.5f, y + 0.5f), (Vector3)(Vector2.one + size) + Vector3.forward);
+                if (bounds.Contains(start) || (travel > 0f && bounds.IntersectRay(path, out float hit) && hit <= travel))
+                    ApplyBreakProgress(x, y, 1d);
+            }
+        }
+
+        private bool BreaksOnAttackHit(int x, int y)
+        {
+            var tile = GetTileData(x, y);
+            return tile.HasTile && tile.TileConfig is SpriteTileConfigSO { BreakOnAttackHit: true, Indestructible: false };
         }
 
         public void ApplyBreakProgress(int x, int y, double progress, bool refreshCurrentBounds = true)

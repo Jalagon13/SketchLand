@@ -11,6 +11,7 @@ namespace SketchLand
         [field: SerializeField, Min(1)] public int Tier { get; private set; } = 1;
 
         public bool CanHarvest(TileConfigSO tile) => tile != null
+            && tile is not SpriteTileConfigSO { BreakOnAttackHit: true }
             && (tile.RequiredHarvestType == HarvestType.None || HarvestType == tile.RequiredHarvestType);
 
         public int GetRequiredStrikes(TileConfigSO tile) => Mathf.Max(1,

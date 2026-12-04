@@ -204,6 +204,7 @@ namespace SketchLand
 #endif
             var hit = new SyncHitData(item.GetMeleeDamage(_actor.Food), item.KnockbackForce, _character.transform.position);
             QueueStrikeHits(zone, hit);
+            WorldManager.Instance.FgGrid.BreakTilesInPlayerStrike(zone, ProjectileOrigin);
             if (item is ToolItemSO tool)
             {
                 var target = MiningManager.Instance.CaptureTarget(_actor, tool, AimPoint);

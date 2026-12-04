@@ -6,6 +6,8 @@ namespace SketchLand
 {
     public abstract class Projectile : Entity
     {
+        private const int PlayerLayer = 3;
+
         [Header("Projectile Base Settings")]
         [SerializeField] private ProjectileSO _data;
         public ProjectileSO Data => _data;
@@ -83,7 +85,10 @@ namespace SketchLand
             OnFixedUpdateBehavior(fixedDeltaTime);
 
             // Move and resolve tile collisions via Entity base (GridPhysics.MoveAndResolve)
+            Vector2 previousPosition = transform.position;
             base.FixedTick(fixedDeltaTime);
+
+            WorldManager.Instance.FgGrid.BreakTilesAlongProjectile(previousPosition, transform.position, ColliderSize);
 
             // Check if we hit any solid tile
             if (!IgnoreCollision && HasCollidedWithTile(CollisionResult))
@@ -156,7 +161,7 @@ namespace SketchLand
 
         private bool CanDamageTarget(ServerCharacter target)
         {
-            bool isPlayer = target.gameObject.layer == 3;
+            bool isPlayer = target.gameObject.layer == PlayerLayer;
 
             switch (Faction)
             {
