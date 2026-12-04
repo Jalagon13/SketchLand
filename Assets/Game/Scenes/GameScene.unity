@@ -2949,7 +2949,7 @@ MonoBehaviour:
   _enableSpawning: 1
   _globalMaxCharacterCap: 200
   _durationTillCharacterDespawns: 15
-  _cursorSpawnCharacter: {fileID: 11400000, guid: ba552acffae6b427b9ceaea56ab211f0, type: 2}
+  _cursorSpawnCharacter: {fileID: 11400000, guid: 76fcdb0a11cdc4208923ac60fc98c916, type: 2}
 --- !u!114 &653184666
 MonoBehaviour:
   m_ObjectHideFlags: 0

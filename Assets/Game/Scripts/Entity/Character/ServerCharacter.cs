@@ -10,6 +10,9 @@ namespace SketchLand
         [SerializeField] private CharacterSO _data;
         public CharacterSO Data => _data;
 
+        [SerializeField, Tooltip("Stop moving when the knockback timer ends.")]
+        private bool _stopAfterKnockback;
+
         [Header("Visuals")]
         [SerializeField] private Transform _visuals;
         [SerializeField] private Animator _animator;
@@ -154,7 +157,10 @@ namespace SketchLand
                 Velocity.y = 0f;
 
             // Keep the final knockback tick intact. Movement resumes next tick from this velocity.
+            bool wasKnockedBack = IsKnockedBack;
             _knockbackTimer = Mathf.Max(0f, _knockbackTimer - fixedDeltaTime);
+            if (_stopAfterKnockback && wasKnockedBack && !IsKnockedBack)
+                Velocity = Vector2.zero;
         }
 
         public void ResetFallTracking() => _fallDamage = null;

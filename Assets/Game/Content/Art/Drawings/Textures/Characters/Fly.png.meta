@@ -113,12 +113,12 @@ TextureImporter:
       name: Fly_Wing_Up_Mob
       rect:
         serializedVersion: 2
-        x: 78
-        y: 145
-        width: 90
-        height: 90
-      alignment: 9
-      pivot: {x: 0.5664263, y: 0.40910086}
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -135,12 +135,12 @@ TextureImporter:
       name: Fly_Wing_Down_Mob
       rect:
         serializedVersion: 2
-        x: 71
-        y: 55
-        width: 123
-        height: 90
-      alignment: 9
-      pivot: {x: 0.51534885, y: 0.5174806}
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
