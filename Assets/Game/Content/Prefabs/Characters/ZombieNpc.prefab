@@ -301,7 +301,7 @@ GameObject:
   - component: {fileID: 8585951149107295518}
   - component: {fileID: 5419920937670993757}
   m_Layer: 0
-  m_Name: GoblinNpc
+  m_Name: ZombieNpc
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -829,7 +829,7 @@ GameObject:
   - component: {fileID: 9094258872316096141}
   - component: {fileID: 3916216843730426547}
   m_Layer: 0
-  m_Name: GoblinRig
+  m_Name: ZombieRig
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -5,11 +5,10 @@ namespace SketchLand
 {
     #region Root State
 
-    [UnityEngine.Scripting.APIUpdating.MovedFrom(true, "SketchLand", null, "ZombieRootState")]
     [Serializable]
-    public class GoblinRootState : CharacterRootState
+    public class ZombieRootState : CharacterRootState
     {
-        private static readonly int DamagedAnimation = Animator.StringToHash("Base Layer.Goblin_Damaged");
+        private static readonly int DamagedAnimation = Animator.StringToHash("Base Layer.Zombie_Damaged");
         private static readonly int IsAirborne = Animator.StringToHash("IsAirborne");
         private static readonly int IsMoving = Animator.StringToHash("IsMoving");
 
@@ -58,14 +57,14 @@ namespace SketchLand
         private float _departureTimer;
         private float _departureDirection;
 
-        public GoblinGroundedState Grounded { get; private set; }
-        public GoblinAirborneState Airborne { get; private set; }
+        public ZombieGroundedState Grounded { get; private set; }
+        public ZombieAirborneState Airborne { get; private set; }
 
-        public GoblinRootState() : base() { }
+        public ZombieRootState() : base() { }
 
         public override CharacterRootState CreateInstance()
         {
-            return new GoblinRootState
+            return new ZombieRootState
             {
                 MinJumpSpeed = MinJumpSpeed,
                 AirborneMoveSpeedMultiplier = AirborneMoveSpeedMultiplier,
@@ -89,8 +88,8 @@ namespace SketchLand
             base.Initialize(ctx);
 
             // Construct child states once the context is available
-            Grounded = new GoblinGroundedState(null, this, ctx);
-            Airborne = new GoblinAirborneState(null, this, ctx);
+            Grounded = new ZombieGroundedState(null, this, ctx);
+            Airborne = new ZombieAirborneState(null, this, ctx);
         }
 
         protected override State GetInitialState() => Grounded;
@@ -272,7 +271,7 @@ namespace SketchLand
             Vector2 position = _ctx.transform.position;
             if ((playerPosition - position).sqrMagnitude > _sightRange * _sightRange) return false;
 
-            // Check the foreground tiles along the line between the goblin and player.
+            // Check the foreground tiles along the line between the zombie and player.
             Vector2Int tile = Vector2Int.FloorToInt(position);
             Vector2Int end = Vector2Int.FloorToInt(playerPosition);
             int dx = Mathf.Abs(end.x - tile.x), dy = Mathf.Abs(end.y - tile.y);
@@ -294,26 +293,26 @@ namespace SketchLand
 
     #region Grounded State
 
-    public class GoblinGroundedState : State
+    public class ZombieGroundedState : State
     {
-        public readonly GoblinIdleState Idle;
-        public readonly GoblinMoveState Move;
+        public readonly ZombieIdleState Idle;
+        public readonly ZombieMoveState Move;
 
         private readonly ServerCharacter _ctx;
 
-        public GoblinGroundedState(StateMachine m, State parent, ServerCharacter ctx) : base(m, parent)
+        public ZombieGroundedState(StateMachine m, State parent, ServerCharacter ctx) : base(m, parent)
         {
             _ctx = ctx;
 
-            Idle = new GoblinIdleState(m, this, ctx);
-            Move = new GoblinMoveState(m, this, ctx);
+            Idle = new ZombieIdleState(m, this, ctx);
+            Move = new ZombieMoveState(m, this, ctx);
         }
 
         protected override State GetInitialState() => Idle;
 
         protected override State GetTransition()
         {
-            var root = (GoblinRootState)Parent;
+            var root = (ZombieRootState)Parent;
 
             if (!_ctx.CollisionResult.TouchingBottom || _ctx.Velocity.y > 0f)
             {
@@ -342,7 +341,7 @@ namespace SketchLand
                 return;
             }
 
-            _ctx.Velocity.y = -0.1f; // Keep the goblin pressed to the floor
+            _ctx.Velocity.y = -0.1f; // Keep the zombie pressed to the floor
         }
     }
 
@@ -350,30 +349,30 @@ namespace SketchLand
 
     #region Airborne State
 
-    public class GoblinAirborneState : State
+    public class ZombieAirborneState : State
     {
         private readonly ServerCharacter _ctx;
 
-        public GoblinAirborneState(StateMachine m, State parent, ServerCharacter ctx) : base(m, parent)
+        public ZombieAirborneState(StateMachine m, State parent, ServerCharacter ctx) : base(m, parent)
         {
             _ctx = ctx;
         }
 
         protected override void OnEnter()
         {
-            ((GoblinRootState)Parent).SetAirborneAnimation(true);
+            ((ZombieRootState)Parent).SetAirborneAnimation(true);
         }
 
         protected override void OnExit()
         {
-            ((GoblinRootState)Parent).SetAirborneAnimation(false);
+            ((ZombieRootState)Parent).SetAirborneAnimation(false);
         }
 
         protected override State GetTransition()
         {
             if (_ctx.CollisionResult.TouchingBottom && _ctx.Velocity.y <= 0f)
             {
-                return ((GoblinRootState)Parent).Grounded;
+                return ((ZombieRootState)Parent).Grounded;
             }
 
             return null;
@@ -381,7 +380,7 @@ namespace SketchLand
 
         protected override void OnFixedUpdate(float fixedDeltaTime)
         {
-            var root = (GoblinRootState)Parent;
+            var root = (ZombieRootState)Parent;
 
             if (_ctx.CollisionResult.TouchingTop && _ctx.Velocity.y > 0f)
             {
@@ -397,11 +396,11 @@ namespace SketchLand
 
     #region Idle State
 
-    public class GoblinIdleState : State
+    public class ZombieIdleState : State
     {
         private readonly ServerCharacter _ctx;
 
-        public GoblinIdleState(StateMachine m, State parent, ServerCharacter ctx) : base(m, parent)
+        public ZombieIdleState(StateMachine m, State parent, ServerCharacter ctx) : base(m, parent)
         {
             _ctx = ctx;
         }
@@ -410,7 +409,7 @@ namespace SketchLand
         {
             if (_ctx.DesiredDirection.x != 0f)
             {
-                return ((GoblinGroundedState)Parent).Move;
+                return ((ZombieGroundedState)Parent).Move;
             }
 
             return null;
@@ -418,7 +417,7 @@ namespace SketchLand
 
         protected override void OnFixedUpdate(float fixedDeltaTime)
         {
-            ((GoblinRootState)Parent.Parent).UpdateHorizontalMovement(fixedDeltaTime);
+            ((ZombieRootState)Parent.Parent).UpdateHorizontalMovement(fixedDeltaTime);
         }
     }
 
@@ -426,11 +425,11 @@ namespace SketchLand
 
     #region Move State
 
-    public class GoblinMoveState : State
+    public class ZombieMoveState : State
     {
         private readonly ServerCharacter _ctx;
 
-        public GoblinMoveState(StateMachine m, State parent, ServerCharacter ctx) : base(m, parent)
+        public ZombieMoveState(StateMachine m, State parent, ServerCharacter ctx) : base(m, parent)
         {
             _ctx = ctx;
         }
@@ -439,7 +438,7 @@ namespace SketchLand
         {
             if (_ctx.DesiredDirection.x == 0f)
             {
-                return ((GoblinGroundedState)Parent).Idle;
+                return ((ZombieGroundedState)Parent).Idle;
             }
 
             return null;
@@ -447,7 +446,7 @@ namespace SketchLand
 
         protected override void OnFixedUpdate(float fixedDeltaTime)
         {
-            ((GoblinRootState)Parent.Parent).UpdateHorizontalMovement(fixedDeltaTime);
+            ((ZombieRootState)Parent.Parent).UpdateHorizontalMovement(fixedDeltaTime);
         }
     }
 
