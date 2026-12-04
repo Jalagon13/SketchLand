@@ -470,7 +470,7 @@ TextureImporter:
         width: 256
         height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -479,6 +479,28 @@ TextureImporter:
       bones: []
       spriteID: f6bad6d8a4fb649c883f81dd5274f30a
       internalID: 171562524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Poop_Tile
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b73964e58bf254a2097ee6d508def6e8
+      internalID: -1691803953
       vertices: []
       indices: 
       edges: []
@@ -506,6 +528,7 @@ TextureImporter:
       Furnace_On_Tile: 1025090947
       Ladder_Tile: -817433417
       Mushroom_Tile: 513539437
+      Poop_Tile: -1691803953
       Torch_Bg_Tile: -227786942
       Torch_Floor_Tile: -144446906
       Torch_Wall_Tile: 1975926915
