@@ -13,6 +13,7 @@ namespace SketchLand
     {
         private const int MaxStrikeTargets = 5;
         private const float StrikeHitDelay = 0.04f;
+        private const float SwingDuration = 0.3f;
 
         [Tooltip("World-space offset from the character root. Never follows animated bones.")]
         [SerializeField] private Vector2 _projectileOriginOffset = new(0f, 0.4f);
@@ -26,7 +27,6 @@ namespace SketchLand
         public float ReleasedAt { get; private set; }
         public float Charge { get; private set; }
         public float SwingProgress => _swingClock.Progress;
-        public float SwingRate { get; private set; }
         public float SwingHalfArc { get; private set; }
         public float SwingReach { get; private set; }
         public Vector2 AimDirection { get; private set; } = Vector2.right;
@@ -51,6 +51,7 @@ namespace SketchLand
         private Player _actor;
         private InventorySlot _sourceSlot;
         private readonly PlayerActionClock _swingClock = new();
+        private double _nextSwingAt;
 
 #if UNITY_EDITOR
         private const float StrikeGizmoDuration = 0.18f;
@@ -89,7 +90,7 @@ namespace SketchLand
             if (IsSwinging)
             {
                 // Crossings are processed even when a slow frame skips over the impact moment.
-                if (_swingClock.Advance(Time.deltaTime)) ResolveImpact();
+                if (_swingClock.AdvanceTo(Time.time - StartedAt)) ResolveImpact();
                 if (_swingClock.IsComplete) Cancel();
             }
             else if (IsCharging)
@@ -128,16 +129,19 @@ namespace SketchLand
 
         public bool TrySwing(Player actor, SwingItemSO item, Vector2 aimPoint)
         {
-            if (!CanAct || IsSwinging || item == null || actor == null || actor.Character != _character) return false;
+            if (!CanAct || IsSwinging || Time.timeAsDouble < _nextSwingAt
+                || item == null || actor == null || actor.Character != _character) return false;
             Cancel();
             _actor = actor;
             Item = item;
             AimPoint = aimPoint;
             AimDirection = DirectionTo(MeleeOrigin, aimPoint, AimDirection);
-            SwingRate = Mathf.Max(0.01f, item.GetSwingRate(actor.Food));
+            float swingRate = Mathf.Max(0.01f, item.GetSwingRate(actor.Food));
             SwingHalfArc = Mathf.Clamp(item.SwingArcAngle, 1, 360) * 0.5f;
             SwingReach = Mathf.Max(0.01f, item.GetStrikeReach(actor.Food));
-            _swingClock.Begin(1f / SwingRate, item.ImpactFraction);
+            // The rate sets the interval between starts, including the strike itself.
+            _nextSwingAt = Time.timeAsDouble + 1d / swingRate;
+            _swingClock.Begin(SwingDuration, item.ImpactFraction);
             Begin(PlayerActionKind.Swing);
             _character.SetFacingOverride(AimDirection.x);
             return true;

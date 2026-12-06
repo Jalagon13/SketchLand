@@ -39,17 +39,12 @@ namespace SketchLand
     [Serializable]
     public sealed class SwingVisualSettings
     {
-        [Tooltip("Normalized gameplay progress → original performance time. Identity preserves the old timing.")]
-        public AnimationCurve TimeCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
-        public AnimationCurve BodyCurve = new(new Keyframe(0f, 0f), new Keyframe(0.34f, 1f),
-            new Keyframe(0.39f, 1f), new Keyframe(0.56f, -1f), new Keyframe(0.62f, -1f), new Keyframe(1f, 0f));
+        public AnimationCurve BodyCurve = new(new Keyframe(0f, 0f),
+            new Keyframe(0.55f, -0.45f), new Keyframe(1f, 0f));
         [Range(0f, 2f)] public float Exaggeration = 0.612f;
         [Range(0f, 90f)] public float TorsoRotation = 43f;
         [Range(0f, 90f)] public float HeadCounterRotation = 25f;
         public Vector2 FreeHandTravel = new(0.44f, 0.24f);
-        [Range(0.01f, 0.8f)] public float WindUpEnd = 0.42f;
-        [Range(0.01f, 0.95f)] public float StrikeEnd = 0.52f;
-        [Range(0.01f, 0.99f)] public float ReturnStart = 0.82f;
     }
 
     [Serializable]

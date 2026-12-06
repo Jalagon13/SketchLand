@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TC_Workbench
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.SpriteTileConfigSO
   <RequiredHarvestType>k__BackingField: 2
-  <BaseStrikesToBreak>k__BackingField: 2
+  <MaxHealth>k__BackingField: 30
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0

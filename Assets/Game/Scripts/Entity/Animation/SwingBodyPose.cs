@@ -41,17 +41,17 @@ namespace SketchLand
             _arm.localPosition = _armRestPosition;
         }
 
-        // Each part reverses at a different moment. Hips drive the blow,
-        // then the shoulders and head catch up.
+        // The shoulders and head follow the hips by a few milliseconds.
         private float PoseWeight(float time, float delay) => _profile.Swing.BodyCurve.Evaluate(Mathf.Clamp01(time - delay));
 
-        public void Apply(float time)
+        public void Apply(float time, float blend = 1f)
         {
-            float hips = BodySway * PoseWeight(time, 0f);
-            float shoulders = BodySway * PoseWeight(time, 0.025f);
-            float head = BodySway * PoseWeight(time, 0.06f);
+            float sway = BodySway * blend;
+            float hips = sway * PoseWeight(time, 0f);
+            float shoulders = sway * PoseWeight(time, 0.025f);
+            float head = sway * PoseWeight(time, 0.06f);
 
-            float hand = Exaggeration * PoseWeight(time, 0.045f);
+            float hand = Exaggeration * blend * PoseWeight(time, 0.045f);
             _handBase = _freeHand.localPosition;
             _hipBase = _hip.localPosition;
             _hipRotationBase = _hip.localRotation;
@@ -59,13 +59,12 @@ namespace SketchLand
             _headBase = _head.localRotation;
             _poseApplied = true;
 
-            // Shift weight between planted feet and sink deeper on the landing.
             if (!_profile.UpperBodyOnly)
-                _hip.localPosition += new Vector3(-0.16f * hips, -Mathf.Abs(hips) * (hips > 0 ? 0.08f : 0.15f));
-            // Share the backward lean across both torso bones during the wind-up.
-            float hipLean = _profile.UpperBodyOnly ? 0f : 22f * Mathf.Max(0f, shoulders);
-            if (!_profile.UpperBodyOnly) _hip.localRotation *= Quaternion.Euler(0f, 0f, 4f * hips + hipLean);
-            _spine.localRotation *= Quaternion.Euler(0f, 0f, _profile.Swing.TorsoRotation * shoulders - hipLean);
+            {
+                _hip.localPosition += new Vector3(-0.16f * hips, -0.15f * Mathf.Abs(hips));
+                _hip.localRotation *= Quaternion.Euler(0f, 0f, 4f * hips);
+            }
+            _spine.localRotation *= Quaternion.Euler(0f, 0f, _profile.Swing.TorsoRotation * shoulders);
             _head.localRotation *= Quaternion.Euler(0f, 0f, -_profile.Swing.HeadCounterRotation * shoulders + 12f * head);
 
             _freeHand.position += _hip.parent.TransformVector((Vector3)(_profile.Swing.FreeHandTravel * hand));

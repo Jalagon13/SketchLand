@@ -8,8 +8,8 @@ namespace SketchLand
     {
         [field: Header("Base Tile Data")]
         [field: SerializeField] public HarvestType RequiredHarvestType { get; private set; } = HarvestType.None;
-        [field: Tooltip("Strikes needed with a tier 1 tool. Higher tool tiers reduce this by one per tier.")]
-        [field: SerializeField, Min(1)] public int BaseStrikesToBreak { get; private set; } = 2;
+        [field: Tooltip("HP shared by all cells of this tile or object.")]
+        [field: SerializeField, Min(1)] public int MaxHealth { get; private set; } = 30;
         [field: SerializeField, Range(0, 1f)] public float LightLevel { get; private set; } = 0;
         [field: SerializeField] public bool Indestructible { get; private set; } = false;
         [field: SerializeField] public bool IsSolid { get; private set; } = true;

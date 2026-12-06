@@ -17,10 +17,10 @@ namespace SketchLand
             _active = true;
             _hit = false;
         }
-        public bool Advance(float deltaTime)
+        public bool AdvanceTo(float elapsedTime)
         {
             if (!_active) return false;
-            Progress = Mathf.Clamp01(Progress + Mathf.Max(0f, deltaTime) / _duration);
+            Progress = Mathf.Clamp01(elapsedTime / _duration);
             bool impact = !_hit && Progress >= _impact;
             _hit |= impact;
             if (IsComplete) _active = false;

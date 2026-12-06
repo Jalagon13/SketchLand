@@ -100,7 +100,7 @@ namespace SketchLand
 
                 Vector2 center = new(x + 0.5f, y + 0.5f);
                 if (zone.Intersects(center, Vector2.one) && HasLineOfSight(lineOfSightOrigin, center, allowSolidDestination: true))
-                    ApplyBreakProgress(x, y, 1d);
+                    DestroyTile(x, y, refreshCurrentBounds: true);
             }
         }
 
@@ -120,7 +120,7 @@ namespace SketchLand
                 // Expanding the cell by the projectile size lets its center ray test the swept hitbox.
                 var bounds = new Bounds(new Vector3(x + 0.5f, y + 0.5f), (Vector3)(Vector2.one + size) + Vector3.forward);
                 if (bounds.Contains(start) || (travel > 0f && bounds.IntersectRay(path, out float hit) && hit <= travel))
-                    ApplyBreakProgress(x, y, 1d);
+                    DestroyTile(x, y, refreshCurrentBounds: true);
             }
         }
 
@@ -130,36 +130,30 @@ namespace SketchLand
             return tile.HasTile && tile.TileConfig is SpriteTileConfigSO { BreakOnAttackHit: true, Indestructible: false };
         }
 
-        public void ApplyBreakProgress(int x, int y, double progress, bool refreshCurrentBounds = true)
+        public bool ApplyTileDamage(int x, int y, int damage, bool refreshCurrentBounds = true)
         {
-            if (!IsInBounds(x, y) || progress <= 0d || double.IsNaN(progress) || double.IsInfinity(progress)) return;
+            if (damage <= 0) return false;
 
             TileData targetTile = GetTileData(x, y);
-            if (targetTile.IsAir) return;
+            if (!targetTile.HasTile) return false;
 
             TileConfigSO tc = targetTile.TileConfig;
-            if (tc == null || tc.Indestructible) return;
+            if (tc == null || tc.Indestructible) return false;
 
-            // Every cell of a multi-tile object shares the root's break progress.
+            // Every cell of a multi-tile object shares the root's damage record.
             int damageX = tc.IsMultiTile ? x - targetTile.OffsetX : x;
             int damageY = tc.IsMultiTile ? y - targetTile.OffsetY : y;
             Vector2Int damagePos = new(damageX, damageY);
 
             DamagedTiles.TryGetValue(damagePos, out TileDamageState damageState);
-            double currentProgress = damageState.BreakProgress + progress;
-
-            // Fractional progress such as 1/6 must complete on the sixth strike.
-            if (currentProgress >= 1d - 1e-9d)
+            if (damage >= tc.MaxHealth - damageState.DamageTaken)
             {
-                // Clear damage record for this tile/root
                 ClearDamage(damageX, damageY);
-
-                // Destroy the tile via DestroyTile (which delegates to TileConfigSO)
                 DestroyTile(x, y, refreshCurrentBounds);
             }
             else
             {
-                DamagedTiles[damagePos] = new TileDamageState(currentProgress, Time.time);
+                DamagedTiles[damagePos] = new TileDamageState(damageState.DamageTaken + damage, Time.time);
                 OnDamageChanged?.Invoke();
 
                 AudioManager.Instance.PlayOneShot(tc.TileHitSFX, new(damagePos.x, damagePos.y));
@@ -169,6 +163,7 @@ namespace SketchLand
                     PlayerCamera.Instance.InvokeCurrentBoundsRefresh();
                 }
             }
+            return true;
         }
 
         public void RestoreExpiredDamage(float currentTime, float repairDelay)
@@ -425,12 +420,12 @@ namespace SketchLand
 
     public readonly struct TileDamageState
     {
-        public double BreakProgress { get; }
+        public int DamageTaken { get; }
         public float LastDamagedTime { get; }
 
-        public TileDamageState(double breakProgress, float lastDamagedTime)
+        public TileDamageState(int damageTaken, float lastDamagedTime)
         {
-            BreakProgress = breakProgress;
+            DamageTaken = damageTaken;
             LastDamagedTime = lastDamagedTime;
         }
     }

@@ -441,7 +441,6 @@ MonoBehaviour:
   _itemRoot: {fileID: 4929472780235366128}
   _heldItemSprite: {fileID: 3499107727543684731}
   _handMount: {fileID: 8749926837981907169}
-  _handGripIK: {fileID: 6954809910114446498}
 --- !u!114 &6954809910114446498
 MonoBehaviour:
   m_ObjectHideFlags: 0

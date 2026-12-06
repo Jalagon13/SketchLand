@@ -91,9 +91,12 @@ namespace SketchLand
         private void LateUpdate()
         {
             if (!_initialized) return;
+            bool canReturnFromSwing = _actions.Kind == PlayerActionKind.None
+                && _character.Health.CurrentLifeState.Value != LifeState.Dead;
             if (_revision != _actions.Revision)
             {
-                _swing.ResetPose();
+                if (canReturnFromSwing) _swing.BeginReturn();
+                else _swing.ResetPose();
                 _bow.ResetPose();
                 _eating.ResetPose();
                 _revision = _actions.Revision;
@@ -116,7 +119,12 @@ namespace SketchLand
             }
             if (_actions.Kind == PlayerActionKind.Swing) _swing.Sample(_actions);
             else if (_actions.IsEating) _eating.Sample(_actions);
-            else _bow.Sample(_actions);
+            else
+            {
+                if (canReturnFromSwing) _swing.SampleReturn();
+                else _swing.ResetPose();
+                _bow.Sample(_actions);
+            }
             if (_impact != _actions.ImpactSequence)
             {
                 _impact = _actions.ImpactSequence;

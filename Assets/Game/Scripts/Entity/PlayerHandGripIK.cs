@@ -13,13 +13,15 @@ namespace SketchLand
         [SerializeField, Min(0f)] private float _blendDuration = 0.08f;
 
         public float BlendDuration => _blendDuration;
+        public float GripBlend => Mathf.SmoothStep(0f, 1f, _gripWeight);
         public Transform AnimatedTarget => _animatedTarget;
 
         private Transform _animatedTarget;
         private Transform _blendTarget;
         private Transform _activeGrip;
         private float _gripWeight;
-        private float _blendSpeed;
+        private float _releaseDuration;
+        private Vector3 _releaseArc;
         private bool _wantsGrip;
         private bool _isDriving;
         private bool _originalFlip;
@@ -29,11 +31,15 @@ namespace SketchLand
             _animatedTarget = _solver.GetChain(0).target;
         }
 
-        public void BeginGrip(float speed = 1f) => BeginGrip(_gripPoint, speed: speed);
-
-        public void BeginGrip(Transform gripPoint, bool? elbowFlip = null, float speed = 1f)
+        public void SnapToGrip()
         {
-            _blendSpeed = speed;
+            BeginGrip(_gripPoint);
+            _gripWeight = 1f;
+            _solver.GetChain(0).target = _activeGrip;
+        }
+
+        public void BeginGrip(Transform gripPoint, bool? elbowFlip = null)
+        {
             _activeGrip = gripPoint;
             _wantsGrip = true;
 
@@ -58,8 +64,10 @@ namespace SketchLand
             _solver.GetChain(0).target = _blendTarget;
         }
 
-        public void ReleaseGrip()
+        public void ReleaseGrip(float? duration = null, Vector3 arc = default)
         {
+            _releaseDuration = duration ?? _blendDuration;
+            _releaseArc = arc;
             _wantsGrip = false;
         }
 
@@ -81,13 +89,16 @@ namespace SketchLand
                 return;
 
             float destination = _wantsGrip ? 1f : 0f;
+            float duration = _wantsGrip ? _blendDuration : _releaseDuration;
 
-            _gripWeight = _blendDuration <= 0f ? destination : Mathf.MoveTowards(_gripWeight, destination, Time.deltaTime * _blendSpeed / _blendDuration);
+            _gripWeight = duration <= 0f ? destination : Mathf.MoveTowards(_gripWeight, destination, Time.deltaTime / duration);
 
             // Ease the transition without changing its duration.
-            float blend = Mathf.SmoothStep(0f, 1f, _gripWeight);
+            float blend = GripBlend;
 
             Vector3 position = Vector3.Lerp(_animatedTarget.position, _activeGrip.position, blend);
+            if (!_wantsGrip)
+                position += _releaseArc * (4f * blend * (1f - blend));
             Quaternion quaternion = Quaternion.Slerp(_animatedTarget.rotation, _activeGrip.rotation, blend);
             _blendTarget.SetPositionAndRotation(position, quaternion);
 

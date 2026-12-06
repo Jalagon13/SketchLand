@@ -56,10 +56,8 @@ namespace SketchLand
             if (target.Layer == WorldManager.LayerType.Background && !HasAdjacentAir(grid, target.Cell))
                 return false;
 
-            var config = tile.TileConfig;
-            if (!tool.CanHarvest(config) || config.Indestructible) return false;
-            world.ApplyBreakProgress(target.Cell, tool.GetBreakProgressPerStrike(config), target.Layer, refreshCurrentBounds: true);
-            return true;
+            if (!tool.CanHarvest(tile.TileConfig)) return false;
+            return grid.ApplyTileDamage(target.Cell.x, target.Cell.y, tool.MiningDamage);
         }
 
         private static bool HasAdjacentAir(TileGrid grid, Vector2Int cell)

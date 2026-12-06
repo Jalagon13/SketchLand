@@ -10,12 +10,8 @@ namespace SketchLand
         [SerializeField] private SpriteRenderer _heldItemSprite;
         [SerializeField] private Transform _handMount;
 
-        public SpriteRenderer HeldItemSprite => _heldItemSprite;
-
-        private enum ItemPose { Held, Raising, Swinging, Returning }
-
-        [SerializeField] private PlayerHandGripIK _handGripIK;
         private ItemSO _swingItem;
+        private PlayerHandGripIK _returnGrip;
         private ServerCharacter _character;
         private ItemSO _selectedItem;
         private bool _bowPoseActive;
@@ -25,15 +21,10 @@ namespace SketchLand
         private Vector3 _defaultSpritePosition;
         private Quaternion _defaultSpriteRotation;
         private Vector3 _defaultSpriteScale;
-        private ItemPose _pose;
         private Transform _swingParent;
         private Vector3 _swingPosition;
         private Quaternion _swingRotation;
         private Vector3 _swingScale;
-        private Vector3 _startPosition;
-        private Quaternion _startRotation;
-        private Vector3 _startScale;
-        private float _transitionProgress;
 
         private void Awake()
         {
@@ -75,7 +66,7 @@ namespace SketchLand
             }
 
             _selectedItem = selected;
-            if (_pose == ItemPose.Held)
+            if (_swingItem == null)
                 ShowItem(_selectedItem);
         }
 
@@ -111,47 +102,24 @@ namespace SketchLand
         {
             // Detach BEFORE enabling grip IK: a target beneath R_Hand would
             // make the hand chase its own descendant.
-            Matrix4x4 localPose = _swingParent.worldToLocalMatrix * _itemRoot.localToWorldMatrix;
             _itemRoot.SetParent(_swingParent, false);
-            ReadLocalPose(localPose, out _startPosition, out _startRotation, out _startScale);
-            _itemRoot.SetLocalPositionAndRotation(_startPosition, _startRotation);
-            _itemRoot.localScale = _startScale;
-            _transitionProgress = 0f;
-            _pose = ItemPose.Raising;
+            _itemRoot.SetLocalPositionAndRotation(_swingPosition, _swingRotation);
+            _itemRoot.localScale = _swingScale;
             _swingItem = item;
             ShowItem(item);
         }
 
-        public void SetTransitionProgress(float progress)
-        {
-            _transitionProgress = progress;
-        }
-
-        public void FinishRaise()
-        {
-            _pose = ItemPose.Swinging;
-            _itemRoot.SetLocalPositionAndRotation(_swingPosition, _swingRotation);
-            _itemRoot.localScale = _swingScale;
-        }
-
-        public void BeginReturn()
-        {
-            _startPosition = _itemRoot.localPosition;
-            _startRotation = _itemRoot.localRotation;
-            _startScale = _itemRoot.localScale;
-            _transitionProgress = 0f;
-            _pose = ItemPose.Returning;
-        }
-
         public void EndSwing()
         {
+            _returnGrip = null;
             _swingItem = null;
-            _pose = ItemPose.Held;
             _itemRoot.SetParent(_handMount, false);
             _itemRoot.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             _itemRoot.localScale = Vector3.one;
             ShowItem(_selectedItem);
         }
+
+        public void BeginSwingReturn(PlayerHandGripIK hand) => _returnGrip = hand;
 
         private void LateUpdate()
         {
@@ -166,62 +134,32 @@ namespace SketchLand
             }
             if (_swingItem == null) return;
 
-            // Keep the authored swing rotation and anchor the artwork to the solved palm.
-            _heldItemSprite.transform.position = _handMount.position
-                + _itemRoot.TransformVector(_swingItem.HeldPosition);
-        }
-
-        public void UpdateSwingTarget()
-        {
-            if (_pose != ItemPose.Raising && _pose != ItemPose.Returning)
+            // Anchor the artwork to the solved palm throughout the swing and return.
+            Transform sprite = _heldItemSprite.transform;
+            Vector3 swingOffset = _itemRoot.TransformVector(_swingItem.HeldPosition);
+            if (_returnGrip == null)
+            {
+                sprite.position = _handMount.position + swingOffset;
                 return;
-
-            Vector3 position = _swingPosition;
-            Quaternion rotation = _swingRotation;
-            Vector3 scale = _swingScale;
-
-            if (_pose == ItemPose.Returning)
-            {
-                // Follow the independent animated hand target during release,
-                // rather than feeding the currently IK-driven hand back into IK.
-                Transform target = _handGripIK.AnimatedTarget;
-                Matrix4x4 restPose = _swingParent.worldToLocalMatrix
-                    * target.localToWorldMatrix
-                    * Matrix4x4.TRS(_handMount.localPosition, _handMount.localRotation, _handMount.localScale);
-                ReadLocalPose(restPose, out position, out rotation, out scale);
             }
 
-            float blend = _pose == ItemPose.Returning ? _transitionProgress : Mathf.SmoothStep(0f, 1f, _transitionProgress);
-            Vector3 handPosition = Vector3.Lerp(_startPosition, position, blend);
-            if (_pose == ItemPose.Raising)
-            {
-                // Sweep around the arm pivot as the hand extends into the windup.
-                Vector2 start = _startPosition;
-                Vector2 end = _swingPosition;
-                float startAngle = Mathf.Atan2(start.y, start.x) * Mathf.Rad2Deg;
-                float endAngle = Mathf.Atan2(end.y, end.x) * Mathf.Rad2Deg;
-                float angle = Mathf.LerpAngle(startAngle, endAngle, blend) * Mathf.Deg2Rad;
-                float reach = Mathf.Lerp(start.magnitude, end.magnitude, blend);
-                handPosition.x = Mathf.Cos(angle) * reach;
-                handPosition.y = Mathf.Sin(angle) * reach;
-            }
+            float gripBlend = _returnGrip.GripBlend;
+            Vector3 heldOffset = _handMount.TransformVector(_swingItem.HeldPosition);
+            sprite.position = _handMount.position + Vector3.Lerp(heldOffset, swingOffset, gripBlend);
 
-            _itemRoot.SetLocalPositionAndRotation(
-                handPosition,
-                Quaternion.Slerp(_startRotation, rotation, blend));
-            _itemRoot.localScale = Vector3.Lerp(_startScale, scale, blend);
-        }
+            // Express the resting sprite axes in the swing parent's space, including mirroring.
+            Quaternion swingRotation = Quaternion.Euler(0f, 0f, _swingItem.HeldRotation);
+            Matrix4x4 heldPose = _itemRoot.worldToLocalMatrix * _handMount.localToWorldMatrix
+                * Matrix4x4.Rotate(swingRotation);
+            float heldAngle = Mathf.Atan2(heldPose.m10, heldPose.m00) * Mathf.Rad2Deg;
+            sprite.localRotation = Quaternion.Euler(0f, 0f,
+                Mathf.LerpAngle(heldAngle, _swingItem.HeldRotation, gripBlend));
 
-        private static void ReadLocalPose(Matrix4x4 matrix, out Vector3 position,
-            out Quaternion rotation, out Vector3 scale)
-        {
-            // Decompose in the XY plane, retaining reflections without introducing
-            // 180-degree X/Y rotations when a parent has negative X scale.
-            position = matrix.GetColumn(3);
-            float xScale = new Vector2(matrix.m00, matrix.m10).magnitude;
-            rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(matrix.m10, matrix.m00) * Mathf.Rad2Deg);
-            float determinant = matrix.m00 * matrix.m11 - matrix.m01 * matrix.m10;
-            scale = new Vector3(xScale, xScale > 0.0001f ? determinant / xScale : 0f, matrix.m22);
+            float xScale = new Vector2(heldPose.m00, heldPose.m10).magnitude;
+            float determinant = heldPose.m00 * heldPose.m11 - heldPose.m01 * heldPose.m10;
+            Vector3 heldScale = Vector3.Scale(_swingItem.HeldScale,
+                new Vector3(xScale, xScale > 0f ? determinant / xScale : 0f, heldPose.m22));
+            sprite.localScale = Vector3.Lerp(heldScale, _swingItem.HeldScale, gripBlend);
         }
 
         private void OnDisable()
