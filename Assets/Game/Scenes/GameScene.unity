@@ -5969,6 +5969,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7cee38bf93c04442388dc6b615db8ef3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.MiningManager
+  <TargetSwitchCooldown>k__BackingField: 0.1
 --- !u!114 &1246345775
 MonoBehaviour:
   m_ObjectHideFlags: 0

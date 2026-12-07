@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.SpriteTileConfigSO
   <RequiredHarvestType>k__BackingField: 1
   <TileHardness>k__BackingField: 5
-  _miningWorkPerHardness: 0.375
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0

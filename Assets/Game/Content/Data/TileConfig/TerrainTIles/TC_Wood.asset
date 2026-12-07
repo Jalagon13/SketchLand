@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: TC_Wood
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.TerrainTileConfigSO
   <RequiredHarvestType>k__BackingField: 2
-  <TileHardness>k__BackingField: 2
-  _miningWorkPerHardness: 0.9375
+  <TileHardness>k__BackingField: 1.5
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 1

@@ -11,10 +11,6 @@ namespace SketchLand
         [field: Tooltip("Minecraft-scale hardness. Stone is 1.5. Higher values take longer to mine.")]
         [field: SerializeField, Min(0.01f)] public float TileHardness { get; private set; } = 1.5f;
 
-        // Migrated tiles keep their original break times. New tiles use 1.5 seconds per hardness at speed 1.
-        [SerializeField, HideInInspector] private double _miningWorkPerHardness = 1.5d;
-        internal float MiningWorkRequired => (float)(Mathf.Max(0.01f, TileHardness) * _miningWorkPerHardness);
-
         [field: SerializeField, Range(0, 1f)] public float LightLevel { get; private set; } = 0;
         [field: SerializeField] public bool Indestructible { get; private set; } = false;
         [field: SerializeField] public bool IsSolid { get; private set; } = true;

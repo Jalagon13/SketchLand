@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.DoorTileDataSO
   <RequiredHarvestType>k__BackingField: 2
   <TileHardness>k__BackingField: 3
-  _miningWorkPerHardness: 0.625
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 1

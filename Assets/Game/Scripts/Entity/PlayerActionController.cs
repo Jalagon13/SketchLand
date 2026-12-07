@@ -231,9 +231,9 @@ namespace SketchLand
                 _nextMiningSoundAt = now + MiningManager.StrokeInterval;
             }
 
-            double work = (now - _lastMiningUpdate) * tool.GetMiningWorkPerSecond(actor.Food);
+            double elapsed = now - _lastMiningUpdate;
             _lastMiningUpdate = now;
-            if (grid.AdvanceBreakProgress(cell, work, now))
+            if (grid.AdvanceBreakProgress(cell, elapsed, tool.GetMiningSpeed(actor.Food), now))
                 StopMining();
         }
 

@@ -131,9 +131,9 @@ namespace SketchLand
         }
 
         // Returns true when this update finishes breaking the tile.
-        public bool AdvanceBreakProgress(Vector2Int cell, double work, double now)
+        public bool AdvanceBreakProgress(Vector2Int cell, double elapsedSeconds, float miningSpeed, double now)
         {
-            if (work <= 0d) return false;
+            if (elapsedSeconds <= 0d || miningSpeed <= 0f) return false;
 
             TileData tile = GetTileData(cell.x, cell.y);
             TileConfigSO config = tile.HasTile ? tile.TileConfig : null;
@@ -142,7 +142,9 @@ namespace SketchLand
             // Every cell of a multi-tile object shares one progress value at its root.
             Vector2Int root = cell - new Vector2Int(tile.OffsetX, tile.OffsetY);
             TileBreakProgress.TryGetValue(root, out var previous);
-            double progress = previous.Progress + work / config.MiningWorkRequired;
+            // Use Minecraft's harvestable-block formula in seconds.
+            double breakSeconds = 1.5d * Mathf.Max(0.01f, config.TileHardness) / miningSpeed;
+            double progress = previous.Progress + elapsedSeconds / breakSeconds;
             if (progress >= 1d)
             {
                 DestroyTile(cell.x, cell.y, refreshCurrentBounds: true);
