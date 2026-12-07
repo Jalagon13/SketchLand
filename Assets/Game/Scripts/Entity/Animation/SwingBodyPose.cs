@@ -44,14 +44,14 @@ namespace SketchLand
         // The shoulders and head follow the hips by a few milliseconds.
         private float PoseWeight(float time, float delay) => _profile.Swing.BodyCurve.Evaluate(Mathf.Clamp01(time - delay));
 
-        public void Apply(float time, float blend = 1f)
+        public void Apply(float time)
         {
-            float sway = BodySway * blend;
+            float sway = BodySway;
             float hips = sway * PoseWeight(time, 0f);
             float shoulders = sway * PoseWeight(time, 0.025f);
             float head = sway * PoseWeight(time, 0.06f);
 
-            float hand = Exaggeration * blend * PoseWeight(time, 0.045f);
+            float hand = Exaggeration * PoseWeight(time, 0.045f);
             _handBase = _freeHand.localPosition;
             _hipBase = _hip.localPosition;
             _hipRotationBase = _hip.localRotation;

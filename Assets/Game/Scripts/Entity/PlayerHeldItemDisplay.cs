@@ -11,7 +11,6 @@ namespace SketchLand
         [SerializeField] private Transform _handMount;
 
         private ItemSO _swingItem;
-        private PlayerHandGripIK _returnGrip;
         private ServerCharacter _character;
         private ItemSO _selectedItem;
         private bool _bowPoseActive;
@@ -111,15 +110,12 @@ namespace SketchLand
 
         public void EndSwing()
         {
-            _returnGrip = null;
             _swingItem = null;
             _itemRoot.SetParent(_handMount, false);
             _itemRoot.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             _itemRoot.localScale = Vector3.one;
             ShowItem(_selectedItem);
         }
-
-        public void BeginSwingReturn(PlayerHandGripIK hand) => _returnGrip = hand;
 
         private void LateUpdate()
         {
@@ -134,32 +130,9 @@ namespace SketchLand
             }
             if (_swingItem == null) return;
 
-            // Anchor the artwork to the solved palm throughout the swing and return.
-            Transform sprite = _heldItemSprite.transform;
+            // Anchor the artwork to the solved palm throughout the swing.
             Vector3 swingOffset = _itemRoot.TransformVector(_swingItem.HeldPosition);
-            if (_returnGrip == null)
-            {
-                sprite.position = _handMount.position + swingOffset;
-                return;
-            }
-
-            float gripBlend = _returnGrip.GripBlend;
-            Vector3 heldOffset = _handMount.TransformVector(_swingItem.HeldPosition);
-            sprite.position = _handMount.position + Vector3.Lerp(heldOffset, swingOffset, gripBlend);
-
-            // Express the resting sprite axes in the swing parent's space, including mirroring.
-            Quaternion swingRotation = Quaternion.Euler(0f, 0f, _swingItem.HeldRotation);
-            Matrix4x4 heldPose = _itemRoot.worldToLocalMatrix * _handMount.localToWorldMatrix
-                * Matrix4x4.Rotate(swingRotation);
-            float heldAngle = Mathf.Atan2(heldPose.m10, heldPose.m00) * Mathf.Rad2Deg;
-            sprite.localRotation = Quaternion.Euler(0f, 0f,
-                Mathf.LerpAngle(heldAngle, _swingItem.HeldRotation, gripBlend));
-
-            float xScale = new Vector2(heldPose.m00, heldPose.m10).magnitude;
-            float determinant = heldPose.m00 * heldPose.m11 - heldPose.m01 * heldPose.m10;
-            Vector3 heldScale = Vector3.Scale(_swingItem.HeldScale,
-                new Vector3(xScale, xScale > 0f ? determinant / xScale : 0f, heldPose.m22));
-            sprite.localScale = Vector3.Lerp(heldScale, _swingItem.HeldScale, gripBlend);
+            _heldItemSprite.transform.position = _handMount.position + swingOffset;
         }
 
         private void OnDisable()
