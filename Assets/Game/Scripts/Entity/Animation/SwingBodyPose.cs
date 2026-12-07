@@ -32,8 +32,10 @@ namespace SketchLand
         public void Begin(PlayerAnimationProfile profile)
         {
             _profile = profile;
-            _arm.position = _swingShoulder.position;
+            TrackShoulder();
         }
+
+        public void TrackShoulder() => _arm.position = _swingShoulder.position;
 
         public void End()
         {
@@ -82,7 +84,7 @@ namespace SketchLand
 
             // Let the grip arc travel with the posed shoulder at every aim angle. The
             // gameplay pivot stays fixed so the strike zone keeps its origin.
-            _arm.position = _swingShoulder.position;
+            TrackShoulder();
         }
 
         public void RestorePose()

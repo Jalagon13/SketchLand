@@ -8,8 +8,13 @@ namespace SketchLand
     {
         [field: Header("Base Tile Data")]
         [field: SerializeField] public HarvestType RequiredHarvestType { get; private set; } = HarvestType.None;
-        [field: Tooltip("HP shared by all cells of this tile or object.")]
-        [field: SerializeField, Min(1)] public int MaxHealth { get; private set; } = 30;
+        [field: Tooltip("Minecraft-scale hardness. Stone is 1.5. Higher values take longer to mine.")]
+        [field: SerializeField, Min(0.01f)] public float TileHardness { get; private set; } = 1.5f;
+
+        // Migrated tiles keep their original break times. New tiles use 1.5 seconds per hardness at speed 1.
+        [SerializeField, HideInInspector] private double _miningWorkPerHardness = 1.5d;
+        internal float MiningWorkRequired => (float)(Mathf.Max(0.01f, TileHardness) * _miningWorkPerHardness);
+
         [field: SerializeField, Range(0, 1f)] public float LightLevel { get; private set; } = 0;
         [field: SerializeField] public bool Indestructible { get; private set; } = false;
         [field: SerializeField] public bool IsSolid { get; private set; } = true;
@@ -107,7 +112,6 @@ namespace SketchLand
                         if (grid.IsInBounds(targetX, targetY))
                         {
                             grid.SetTileDataDirect(targetX, targetY, TileData.Air);
-                            grid.ClearDamage(targetX, targetY);
                         }
                     }
                 }
@@ -117,7 +121,6 @@ namespace SketchLand
             else
             {
                 grid.SetTileDataDirect(x, y, TileData.Air);
-                grid.ClearDamage(x, y);
 
                 dropPos = new Vector2(x + 0.5f, y + 0.5f);
             }

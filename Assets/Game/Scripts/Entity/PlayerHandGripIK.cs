@@ -31,6 +31,8 @@ namespace SketchLand
             _animatedTarget = _solver.GetChain(0).target;
         }
 
+        public void BlendToGrip() => BeginGrip(_gripPoint);
+
         public void SnapToGrip()
         {
             BeginGrip(_gripPoint);

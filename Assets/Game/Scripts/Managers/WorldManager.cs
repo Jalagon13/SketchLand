@@ -79,13 +79,16 @@ namespace SketchLand
         
             Clock.Advance(Time.deltaTime);
             Furnaces.Tick(Time.deltaTime);
-            FgGrid.RestoreExpiredDamage(Time.time, _tileRepairDelay);
-            BgGrid.RestoreExpiredDamage(Time.time, _tileRepairDelay);
+            FgGrid.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
+            BgGrid.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
 
             MouseOverUI = EventSystem.current.IsPointerOverGameObject();
-            MouseWorldPosition = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+            MouseWorldPosition = ReadMouseWorldPosition();
             MouseWorldTilePosition = new(Mathf.FloorToInt(MouseWorldPosition.x), Mathf.FloorToInt(MouseWorldPosition.y));
         }
+
+        internal static Vector2 ReadMouseWorldPosition() =>
+            Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
 
         private void ToggleBuildLayer()
         {

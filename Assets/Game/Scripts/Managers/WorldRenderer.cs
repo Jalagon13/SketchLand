@@ -20,6 +20,7 @@ namespace SketchLand
         private PlayerCamera _view;
 
         private bool _refreshRequested = true;
+        private bool _refreshDamageRequested;
 
         private void OnEnable()
         {
@@ -65,8 +66,8 @@ namespace SketchLand
                 _foreground.OnTileDataChanged += OnTileChanged;
                 _background.OnTileDataChanged += OnTileChanged;
 
-                _foreground.OnDamageChanged += RequestRefresh;
-                _background.OnDamageChanged += RequestRefresh;
+                _foreground.OnBreakProgressChanged += RequestDamageRefresh;
+                _background.OnBreakProgressChanged += RequestDamageRefresh;
 
                 _view.OnVisibleTileBoundsChanged += OnBoundsChanged;
 
@@ -77,24 +78,31 @@ namespace SketchLand
             // Only dirty chunks rebuild their meshes.
             _terrain.Render(world);
 
-            if (!_refreshRequested)
+            if (!_refreshRequested && !_refreshDamageRequested)
                 return;
 
+            bool refreshGeometry = _refreshRequested;
             _refreshRequested = false;
+            _refreshDamageRequested = false;
 
             RectInt bounds = _view.CurrentVisibleTileBounds;
 
-            _backgroundObjects.Render(_background, bounds);
-            _foregroundObjects.Render(_foreground, bounds, _background);
+            if (refreshGeometry)
+            {
+                _backgroundObjects.Render(_background, bounds);
+                _foregroundObjects.Render(_foreground, bounds, _background);
+            }
 
-            _backgroundDamage.Render(_background, bounds, _backgroundObjects.Tilemap, background: true);
-            _foregroundDamage.Render(_foreground, bounds, _foregroundObjects.Tilemap, background: false);
+            _backgroundDamage.Render(_background, bounds, _backgroundObjects.Tilemap, background: true, refreshGeometry: refreshGeometry);
+            _foregroundDamage.Render(_foreground, bounds, _foregroundObjects.Tilemap, background: false, refreshGeometry: refreshGeometry);
         }
 
         public void RequestRefresh()
         {
             _refreshRequested = true;
         }
+
+        private void RequestDamageRefresh() => _refreshDamageRequested = true;
 
         private void OnTileChanged(Vector2Int position)
         {
@@ -111,13 +119,13 @@ namespace SketchLand
             if (_foreground != null)
             {
                 _foreground.OnTileDataChanged -= OnTileChanged;
-                _foreground.OnDamageChanged -= RequestRefresh;
+                _foreground.OnBreakProgressChanged -= RequestDamageRefresh;
             }
 
             if (_background != null)
             {
                 _background.OnTileDataChanged -= OnTileChanged;
-                _background.OnDamageChanged -= RequestRefresh;
+                _background.OnBreakProgressChanged -= RequestDamageRefresh;
             }
 
             if (_view != null)

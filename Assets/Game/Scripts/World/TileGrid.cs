@@ -10,17 +10,17 @@ namespace SketchLand
         public event Action<Vector2Int> OnTileBreaking;
         public event Action<Vector2Int> OnTilePlaced;
         public event Action<Vector2Int> OnTileDataChanged;
-        public event Action OnDamageChanged;
+        public event Action OnBreakProgressChanged;
 
         private readonly TileData[] _tiles;
         private readonly int _width;
         private readonly int _height;
-        private readonly List<Vector2Int> _expiredDamagePositions = new();
+        private readonly List<Vector2Int> _expiredBreakPositions = new();
 
         public int Width => _width;
         public int Height => _height;
 
-        public Dictionary<Vector2Int, TileDamageState> DamagedTiles { get; } = new();
+        public Dictionary<Vector2Int, TileBreakState> TileBreakProgress { get; } = new();
 
         public TileGrid(int width, int height)
         {
@@ -130,97 +130,43 @@ namespace SketchLand
             return tile.HasTile && tile.TileConfig is SpriteTileConfigSO { BreakOnAttackHit: true, Indestructible: false };
         }
 
-        public bool ApplyTileDamage(int x, int y, int damage, bool refreshCurrentBounds = true)
+        // Returns true when this update finishes breaking the tile.
+        public bool AdvanceBreakProgress(Vector2Int cell, double work, double now)
         {
-            if (damage <= 0) return false;
+            if (work <= 0d) return false;
 
-            TileData targetTile = GetTileData(x, y);
-            if (!targetTile.HasTile) return false;
+            TileData tile = GetTileData(cell.x, cell.y);
+            TileConfigSO config = tile.HasTile ? tile.TileConfig : null;
+            if (config == null || config.Indestructible) return false;
 
-            TileConfigSO tc = targetTile.TileConfig;
-            if (tc == null || tc.Indestructible) return false;
-
-            // Every cell of a multi-tile object shares the root's damage record.
-            int damageX = tc.IsMultiTile ? x - targetTile.OffsetX : x;
-            int damageY = tc.IsMultiTile ? y - targetTile.OffsetY : y;
-            Vector2Int damagePos = new(damageX, damageY);
-
-            DamagedTiles.TryGetValue(damagePos, out TileDamageState damageState);
-            if (damage >= tc.MaxHealth - damageState.DamageTaken)
+            // Every cell of a multi-tile object shares one progress value at its root.
+            Vector2Int root = cell - new Vector2Int(tile.OffsetX, tile.OffsetY);
+            TileBreakProgress.TryGetValue(root, out var previous);
+            double progress = previous.Progress + work / config.MiningWorkRequired;
+            if (progress >= 1d)
             {
-                ClearDamage(damageX, damageY);
-                DestroyTile(x, y, refreshCurrentBounds);
-            }
-            else
-            {
-                DamagedTiles[damagePos] = new TileDamageState(damageState.DamageTaken + damage, Time.time);
-                OnDamageChanged?.Invoke();
-
-                AudioManager.Instance.PlayOneShot(tc.TileHitSFX, new(damagePos.x, damagePos.y));
-
-                if (refreshCurrentBounds && PlayerCamera.Instance.IsPositionInBounds(x, y))
-                {
-                    PlayerCamera.Instance.InvokeCurrentBoundsRefresh();
-                }
-            }
-            return true;
-        }
-
-        public void RestoreExpiredDamage(float currentTime, float repairDelay)
-        {
-            _expiredDamagePositions.Clear();
-
-            foreach (var entry in DamagedTiles)
-            {
-                if (currentTime - entry.Value.LastDamagedTime >= repairDelay)
-                    _expiredDamagePositions.Add(entry.Key);
+                DestroyTile(cell.x, cell.y, refreshCurrentBounds: true);
+                return true;
             }
 
-            if (_expiredDamagePositions.Count == 0)
-                return;
-
-            bool refreshedVisibleDamage = false;
-            for (int i = 0; i < _expiredDamagePositions.Count; i++)
-            {
-                Vector2Int position = _expiredDamagePositions[i];
-                DamagedTiles.Remove(position);
-
-                if (!refreshedVisibleDamage && IsDamagePositionVisible(position))
-                {
-                    refreshedVisibleDamage = true;
-                }
-            }
-
-            OnDamageChanged?.Invoke();
-
-            if (refreshedVisibleDamage)
-                PlayerCamera.Instance.InvokeCurrentBoundsRefresh();
-        }
-
-        private bool IsDamagePositionVisible(Vector2Int position)
-        {
-            if (PlayerCamera.Instance == null) return false;
-
-            TileData tileData = GetTileData(position.x, position.y);
-            TileConfigSO tileConfig = tileData.HasTile ? tileData.TileConfig : null;
-            if (tileConfig == null || !tileConfig.IsMultiTile)
-            {
-                return PlayerCamera.Instance.IsPositionInBounds(position.x, position.y);
-            }
-
-            Vector2Int size = tileConfig.Size;
-            for (int offsetX = 0; offsetX < size.x; offsetX++)
-            {
-                for (int offsetY = 0; offsetY < size.y; offsetY++)
-                {
-                    if (PlayerCamera.Instance.IsPositionInBounds(position.x + offsetX, position.y + offsetY))
-                    {
-                        return true;
-                    }
-                }
-            }
-
+            TileBreakProgress[root] = new TileBreakState(progress, now);
+            OnBreakProgressChanged?.Invoke();
             return false;
+        }
+
+        public void RestoreExpiredBreakProgress(double currentTime, float repairDelay)
+        {
+            _expiredBreakPositions.Clear();
+            foreach (var entry in TileBreakProgress)
+            {
+                if (currentTime - entry.Value.LastWorkedAt >= repairDelay)
+                    _expiredBreakPositions.Add(entry.Key);
+            }
+
+            if (_expiredBreakPositions.Count == 0) return;
+            foreach (var position in _expiredBreakPositions)
+                TileBreakProgress.Remove(position);
+            OnBreakProgressChanged?.Invoke();
         }
 
         public void DestroyTile(int x, int y, bool refreshCurrentBounds = false)
@@ -246,7 +192,6 @@ namespace SketchLand
             {
                 // Fallback for tiles without config
                 WriteTile(x, y, TileData.Air);
-                ClearDamage(x, y);
             }
 
             // Grid-level event notification (for audio, chunk updates, etc.)
@@ -389,14 +334,6 @@ namespace SketchLand
             return true;
         }
 
-        public void ClearDamage(int x, int y)
-        {
-            if (DamagedTiles.Remove(new Vector2Int(x, y)))
-            {
-                OnDamageChanged?.Invoke();
-            }
-        }
-
         private void WriteTile(int x, int y, TileData value)
         {
             int index = y * _width + x;
@@ -404,11 +341,12 @@ namespace SketchLand
 
             _tiles[index] = value;
 
-            bool visualChanged =
-                previous.TileId != value.TileId ||
-                previous.State != value.State ||
-                previous.OffsetX != value.OffsetX ||
-                previous.OffsetY != value.OffsetY;
+            bool tileChanged = previous.TileId != value.TileId
+                || previous.OffsetX != value.OffsetX || previous.OffsetY != value.OffsetY;
+            if (tileChanged && TileBreakProgress.Remove(new Vector2Int(x - previous.OffsetX, y - previous.OffsetY)))
+                OnBreakProgressChanged?.Invoke();
+
+            bool visualChanged = tileChanged || previous.State != value.State;
 
             if (visualChanged)
             {
@@ -418,15 +356,15 @@ namespace SketchLand
 
     }
 
-    public readonly struct TileDamageState
+    public readonly struct TileBreakState
     {
-        public int DamageTaken { get; }
-        public float LastDamagedTime { get; }
+        public double Progress { get; }
+        public double LastWorkedAt { get; }
 
-        public TileDamageState(int damageTaken, float lastDamagedTime)
+        public TileBreakState(double progress, double lastWorkedAt)
         {
-            DamageTaken = damageTaken;
-            LastDamagedTime = lastDamagedTime;
+            Progress = progress;
+            LastWorkedAt = lastWorkedAt;
         }
     }
 

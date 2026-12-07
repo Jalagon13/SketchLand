@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: TC_Grass
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.TerrainTileConfigSO
   <RequiredHarvestType>k__BackingField: 1
-  <MaxHealth>k__BackingField: 60
+  <TileHardness>k__BackingField: 0.6
+  _miningWorkPerHardness: 6.2499997516473229
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 1

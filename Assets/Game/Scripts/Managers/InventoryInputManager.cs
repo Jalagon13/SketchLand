@@ -58,7 +58,7 @@ namespace SketchLand
                 return;
             }
 
-            if (_activeItem != null && !HasActiveItem())
+            if (_activeItem != null && !HasActiveItem() && !TrySwitchHeldMiningTool(ActiveSlot))
                 CancelItemUse();
 
             if (WorldManager.Instance.MouseOverUI) return;
@@ -67,7 +67,8 @@ namespace SketchLand
             if (_startAfterSwing)
             {
                 _startAfterSwing = false;
-                StartSelectedItem(ActiveSlot);
+                if (!ActiveSlot.IsEmpty && ActiveSlot.GetItemSO() is not ToolItemSO)
+                    StartSelectedItem(ActiveSlot);
                 return;
             }
             if (_activeItem == null && !_cursorItemUseHeld && !ActiveSlot.IsEmpty &&
@@ -150,22 +151,45 @@ namespace SketchLand
 
             if (!context.started || !CanAct() || WorldManager.Instance.MouseOverUI) return;
 
-            if (Player.Instance.Actions.IsSwinging)
+            var slot = GetActiveInvSlot();
+            // Tools choose their mode at the press, even if the previous strike is still recovering.
+            if (Player.Instance.Actions.IsSwinging && (slot.IsEmpty || slot.GetItemSO() is not ToolItemSO))
             {
                 _startAfterSwing = true;
                 return;
             }
-            StartSelectedItem(GetActiveInvSlot());
+            StartSelectedItem(slot);
         }
 
         private void StartSelectedItem(InventorySlot slot)
         {
             if (slot.IsEmpty) return;
+            BindActiveItem(slot);
+            _activeItem.OnPrimaryActionStarted(Player.Instance);
+        }
+
+        private void BindActiveItem(InventorySlot slot)
+        {
             _activeSlot = slot;
             _activeItem = slot.GetItemSO();
             // Consuming or placing the last cursor item must not pass this press to the hotbar.
             _cursorItemUseHeld = slot == InventoryCursorManager.Instance.CursorSlot;
-            _activeItem.OnPrimaryActionStarted(Player.Instance);
+        }
+
+        private bool TrySwitchHeldMiningTool(InventorySlot slot)
+        {
+            var actions = Player.Instance.Actions;
+            if (!GameInput.Instance.PrimaryActionHeld || _activeItem is not ToolItemSO || !actions.IsMiningHeld
+                || slot.IsEmpty || slot.GetItemSO() is not ToolItemSO
+                || (_cursorItemUseHeld && slot != InventoryCursorManager.Instance.CursorSlot))
+                return false;
+
+            if (!HasActiveItem())
+            {
+                actions.StopMining();
+                BindActiveItem(slot);
+            }
+            return true;
         }
 
         public InventorySlot GetActiveInvSlot()
@@ -273,10 +297,13 @@ namespace SketchLand
 
             AudioManager.Instance.PlayOneShot(FMODEvents.Instance.HotbarSlotChangedSFX, default);
 
-            CancelItemUse();
-            // Keep only the held press. Resolve the latest slot when recovery ends.
-            _startAfterSwing = Player.Instance.Actions.IsSwinging && GameInput.Instance.PrimaryActionHeld;
             ActiveHotbarIndex = newIndex;
+            if (!TrySwitchHeldMiningTool(GetActiveInvSlot()))
+            {
+                CancelItemUse();
+                // Keep only the held press. Resolve the latest slot when recovery ends.
+                _startAfterSwing = Player.Instance.Actions.IsSwinging && GameInput.Instance.PrimaryActionHeld;
+            }
             OnActiveHotbarIndexChanged?.Invoke(ActiveHotbarIndex);
             // Debug.Log($"Active Hotbar Index is: {newIndex}");
         }

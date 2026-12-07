@@ -98,11 +98,12 @@ namespace SketchLand
                 _eating.ResetPose();
                 _revision = _actions.Revision;
                 if (_actions.IsAiming || _actions.IsEating) _clips.Stop();
-                if (_actions.Kind == PlayerActionKind.Swing)
+                if (_actions.IsSwinging)
                 {
                     var profile = ProfileFor(_actions.Item, _defaultSwing);
                     if (profile != null) _swing.Begin(_actions, profile);
                 }
+                else if (_actions.IsMining) _swing.BeginMining(_actions);
                 else if (_actions.Kind == PlayerActionKind.BowCharge || _actions.Kind == PlayerActionKind.BowReleased)
                 {
                     var profile = ProfileFor(_actions.Item, _defaultBow);
@@ -114,7 +115,8 @@ namespace SketchLand
                     if (profile != null) _eating.Begin(profile);
                 }
             }
-            if (_actions.Kind == PlayerActionKind.Swing) _swing.Sample(_actions);
+            if (_actions.IsSwinging) _swing.Sample(_actions);
+            else if (_actions.IsMining) _swing.SampleMining(_actions);
             else if (_actions.IsEating) _eating.Sample(_actions);
             else _bow.Sample(_actions);
             if (_impact != _actions.ImpactSequence)

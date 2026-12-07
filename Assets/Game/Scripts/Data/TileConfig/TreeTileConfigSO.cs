@@ -30,7 +30,6 @@ namespace SketchLand
                     }
 
                     grid.SetTileDataDirect(targetX, targetY, TileData.Air);
-                    grid.ClearDamage(targetX, targetY);
 
                     // Roll the loot table once at each occupied cell.
                     DropLoot(new Vector2(targetX + 0.5f, targetY + 0.5f));

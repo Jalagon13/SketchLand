@@ -4,60 +4,39 @@ namespace SketchLand
 {
     public class MiningManager : MonoBehaviour
     {
+        private const float StrokesPerSecond = 2.75f;
+        internal const float StrokeInterval = 1f / StrokesPerSecond;
         public static MiningManager Instance { get; private set; }
+
+        [field: Tooltip("Seconds the aim must stay on a tile or object before mining starts or resumes.")]
+        [field: SerializeField, Min(0f)] public float TargetSwitchCooldown { get; private set; } = 0.1f;
 
         private void Awake()
         {
             Instance = this;
         }
-        
-        public readonly struct MiningTarget
+
+        public bool TryGetMineableTarget(Player player, ToolItemSO tool, Vector2 aimPoint,
+            out Vector2Int cell, out TileData tile)
         {
-            public readonly Vector2Int Cell;
-            public readonly WorldManager.LayerType Layer;
-            public readonly Vector2 AimPoint;
-            public readonly ushort TileId;
-
-            public MiningTarget(Vector2Int cell, WorldManager.LayerType layer, Vector2 aimPoint, ushort tileId)
-            {
-                Cell = cell;
-                Layer = layer;
-                AimPoint = aimPoint;
-                TileId = tileId;
-            }
-        }
-
-        public MiningTarget? CaptureTarget(Player player, ToolItemSO tool, Vector2 aimPoint)
-        {
-            var world = WorldManager.Instance;
-            if (!CanMine(player, tool, aimPoint) || world.MouseOverUI) return null;
-
-            var layer = world.ActiveLayer;
-            var grid = world.ActiveGrid;
-            if (!MiningTargetResolver.TryResolve(grid, aimPoint, layer == WorldManager.LayerType.Background, out var cell))
-                return null;
-            if (layer == WorldManager.LayerType.Background && !HasAdjacentAir(grid, cell))
-                return null;
-
-            var tile = grid.GetTileData(cell.x, cell.y);
-            return tile.HasTile && tool.CanHarvest(tile.TileConfig)
-                ? new MiningTarget(cell, layer, aimPoint, tile.TileId) : null;
-        }
-
-        public bool TryPerformMine(Player player, ToolItemSO tool, MiningTarget target)
-        {
-            if (!CanMine(player, tool, target.AimPoint)) return false;
-
-            var world = WorldManager.Instance;
-            var grid = target.Layer == WorldManager.LayerType.Foreground ? world.FgGrid : world.BgGrid;
-            var tile = grid.GetTileData(target.Cell.x, target.Cell.y);
-            if (!tile.HasTile || tile.TileId != target.TileId) return false;
-            // Keep background mining restricted to exposed edges.
-            if (target.Layer == WorldManager.LayerType.Background && !HasAdjacentAir(grid, target.Cell))
+            cell = default;
+            tile = default;
+            if (!isActiveAndEnabled || Vector2.Distance(player.Character.transform.position, aimPoint) > player.InteractRange)
                 return false;
 
-            if (!tool.CanHarvest(tile.TileConfig)) return false;
-            return grid.ApplyTileDamage(target.Cell.x, target.Cell.y, tool.MiningDamage);
+            var world = WorldManager.Instance;
+            var grid = world.ActiveGrid;
+            bool background = world.ActiveLayer == WorldManager.LayerType.Background;
+            if (!MiningTargetResolver.TryResolve(grid, aimPoint, background, out cell)) return false;
+
+            tile = grid.GetTileData(cell.x, cell.y);
+            return tool.CanHarvest(tile.TileConfig) && (!background || HasAdjacentAir(grid, cell));
+        }
+
+        public void PlayBreakingSound(TileConfigSO tile, Vector2Int cell)
+        {
+            if (!tile.TileHitSFX.IsNull)
+                AudioManager.Instance.PlayOneShot(tile.TileHitSFX, new Vector2(cell.x + 0.5f, cell.y + 0.5f));
         }
 
         private static bool HasAdjacentAir(TileGrid grid, Vector2Int cell)
@@ -66,14 +45,6 @@ namespace SketchLand
             bool IsAir(int x, int y) => grid.IsInBounds(x, y) && grid.GetTileData(x, y).IsAir;
             return IsAir(cell.x - 1, cell.y) || IsAir(cell.x + 1, cell.y)
                 || IsAir(cell.x, cell.y - 1) || IsAir(cell.x, cell.y + 1);
-        }
-
-        private bool CanMine(Player player, ToolItemSO tool, Vector2 point)
-        {
-            return isActiveAndEnabled && tool != null
-                && WorldManager.Instance != null && WorldManager.Instance.IsWorldReady
-                && player != null && player.Character != null && player.Character.Health.CurrentLifeState.Value != LifeState.Dead
-                && Vector2.Distance(player.Character.transform.position, point) <= player.InteractRange;
         }
     }
 }

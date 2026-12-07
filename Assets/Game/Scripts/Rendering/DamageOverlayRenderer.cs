@@ -14,6 +14,7 @@ namespace SketchLand
             public GameObject Root;
             public Mesh Mesh;
             public MeshRenderer Renderer;
+            public int Stage = -1;
         }
 
         private Tilemap _tilemap;
@@ -41,21 +42,25 @@ namespace SketchLand
             _tilemapRenderer.enabled = false;
         }
 
-        public void Render(TileGrid grid, RectInt bounds, Tilemap objects, bool background)
+        public void Render(TileGrid grid, RectInt bounds, Tilemap objects, bool background, bool refreshGeometry)
         {
             _visible.Clear();
-            foreach (var entry in grid.DamagedTiles)
+            foreach (var entry in grid.TileBreakProgress)
             {
                 Vector2Int position = entry.Key;
                 TileData tile = grid.GetTileData(position.x, position.y);
                 TileConfigSO config = tile.HasTile ? tile.TileConfig : null;
-                if (config == null || entry.Value.DamageTaken <= 0
-                    || _crackTiles == null || _crackTiles.Length == 0
+                if (config == null || _crackTiles == null || _crackTiles.Length == 0
                     || !new RectInt(position, config.Size).Overlaps(bounds))
                     continue;
 
-                float ratio = Mathf.Clamp01(entry.Value.DamageTaken / (float)config.MaxHealth);
-                int stage = Mathf.Clamp(Mathf.FloorToInt(ratio * _crackTiles.Length), 0, _crackTiles.Length - 1);
+                int stage = Mathf.Min((int)(entry.Value.Progress * _crackTiles.Length), _crackTiles.Length - 1);
+                if (!refreshGeometry && _overlays.TryGetValue(position, out Overlay existing) && existing.Stage == stage)
+                {
+                    _visible.Add(position);
+                    continue;
+                }
+
                 Sprite crack = GetCrackSprite(_crackTiles[stage]);
                 if (crack == null)
                     continue;
@@ -119,6 +124,7 @@ namespace SketchLand
                 overlay.Renderer.sortingOrder = _tilemapRenderer.sortingOrder;
                 overlay.Root.layer = gameObject.layer;
                 overlay.Root.SetActive(true);
+                overlay.Stage = stage;
                 _visible.Add(position);
             }
 

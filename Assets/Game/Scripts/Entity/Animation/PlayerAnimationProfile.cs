@@ -39,8 +39,8 @@ namespace SketchLand
     [Serializable]
     public sealed class SwingVisualSettings
     {
-        public AnimationCurve BodyCurve = new(new Keyframe(0f, 0f),
-            new Keyframe(0.55f, -0.45f), new Keyframe(1f, 0f));
+        public AnimationCurve BodyCurve = new(new Keyframe(0f, 0f), new Keyframe(0.34f, 1f),
+            new Keyframe(0.39f, 1f), new Keyframe(0.56f, -1f), new Keyframe(0.62f, -1f), new Keyframe(1f, 0f));
         [Range(0f, 2f)] public float Exaggeration = 0.612f;
         [Range(0f, 90f)] public float TorsoRotation = 43f;
         [Range(0f, 90f)] public float HeadCounterRotation = 25f;

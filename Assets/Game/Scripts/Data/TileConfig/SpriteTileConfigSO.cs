@@ -8,7 +8,7 @@ namespace SketchLand
     public class SpriteTileConfigSO : TileConfigSO
     {
         [field: Header("Harvesting")]
-        [field: Tooltip("Breaks instantly when hit by a player swing or any projectile. When disabled, tools mine this tile as usual.")]
+        [field: Tooltip("Also breaks instantly when hit by a combat swing or projectile.")]
         [field: SerializeField, FormerlySerializedAs("<BreakOnPlayerHit>k__BackingField")]
         public bool BreakOnAttackHit { get; private set; }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SketchLand
 {
-    public enum PlayerActionKind { None, Swing, BowCharge, BowReleased, Eating }
+    public enum PlayerActionKind { None, Swing, BowCharge, BowReleased, Eating, Mining }
 
     /// <summary>Gameplay only. No Animator, bones, IK, tween, or animation profile dependencies.</summary>
     [DefaultExecutionOrder(-50)]
@@ -13,7 +13,8 @@ namespace SketchLand
     {
         private const int MaxStrikeTargets = 5;
         private const float StrikeHitDelay = 0.04f;
-        private const float SwingDuration = 0.3f;
+        internal const float SwingStrikeStart = 0.42f;
+        internal const float SwingStrikeEnd = 0.52f;
 
         [Tooltip("World-space offset from the character root. Never follows animated bones.")]
         [SerializeField] private Vector2 _projectileOriginOffset = new(0f, 0.4f);
@@ -27,6 +28,7 @@ namespace SketchLand
         public float ReleasedAt { get; private set; }
         public float Charge { get; private set; }
         public float SwingProgress => _swingClock.Progress;
+        public float SwingDuration { get; private set; }
         public float SwingHalfArc { get; private set; }
         public float SwingReach { get; private set; }
         public Vector2 AimDirection { get; private set; } = Vector2.right;
@@ -37,7 +39,9 @@ namespace SketchLand
         public ArrowItemSO Arrow { get; private set; }
         public bool IsCharging => Kind == PlayerActionKind.BowCharge;
         public bool IsSwinging => Kind == PlayerActionKind.Swing;
-        public bool IsAiming => IsCharging || IsSwinging;
+        public bool IsMining => Kind == PlayerActionKind.Mining;
+        internal bool IsMiningHeld => _toolUseMode == ToolUseMode.Mining;
+        public bool IsAiming => IsCharging || IsSwinging || IsMining;
         public bool IsEating => Kind == PlayerActionKind.Eating;
         public bool BlocksSprint => IsCharging || IsEating;
         public float EatingProgress => IsEating && Item is ConsumableItemSO food
@@ -52,6 +56,15 @@ namespace SketchLand
         private InventorySlot _sourceSlot;
         private readonly PlayerActionClock _swingClock = new();
         private double _nextSwingAt;
+        private enum ToolUseMode { None, Combat, Mining }
+        // The input can stay held after its current tile or swing ends.
+        private ToolUseMode _toolUseMode;
+        private TileGrid _miningGrid;
+        private Vector2Int _miningCell;
+        private ushort _miningTileId;
+        private double _miningReadyAt;
+        private double _lastMiningUpdate;
+        private double _nextMiningSoundAt;
 
 #if UNITY_EDITOR
         private const float StrikeGizmoDuration = 0.18f;
@@ -66,7 +79,7 @@ namespace SketchLand
         {
             AimPoint = point;
             if (!IsSwinging)
-                AimDirection = DirectionTo(ProjectileOrigin, point, AimDirection);
+                AimDirection = DirectionTo(IsMining ? MeleeOrigin : ProjectileOrigin, point, AimDirection);
             if (IsAiming) _character.SetFacingOverride(AimDirection.x);
         }
 
@@ -81,6 +94,11 @@ namespace SketchLand
 
         private void Update()
         {
+            if (_miningGrid != null && (!GameInput.Instance.PrimaryActionHeld || GameInput.Instance.IsGameplayInputBlocked
+                || !WorldManager.Instance.IsWorldReady || WorldManager.Instance.MouseOverUI
+                || (IsMining && !IsSameItemSelected())))
+                StopMining();
+
             if (Kind == PlayerActionKind.None) return;
             if (!CanAct || _actor == null || _actor.Character != _character)
             {
@@ -111,7 +129,7 @@ namespace SketchLand
                     Cancel();
                 }
             }
-            else if (!IsSameItemSelected()) Cancel();
+            else if (Kind == PlayerActionKind.BowReleased && !IsSameItemSelected()) Cancel();
         }
 
         public void StartEating(Player actor, ConsumableItemSO food)
@@ -136,15 +154,99 @@ namespace SketchLand
             Item = item;
             AimPoint = aimPoint;
             AimDirection = DirectionTo(MeleeOrigin, aimPoint, AimDirection);
-            float swingRate = Mathf.Max(0.01f, item.GetSwingRate(actor.Food));
+            float swingCooldown = Mathf.Max(0.01f, item.GetSwingCooldown(actor.Food));
             SwingHalfArc = Mathf.Clamp(item.SwingArcAngle, 1, 360) * 0.5f;
             SwingReach = Mathf.Max(0.01f, item.GetStrikeReach(actor.Food));
-            // The rate sets the interval between starts, including the strike itself.
-            _nextSwingAt = Time.timeAsDouble + 1d / swingRate;
-            _swingClock.Begin(SwingDuration, item.ImpactFraction);
+            _nextSwingAt = Time.timeAsDouble + swingCooldown;
+            float impact = Mathf.Clamp(item.ImpactFraction, SwingStrikeStart, SwingStrikeEnd);
+            SwingDuration = Mathf.Max(0.01f, item.GetSwingDuration(actor.Food));
+            _swingClock.Begin(SwingDuration, impact);
             Begin(PlayerActionKind.Swing);
             _character.SetFacingOverride(AimDirection.x);
             return true;
+        }
+
+        public void UseTool(Player actor, ToolItemSO tool, bool starting)
+        {
+            if (!CanAct || actor == null || actor.Character != _character
+                || tool == null || !GameInput.Instance.PrimaryActionHeld || GameInput.Instance.IsGameplayInputBlocked)
+                return;
+
+            var world = WorldManager.Instance;
+            var mining = MiningManager.Instance;
+            if (!world.IsWorldReady || world.MouseOverUI || mining == null)
+            {
+                StopMining();
+                return;
+            }
+
+            Vector2 aimPoint = WorldManager.ReadMouseWorldPosition();
+            Vector2Int cell = default;
+            TileData tile = default;
+            bool hasTarget = (starting || _toolUseMode == ToolUseMode.Mining)
+                && mining.TryGetMineableTarget(actor, tool, aimPoint, out cell, out tile);
+            if (starting)
+                _toolUseMode = hasTarget ? ToolUseMode.Mining : ToolUseMode.Combat;
+
+            if (IsSwinging || _toolUseMode == ToolUseMode.None) return;
+            if (_toolUseMode == ToolUseMode.Combat)
+            {
+                TrySwing(actor, tool, aimPoint);
+                return;
+            }
+
+            if (!hasTarget)
+            {
+                StopMining();
+                return;
+            }
+
+            TileGrid grid = world.ActiveGrid;
+            var root = cell - new Vector2Int(tile.OffsetX, tile.OffsetY);
+            double now = Time.timeAsDouble;
+            if (_miningGrid != grid || _miningCell != root || _miningTileId != tile.TileId)
+            {
+                Cancel();
+                _miningGrid = grid;
+                _miningCell = root;
+                _miningTileId = tile.TileId;
+                _miningReadyAt = now + Mathf.Max(0f, mining.TargetSwitchCooldown);
+            }
+            if (now < _miningReadyAt) return;
+
+            if (!IsMining)
+            {
+                _actor = actor;
+                Item = tool;
+                _sourceSlot = InventoryInputManager.Instance.GetActiveInvSlot();
+                _lastMiningUpdate = now;
+                _nextMiningSoundAt = now;
+                Begin(PlayerActionKind.Mining);
+            }
+            SetAimPoint(aimPoint);
+
+            if (now >= _nextMiningSoundAt)
+            {
+                mining.PlayBreakingSound(tile.TileConfig, cell);
+                _nextMiningSoundAt = now + MiningManager.StrokeInterval;
+            }
+
+            double work = (now - _lastMiningUpdate) * tool.GetMiningWorkPerSecond(actor.Food);
+            _lastMiningUpdate = now;
+            if (grid.AdvanceBreakProgress(cell, work, now))
+                StopMining();
+        }
+
+        public void EndToolUse()
+        {
+            _toolUseMode = ToolUseMode.None;
+            StopMining();
+        }
+
+        internal void StopMining()
+        {
+            if (IsMining) Cancel();
+            else _miningGrid = null;
         }
 
         public void StartCharge(Player actor, BowItemSO bow, Vector2 aimPoint)
@@ -209,11 +311,6 @@ namespace SketchLand
             var hit = new SyncHitData(item.GetMeleeDamage(_actor.Food), item.KnockbackForce, _character.transform.position);
             QueueStrikeHits(zone, hit);
             WorldManager.Instance.FgGrid.BreakTilesInPlayerStrike(zone, ProjectileOrigin);
-            if (item is ToolItemSO tool)
-            {
-                var target = MiningManager.Instance.CaptureTarget(_actor, tool, AimPoint);
-                if (target.HasValue) MiningManager.Instance.TryPerformMine(_actor, tool, target.Value);
-            }
             ImpactSequence++;
         }
 
@@ -261,6 +358,7 @@ namespace SketchLand
 
         public void Cancel()
         {
+            _miningGrid = null;
             if (Kind == PlayerActionKind.None) return;
             Kind = PlayerActionKind.None;
             Item = null;
@@ -294,9 +392,15 @@ namespace SketchLand
         private void OnDisable()
         {
             StopAllCoroutines();
+            EndToolUse();
             Cancel();
         }
-        private void OnApplicationFocus(bool focused) { if (!focused && (IsCharging || IsEating)) Cancel(); }
+        private void OnApplicationFocus(bool focused)
+        {
+            if (focused) return;
+            EndToolUse();
+            if (IsCharging || IsEating) Cancel();
+        }
 #if UNITY_EDITOR
         private void OnDrawGizmos()
         {
