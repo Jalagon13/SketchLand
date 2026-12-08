@@ -12,14 +12,15 @@ namespace SketchLand
         private readonly TileGrid _grid;
         private readonly bool _background;
         private const float BackgroundOverhang = 0.4f;
+        private const int SegmentsPerCell = 4;
 
         public bool IsBackground => _background;
 
         private float Coordinate(int index)
         {
             if (!_background) return index;
-            int cell = Mathf.FloorToInt(index / 4f);
-            int part = index - cell * 4;
+            int cell = Mathf.FloorToInt(index / (float)SegmentsPerCell);
+            int part = index - cell * SegmentsPerCell;
             return cell + (part == 0 ? 0f : part == 1 ? BackgroundOverhang : part == 2 ? 0.5f : 1f - BackgroundOverhang);
         }
 
@@ -42,18 +43,23 @@ namespace SketchLand
             // 0.4-unit overhang outside the data grid.
             var result = new RectInt();
             result.SetMinMax(new Vector2Int(
-                region.xMin * 4 - (region.xMin == 0 ? 1 : 0),
-                region.yMin * 4 - (region.yMin == 0 ? 1 : 0)), new Vector2Int(
-                region.xMax * 4 + (region.xMax == _grid.Width ? 1 : 0),
-                region.yMax * 4 + (region.yMax == _grid.Height ? 1 : 0)));
+                region.xMin * SegmentsPerCell - (region.xMin == 0 ? 1 : 0),
+                region.yMin * SegmentsPerCell - (region.yMin == 0 ? 1 : 0)), new Vector2Int(
+                region.xMax * SegmentsPerCell + (region.xMax == _grid.Width ? 1 : 0),
+                region.yMax * SegmentsPerCell + (region.yMax == _grid.Height ? 1 : 0)));
             return result;
         }
+
+        // An overhang occupies at most one extra segment past each edge of the source cell.
+        public RectInt GetSourceRegion(Vector2Int source) => _background
+            ? new RectInt(source * SegmentsPerCell - Vector2Int.one, Vector2Int.one * (SegmentsPerCell + 2))
+            : new RectInt(source, Vector2Int.one);
 
         public TileData Sample(int x, int y)
         {
             if (!_background) return _grid.GetTileData(x, y);
 
-            return TryGetSource(GetCellBounds(x, y).center, out Vector2Int source)
+            return TryGetSource(x, y, out Vector2Int source)
                 ? _grid.GetTileData(source.x, source.y)
                 : TileData.Air;
         }
@@ -61,13 +67,27 @@ namespace SketchLand
         /// <summary>Maps a visual footprint back to its original data cell.</summary>
         public bool TryGetSource(Vector2 worldPoint, out Vector2Int source)
         {
-            source = Vector2Int.FloorToInt(worldPoint);
             if (!_background)
+            {
+                source = Vector2Int.FloorToInt(worldPoint);
                 return _grid.GetTileData(source.x, source.y).HasTile;
+            }
 
             // Use the same partition as the mesh, including at diagonal overlaps.
             // Picking at the raw point could choose a different source within a face.
-            Vector2 point = GetCellBounds(RenderIndex(worldPoint.x), RenderIndex(worldPoint.y)).center;
+            return TryGetSource(RenderIndex(worldPoint.x), RenderIndex(worldPoint.y), out source);
+        }
+
+        public bool TryGetSource(int x, int y, out Vector2Int source)
+        {
+            if (!_background)
+            {
+                source = new Vector2Int(x, y);
+                return _grid.GetTileData(x, y).HasTile;
+            }
+
+            Vector2 point = GetCellBounds(x, y).center;
+            source = Vector2Int.FloorToInt(point);
             int firstX = Mathf.FloorToInt(point.x - 0.5f);
             int firstY = Mathf.FloorToInt(point.y - 0.5f);
             bool found = false;
@@ -100,7 +120,7 @@ namespace SketchLand
             int cell = Mathf.FloorToInt(coordinate);
             float fraction = coordinate - cell;
             int part = fraction < BackgroundOverhang ? 0 : fraction < 0.5f ? 1 : fraction < 1f - BackgroundOverhang ? 2 : 3;
-            return cell * 4 + part;
+            return cell * SegmentsPerCell + part;
         }
     }
 }

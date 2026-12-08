@@ -151,12 +151,12 @@ namespace SketchLand
 
             if (layer == WorldManager.LayerType.Foreground && tileConfig.IsMultiTile)
             {
-                bool placed = targetGrid.PlaceMultiTileData(tile.x, tile.y, tileToPlaceTd, refreshCurrentBounds: true, manualyPlaced: true);
+                bool placed = targetGrid.PlaceMultiTileData(tile.x, tile.y, tileToPlaceTd, refreshCurrentBounds: true, placedByPlayer: true);
                 if (!placed) return false;
             }
             else
             {
-                targetGrid.SetTileData(tile.x, tile.y, tileToPlaceTd, refreshCurrentBounds: true, manualyPlaced: true);
+                targetGrid.SetTileData(tile.x, tile.y, tileToPlaceTd, refreshCurrentBounds: true, placedByPlayer: true);
             }
 
             AudioManager.Instance.PlayOneShot(tileConfig.TileHitSFX, new(tile.x, tile.y));

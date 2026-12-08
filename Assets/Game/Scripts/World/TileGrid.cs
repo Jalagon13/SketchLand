@@ -205,13 +205,15 @@ namespace SketchLand
             }
         }
 
-        public void SetTileData(int x, int y, TileData newTileData, bool refreshCurrentBounds = false, bool manualyPlaced = false)
+        public void SetTileData(int x, int y, TileData newTileData, bool refreshCurrentBounds = false, bool placedByPlayer = false)
         {
             if (!IsInBounds(x, y)) return;
 
+            if (placedByPlayer)
+                newTileData.IsPlayerPlaced = true;
             WriteTile(x, y, newTileData);
 
-            if (manualyPlaced)
+            if (placedByPlayer)
             {
                 OnTilePlaced?.Invoke(new(x, y));
             }
@@ -264,7 +266,7 @@ namespace SketchLand
             }
         }
 
-        public bool PlaceMultiTileData(int x, int y, TileData newTileData, bool refreshCurrentBounds = false, bool manualyPlaced = false)
+        public bool PlaceMultiTileData(int x, int y, TileData newTileData, bool refreshCurrentBounds = false, bool placedByPlayer = false)
         {
             if (!IsInBounds(x, y)) return false;
             
@@ -273,6 +275,8 @@ namespace SketchLand
             if(!newTc.IsMultiTile) return false;
             if(!CanMultiTileFit(x, y, newTc)) return false;
 
+            if (placedByPlayer)
+                newTileData.IsPlayerPlaced = true;
             Vector2Int size = newTc.Size;
 
             // Update the State on ALL cells of the multi-tile
@@ -292,7 +296,7 @@ namespace SketchLand
                 }
             }
             
-            if(manualyPlaced)
+            if (placedByPlayer)
             {
                 OnTilePlaced?.Invoke(new(x, y));
             }
@@ -378,6 +382,7 @@ namespace SketchLand
         public byte State; // 1 byte  (0 -> 255 state variants)
         public byte LightLevel; // 1 byte  (0 -> 255 light emission/block light)
         public bool IsSolid; // 1 byte
+        public bool IsPlayerPlaced { get; internal set; }
 
         public const ushort AIR_ID = 0;
         public const ushort OUT_OF_BOUNDS_ID = ushort.MaxValue;

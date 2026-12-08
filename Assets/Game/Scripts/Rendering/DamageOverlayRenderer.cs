@@ -50,9 +50,13 @@ namespace SketchLand
                 Vector2Int position = entry.Key;
                 TileData tile = grid.GetTileData(position.x, position.y);
                 TileConfigSO config = tile.HasTile ? tile.TileConfig : null;
-                if (config == null || _crackTiles == null || _crackTiles.Length == 0
-                    || !new RectInt(position, config.Size).Overlaps(bounds))
-                    continue;
+                if (config == null || _crackTiles == null || _crackTiles.Length == 0) continue;
+
+                bool backgroundTerrain = background && config is TerrainTileConfigSO && !config.IsMultiTile;
+                RectInt coverage = backgroundTerrain
+                    ? new RectInt(position - Vector2Int.one, new Vector2Int(3, 3))
+                    : new RectInt(position, config.Size);
+                if (!coverage.Overlaps(bounds)) continue;
 
                 int stage = Mathf.Min((int)(entry.Value.Progress * _crackTiles.Length), _crackTiles.Length - 1);
                 if (!refreshGeometry && _overlays.TryGetValue(position, out Overlay existing) && existing.Stage == stage)
@@ -79,11 +83,16 @@ namespace SketchLand
                 }
                 else if (config is TerrainTileConfigSO terrain && !config.IsMultiTile)
                 {
-                    if (_scratchInk == null)
-                        _scratchInk = new Mesh { name = "Damage terrain scratch ink" };
-                    // Reuse the actual rounded/wavy terrain boundary, including neighbours.
-                    _terrainBuilder.Build(grid, new RectInt(position, Vector2Int.one),
-                        overlay.Mesh, _scratchInk, _ => _tilemapRenderer.sharedMaterial);
+                    if (backgroundTerrain)
+                        _terrainBuilder.BuildBackgroundTile(grid, position, overlay.Mesh);
+                    else
+                    {
+                        if (_scratchInk == null)
+                            _scratchInk = new Mesh { name = "Damage terrain scratch ink" };
+                        // Reuse the rounded and wavy foreground boundary.
+                        _terrainBuilder.Build(grid, new RectInt(position, Vector2Int.one),
+                            overlay.Mesh, _scratchInk, _ => _tilemapRenderer.sharedMaterial);
+                    }
                     Vector3[] vertices = overlay.Mesh.vertices;
                     Vector3 origin = _tilemap.CellToLocal((Vector3Int)position);
                     for (int i = 0; i < vertices.Length; i++)
@@ -95,7 +104,7 @@ namespace SketchLand
                 else
                     continue;
 
-                // UV0 follows the object texture; UV1 repeats cracks per grid cell.
+                // Repeat the same crack artwork per grid cell and let the mesh clip it to the visible shape.
                 _crackUVs.Clear();
                 foreach (Vector3 vertex in overlay.Mesh.vertices)
                     _crackUVs.Add(_tilemap.LocalToCellInterpolated(vertex));

@@ -35,6 +35,7 @@ namespace SketchLand
         private readonly Dictionary<Material, int> _materialIndices = new();
 
         private readonly List<int> _inkTriangles = new();
+        private readonly List<int> _tileTriangles = new();
         private readonly List<Vector2> _polygon = new();
 
         private readonly TerrainSample[] _neighbours = new TerrainSample[4];
@@ -120,7 +121,7 @@ namespace SketchLand
                     Material material = getMaterial(config);
                     int materialIndex = GetMaterialIndex(material);
 
-                    AddCell(layout, x, y, new TerrainSample(tile, config), materialIndex, getMaterial);
+                    AddCell(layout, x, y, new TerrainSample(tile, config), _triangles[materialIndex], getMaterial);
                 }
             }
 
@@ -156,6 +157,32 @@ namespace SketchLand
             return _materials.ToArray();
         }
 
+        internal void BuildBackgroundTile(TileGrid grid, Vector2Int position, Mesh mesh)
+        {
+            mesh.Clear();
+            TileData tile = grid.GetTileData(position.x, position.y);
+            TerrainTileConfigSO config = GetVisualConfig(tile);
+            if (config == null) return;
+
+            _vertices.Clear();
+            _uvs.Clear();
+            _colors.Clear();
+            _tileTriangles.Clear();
+            _origin = position;
+
+            var layout = new TerrainRenderLayout(grid, true);
+            var sample = new TerrainSample(tile, config);
+            foreach (Vector2Int segment in layout.GetSourceRegion(position).allPositionsWithin)
+            {
+                if (layout.TryGetSource(segment.x, segment.y, out Vector2Int source) && source == position)
+                    AddCell(layout, segment.x, segment.y, sample, _tileTriangles, null);
+            }
+
+            mesh.SetVertices(_vertices);
+            mesh.SetUVs(0, _uvs);
+            mesh.SetTriangles(_tileTriangles, 0);
+        }
+
         private int GetMaterialIndex(Material material)
         {
             if (_materialIndices.TryGetValue(material, out int index))
@@ -170,7 +197,7 @@ namespace SketchLand
             return index;
         }
 
-        private void AddCell(TerrainRenderLayout layout, int x, int y, TerrainSample tile, int materialIndex,
+        private void AddCell(TerrainRenderLayout layout, int x, int y, TerrainSample tile, List<int> triangles,
             Func<TerrainTileConfigSO, Material> getMaterial)
         {
             BuildCellPolygon(layout, x, y, tile, getMaterial);
@@ -178,7 +205,6 @@ namespace SketchLand
 
             Vector2 textureSize = GetTextureSize(tile.Config);
             int center = AddFillVertex(cell.center, tile.Config, textureSize);
-            List<int> triangles = _triangles[materialIndex];
             int first = _vertices.Count;
 
             for (int i = 0; i < _polygon.Count; i++)

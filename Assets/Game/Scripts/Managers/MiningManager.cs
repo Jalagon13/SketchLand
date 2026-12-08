@@ -29,7 +29,8 @@ namespace SketchLand
             if (!MiningTargetResolver.TryResolve(grid, aimPoint, background, out cell)) return false;
 
             tile = grid.GetTileData(cell.x, cell.y);
-            return tool.CanHarvest(tile.TileConfig) && (!background || HasAdjacentAir(grid, cell));
+            return tool.CanHarvest(tile.TileConfig)
+                && (!background || tile.IsPlayerPlaced || HasAdjacentAir(grid, cell));
         }
 
         public void PlayBreakingSound(TileConfigSO tile, Vector2Int cell)
