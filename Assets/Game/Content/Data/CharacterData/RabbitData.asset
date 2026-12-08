@@ -45,6 +45,8 @@ MonoBehaviour:
     Path: event:/Character/DeerDeathSFX
   RootState:
     rid: 2417915780188864655
+  _minSketchNotes: 1
+  _maxSketchNotes: 2
   LootDrops:
   - _item: {fileID: 11400000, guid: 7bf33d186c10b416c8333f3b3665a663, type: 2}
     _minAmount: 1

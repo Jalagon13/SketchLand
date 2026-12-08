@@ -15,6 +15,7 @@ namespace SketchLand
         [field: SerializeField] public EventReference InventoryCloseSFX { get; private set; }
         [field: SerializeField] public EventReference HotbarSlotChangedSFX { get; private set; }
         [field: SerializeField] public EventReference ItemPickupSFX { get; private set; }
+        [field: SerializeField] public EventReference MoneyPickupSFX { get; private set; }
         [field: SerializeField] public EventReference SlotClickedSFX { get; private set; }
 
         [field: Header("Player")]

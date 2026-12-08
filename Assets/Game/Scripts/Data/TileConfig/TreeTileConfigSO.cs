@@ -35,6 +35,8 @@ namespace SketchLand
                     DropLoot(new Vector2(targetX + 0.5f, targetY + 0.5f));
                 }
             }
+
+            DropAdditionalLoot(new Vector2(rootX + Size.x * 0.5f, rootY + Size.y * 0.5f));
         }
 
         public bool TryGrowTree(WorldGenContext ctx, int groundX, int groundY)

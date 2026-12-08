@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37c0917ac6d8e47198b62c5feb904923, type: 3}
   m_Name: WoodPickaxe
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ToolItemSO
-  <ItemName>k__BackingField: Wood Pickaxe
+  <ItemName>k__BackingField: wood pickaxe
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: -2002231663, guid: 95b48bea6960f4495a1bed98908a2b81, type: 3}
   <IsStackable>k__BackingField: 0

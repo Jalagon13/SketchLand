@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 694fa9d06789c488a9efbe0d8d65ee87, type: 3}
   m_Name: Berry
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ConsumableItemSO
-  <ItemName>k__BackingField: Berry
+  <ItemName>k__BackingField: berry
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: -2132018790, guid: 9e2d18de5ad924e289edcfd83e0dd806, type: 3}
   <IsStackable>k__BackingField: 1

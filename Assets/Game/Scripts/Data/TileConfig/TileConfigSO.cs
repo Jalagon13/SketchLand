@@ -123,7 +123,10 @@ namespace SketchLand
             
             // Roll and drop each entry in the loot table
             DropLoot(dropPos);
+            DropAdditionalLoot(dropPos);
         }
+
+        protected virtual void DropAdditionalLoot(Vector2 position) { }
 
         public void DropLoot(Vector2 position)
         {

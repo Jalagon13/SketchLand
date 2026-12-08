@@ -10,6 +10,7 @@ namespace SketchLand
 
         [SerializeField] private List<TileConfigSO> _tileDatabase = new();
         [SerializeField] private List<ItemSO> _itemDatabase = new();
+        [field: SerializeField] public ItemSO SketchNote { get; private set; }
 
         private Dictionary<TileConfigSO, ushort> _tileToIdMap = new();
         private Dictionary<ItemSO, ushort> _itemToIdMap = new();
@@ -75,6 +76,11 @@ namespace SketchLand
         #endregion
 
         #region Item Functions
+
+        public bool IsSketchNote(ushort itemId)
+        {
+            return SketchNote != null && GetItemSOFromItemId(itemId) == SketchNote;
+        }
 
         public ushort GetItemIdFromItemSO(ItemSO item)
         {

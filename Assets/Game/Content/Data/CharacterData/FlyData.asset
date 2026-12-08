@@ -45,6 +45,8 @@ MonoBehaviour:
     Path: 
   RootState:
     rid: 5575534508880167005
+  _minSketchNotes: 1
+  _maxSketchNotes: 2
   LootDrops: []
   references:
     version: 2

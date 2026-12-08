@@ -10,6 +10,7 @@ namespace SketchLand
         [SerializeField] private InventorySlotUI _inventorySlotPrefab;
         [SerializeField] private Transform _hotbarSlotsHolder;
         [SerializeField] private Transform _inventorySlotsHolder;
+        [SerializeField] private InventorySlotUI _sketchNoteSlotUI;
         [SerializeField] private Transform _inventoryUI;
         [SerializeField] private Image _hotbarSelectionImage;
         
@@ -74,6 +75,11 @@ namespace SketchLand
 
         private void InitializeSlots()
         {
+            if (_sketchNoteSlotUI != null)
+            {
+                _sketchNoteSlotUI.InitializePlayerSlot(InventoryManager.Instance.SketchNoteSlot);
+            }
+
             // Initialize Inventory and Hotbar slots
             var inventorySize = InventoryManager.Instance.InventorySize;
             var hotbarSize = InventoryManager.Instance.HotbarSize;

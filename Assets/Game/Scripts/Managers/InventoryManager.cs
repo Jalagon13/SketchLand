@@ -23,6 +23,7 @@ namespace SketchLand
         [SerializeField] private List<Ingredient> _startingItems = new();
 
         public InventorySlot[] PlayerInventory { get; private set; }
+        public InventorySlot SketchNoteSlot { get; } = new(itemId => GameDataRegistry.Instance.IsSketchNote(itemId));
         
         private void Awake() 
         {
@@ -73,6 +74,12 @@ namespace SketchLand
             int collectedAmount = amount - remainder;
             if (collectedAmount > 0)
             {
+                var events = FMODEvents.Instance;
+                var pickupSound = GameDataRegistry.Instance.IsSketchNote(itemId)
+                    ? events.MoneyPickupSFX
+                    : events.ItemPickupSFX;
+                AudioManager.Instance.PlayOneShot(pickupSound, default);
+
                 if (WorldTextPopupManager.Instance == null)
                     Debug.LogError("WorldTextPopupManager is missing from the scene.", this);
                 else
@@ -85,7 +92,19 @@ namespace SketchLand
         {
             if (GameDataRegistry.Instance.GetItemSOFromItemId(itemId) == null) return amount;
             if(Player.Instance.Character.Health.CurrentLifeState.Value == LifeState.Dead) return amount;
-        
+
+            int sketchNotesToAdd = Mathf.Min(amount, GetSketchNoteRoom(itemId));
+            if (sketchNotesToAdd > 0)
+            {
+                SketchNoteSlot.AssignItem(itemId, SketchNoteSlot.Amount + sketchNotesToAdd);
+                amount -= sketchNotesToAdd;
+                if (amount == 0)
+                {
+                    OnPlayerInventoryChanged?.Invoke();
+                    return 0;
+                }
+            }
+
             // Search for existing matching stacks
             for (int i = 0; i < PlayerInventory.Length; i++)
             {
@@ -166,6 +185,9 @@ namespace SketchLand
                     }
                 }
             }
+            if (SketchNoteSlot.ItemId == itemId)
+                SketchNoteSlot.RemoveFromCurrentAmount(amount);
+
             OnPlayerInventoryChanged?.Invoke();
             return true;
         }
@@ -178,7 +200,7 @@ namespace SketchLand
 
         public int GetTotalItemCount(int itemId)
         {
-            int total = 0;
+            int total = SketchNoteSlot.ItemId == itemId ? SketchNoteSlot.Amount : 0;
             for (int i = 0; i < PlayerInventory.Length; i++)
             {
                 if (!PlayerInventory[i].IsEmpty && PlayerInventory[i].ItemId == itemId)
@@ -193,7 +215,8 @@ namespace SketchLand
         {
             if (itemId <= 0 || itemId > ushort.MaxValue
                 || GameDataRegistry.Instance.GetItemSOFromItemId((ushort)itemId) == null) return false;
-            int remainingAmount = amount;
+            int remainingAmount = amount - GetSketchNoteRoom((ushort)itemId);
+            if (remainingAmount <= 0) return true;
 
             for (int i = 0; i < PlayerInventory.Length; i++)
             {
@@ -221,6 +244,13 @@ namespace SketchLand
 
             // If we finished checking every slot and there's still leftover amount, it cannot fully fit
             return false;
+        }
+
+        private int GetSketchNoteRoom(ushort itemId)
+        {
+            return SketchNoteSlot.CanAcceptItem(itemId)
+                ? Mathf.Max(0, GetStackLimit(GameDataRegistry.Instance.SketchNote) - SketchNoteSlot.Amount)
+                : 0;
         }
         
         public bool CanCraftRecipe(RecipeSO recipeSO)

@@ -69,10 +69,10 @@ MonoBehaviour:
   Path: Assets/Game/Content/Audio/SketchLandFmod/Build/Desktop/World.bank
   Name: World
   StudioPath: bank:/World
-  lastModified: 639291194820065818
+  lastModified: 639323162046295599
   FileSizes:
   - Name: Desktop
-    Value: 5803456
+    Value: 5820096
   Exists: 1
 --- !u!114 &-8424686170783769712
 MonoBehaviour:
@@ -413,10 +413,10 @@ MonoBehaviour:
   Path: Assets/Game/Content/Audio/SketchLandFmod/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639292086915057148
+  lastModified: 639323162043374708
   FileSizes:
   - Name: Desktop
-    Value: 2640
+    Value: 2686
   Exists: 1
 --- !u!114 &-566181306087128266
 MonoBehaviour:
@@ -607,13 +607,41 @@ MonoBehaviour:
   - {fileID: 2532699624637513635}
   - {fileID: -8424686170783769712}
   - {fileID: 7521341096817836189}
+  - {fileID: 479899173812393785}
   EditorParameters: []
   MasterBanks:
   - {fileID: 7085332518744053529}
   StringsBanks:
   - {fileID: -2037089612849682014}
-  cacheTime: 639292086915057148
+  cacheTime: 639323162046295599
   cacheVersion: 131637
+--- !u!114 &479899173812393785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/World/MoneyCollectSFX
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/World/MoneyCollectSFX
+  Guid:
+    Data1: 724829174
+    Data2: 1321504838
+    Data3: -1421427521
+    Data4: 553928239
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &1946753427569621067
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -939,7 +967,7 @@ MonoBehaviour:
   Path: Assets/Game/Content/Audio/SketchLandFmod/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639292086915050480
+  lastModified: 639323162043365234
   FileSizes:
   - Name: Desktop
     Value: 1036

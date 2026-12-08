@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 694fa9d06789c488a9efbe0d8d65ee87, type: 3}
   m_Name: Mushroom
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ConsumableItemSO
-  <ItemName>k__BackingField: Mushroom
+  <ItemName>k__BackingField: shroom
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: 38323398, guid: 9e2d18de5ad924e289edcfd83e0dd806, type: 3}
   <IsStackable>k__BackingField: 1

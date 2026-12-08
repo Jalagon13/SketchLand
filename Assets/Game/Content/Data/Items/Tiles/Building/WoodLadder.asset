@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf6b6f0137a5b417296e1d31e1b3f19e, type: 3}
   m_Name: WoodLadder
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.LadderTileItemSO
-  <ItemName>k__BackingField: Wood Ladder
+  <ItemName>k__BackingField: wood ladder
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: -2136120868, guid: d4eb438eab0e84b7fa7af78682397bbf, type: 3}
   <IsStackable>k__BackingField: 1

@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 621e0dc42011f4426b72a792903b26b5, type: 3}
-  m_Name: Arrow_Wood
+  m_Name: WoodArrow
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.ArrowItemSO
-  <ItemName>k__BackingField: Arrow
+  <ItemName>k__BackingField: wood arrow
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: 989592332, guid: 299c04dea1eaa4e78b9c26825532306e, type: 3}
   <IsStackable>k__BackingField: 1

@@ -193,7 +193,7 @@ Sprite:
         format: 0
         dimension: 0
       m_DataSize: 80
-      _typelessdata: 000000bf0000003f000000000000003f0000003f00000000000000bf000000bf000000000000003f000000bf000000000000000000000000000000000000000000000000000000000000000000000000
+      _typelessdata: 000000bf0000003f000000000000003f0000003f00000000000000bf000000bf000000000000003f000000bf000000006666263fa4703d3f6666663fa4703d3f6666263f48e1fa3e6666663f48e1fa3e
     m_Bindpose: []
     textureRect:
       serializedVersion: 2
@@ -222,7 +222,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a420d73f53b79404f9078d4ebe9d53e7, type: 3}
   m_Name: Grass
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.TileItemSO
-  <ItemName>k__BackingField: Grass
+  <ItemName>k__BackingField: grass
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: -1501257001, guid: 9e2d18de5ad924e289edcfd83e0dd806, type: 3}
   <IsStackable>k__BackingField: 1

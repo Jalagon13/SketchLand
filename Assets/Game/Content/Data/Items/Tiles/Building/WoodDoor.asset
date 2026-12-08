@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a420d73f53b79404f9078d4ebe9d53e7, type: 3}
   m_Name: WoodDoor
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.TileItemSO
-  <ItemName>k__BackingField: Door
+  <ItemName>k__BackingField: wood door
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: 2130740027, guid: d4eb438eab0e84b7fa7af78682397bbf, type: 3}
   <IsStackable>k__BackingField: 1

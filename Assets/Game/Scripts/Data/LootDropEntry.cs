@@ -29,14 +29,19 @@ namespace SketchLand
 
             // Roll against the drop chance (Random.value returns a float between 0.0 and 1.0)
             if (UnityEngine.Random.value <= _dropChance)
-            {
-                int min = Mathf.Max(0, _minAmount);
-                int max = Mathf.Max(min, _maxAmount);
-                int amountToDrop = UnityEngine.Random.Range(min, max + 1);
+                DropAmount(_item, _minAmount, _maxAmount, position);
+        }
 
-                if (amountToDrop > 0)
-                    GameManager.Instance.SpawnItem(_item, amountToDrop, position);
-            }
+        internal static void DropAmount(ItemSO item, int minimum, int maximum, Vector2 position)
+        {
+            if (item == null) return;
+
+            int min = Mathf.Max(0, minimum);
+            int max = Mathf.Max(min, maximum);
+            // Shift the bounds to include max without overflowing when max is int.MaxValue.
+            int amount = min == max ? min : UnityEngine.Random.Range(min - 1, max) + 1;
+            if (amount > 0)
+                GameManager.Instance.SpawnItem(item, amount, position);
         }
     }
 }

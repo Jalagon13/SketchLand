@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ad5d6c9d626f4a86b10848c127dc8e7, type: 3}
   m_Name: Ingot_Iron
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ItemSO
-  <ItemName>k__BackingField: Iron Ingot
+  <ItemName>k__BackingField: iron ingot
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: -1134669434, guid: 9e2d18de5ad924e289edcfd83e0dd806, type: 3}
   <IsStackable>k__BackingField: 1

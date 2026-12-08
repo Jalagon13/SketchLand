@@ -6,6 +6,8 @@ namespace SketchLand
     [Serializable]
     public class InventorySlot
     {
+        private readonly Func<ushort, bool> _acceptsItem;
+
         public ushort ItemId { get; private set; } 
         public int Amount { get; private set; } = 0;
 
@@ -28,6 +30,13 @@ namespace SketchLand
         {
             Clear();
         }
+
+        public InventorySlot(Func<ushort, bool> acceptsItem) : this()
+        {
+            _acceptsItem = acceptsItem;
+        }
+
+        public bool CanAcceptItem(ushort itemId) => _acceptsItem == null || _acceptsItem(itemId);
         
         public ItemSO GetItemSO()
         {
@@ -36,6 +45,9 @@ namespace SketchLand
 
         public void AssignItem(ushort itemId, int amount)
         {
+            if (amount > 0 && !CanAcceptItem(itemId))
+                throw new ArgumentException("This slot does not accept that item.", nameof(itemId));
+
             ItemId = itemId;
             Amount = amount;
         }

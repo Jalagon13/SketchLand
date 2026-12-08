@@ -4,7 +4,7 @@ namespace SketchLand
 {
     public class MiningManager : MonoBehaviour
     {
-        private const float StrokesPerSecond = 2.75f;
+        private const float StrokesPerSecond = 2.5f;
         internal const float StrokeInterval = 1f / StrokesPerSecond;
         public static MiningManager Instance { get; private set; }
 
