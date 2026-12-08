@@ -16,7 +16,7 @@ namespace SketchLand
             Instance = this;
         }
 
-        public bool TryGetMineableTarget(Player player, ToolItemSO tool, Vector2 aimPoint,
+        public bool TryGetMineableTarget(Player player, ToolItemSO tool, Vector2 aimPoint, WorldManager.LayerType layer,
             out Vector2Int cell, out TileData tile)
         {
             cell = default;
@@ -24,9 +24,8 @@ namespace SketchLand
             if (!isActiveAndEnabled || Vector2.Distance(player.Character.transform.position, aimPoint) > player.InteractRange)
                 return false;
 
-            var world = WorldManager.Instance;
-            var grid = world.ActiveGrid;
-            bool background = world.ActiveLayer == WorldManager.LayerType.Background;
+            var grid = WorldManager.Instance.GetGrid(layer);
+            bool background = layer == WorldManager.LayerType.Background;
             if (!MiningTargetResolver.TryResolve(grid, aimPoint, background, out cell)) return false;
 
             tile = grid.GetTileData(cell.x, cell.y);

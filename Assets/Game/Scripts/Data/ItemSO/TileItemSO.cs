@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 namespace SketchLand
 {
@@ -17,18 +16,30 @@ namespace SketchLand
 
         public override void OnPrimaryActionStarted(Player player)
         {
-            PlacingManager.Instance.StartPlacing(this);
+            PlacingManager.Instance.StartPlacing(this, WorldManager.LayerType.Foreground);
         }
 
         public override void OnPrimaryActionHeld(Player player)
         {
-            PlacingManager.Instance.TickPlacing(this);
+            PlacingManager.Instance.TickPlacing(this, WorldManager.LayerType.Foreground);
         }
 
         public override void OnPrimaryActionRelease(Player player)
         {
             PlacingManager.Instance.StopPlacing();
         }
+
+        public override bool HasHeldSecondaryAction => PlaceTileDataSO is TerrainTileConfigSO;
+        public override void OnSecondaryActionStarted(Player player)
+        {
+            if (HasHeldSecondaryAction)
+                PlacingManager.Instance.StartPlacing(this, WorldManager.LayerType.Background);
+        }
+
+        public override void OnSecondaryActionHeld(Player player) =>
+            PlacingManager.Instance.TickPlacing(this, WorldManager.LayerType.Background);
+
+        public override void OnSecondaryActionRelease(Player player) => PlacingManager.Instance.StopPlacing();
         
     }
 }

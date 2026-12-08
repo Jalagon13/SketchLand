@@ -16,9 +16,18 @@ namespace SketchLand
         internal float GetMiningSpeed(PlayerFood food) => food != null
             ? food.ApplyMiningSpeedBonus(ToolMiningSpeed) : ToolMiningSpeed;
 
-        public override void OnPrimaryActionStarted(Player player) => player.Actions.UseTool(player, this, starting: true);
-        public override void OnPrimaryActionHeld(Player player) => player.Actions.UseTool(player, this, starting: false);
+        public override void OnPrimaryActionStarted(Player player) =>
+            player.Actions.UseTool(player, this, WorldManager.LayerType.Foreground, starting: true);
+        public override void OnPrimaryActionHeld(Player player) =>
+            player.Actions.UseTool(player, this, WorldManager.LayerType.Foreground, starting: false);
         public override void OnPrimaryActionRelease(Player player) => player.Actions.EndToolUse();
+
+        public override bool HasHeldSecondaryAction => true;
+        public override void OnSecondaryActionStarted(Player player) =>
+            player.Actions.UseTool(player, this, WorldManager.LayerType.Background, starting: true);
+        public override void OnSecondaryActionHeld(Player player) =>
+            player.Actions.UseTool(player, this, WorldManager.LayerType.Background, starting: false);
+        public override void OnSecondaryActionRelease(Player player) => player.Actions.EndToolUse();
 
         public override string GetDescription() => DescribeStats(
             $"Tool mining speed: {ToolMiningSpeed:0.##}<br>Swing cooldown: {SwingCooldown:0.##} s"

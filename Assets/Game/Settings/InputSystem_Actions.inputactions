@@ -47,9 +47,9 @@
                     "priority": 0
                 },
                 {
-                    "name": "ToggleBuildLayer",
+                    "name": "Interact",
                     "type": "Button",
-                    "id": "b0870c1d-ea1d-4407-9fe5-f71ab99e08b5",
+                    "id": "2fb8c76f-76fb-4691-8b5f-8294a94fd1de",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -277,12 +277,12 @@
                 },
                 {
                     "name": "",
-                    "id": "9c558a1a-01bb-4eac-b275-b29678b62ee2",
+                    "id": "271ccfcc-fcc7-487e-a7d5-c9041344b533",
                     "path": "<Keyboard>/f",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
-                    "action": "ToggleBuildLayer",
+                    "action": "Interact",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

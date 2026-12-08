@@ -20,6 +20,7 @@ namespace SketchLand
 
         private bool _cursorItemUseHeld;
         private bool _startAfterSwing;
+        private bool _usingSecondaryAction;
         private ItemSO _activeItem;
         private InventorySlot _activeSlot;
 
@@ -36,6 +37,7 @@ namespace SketchLand
             GameInput.Instance.OnToggleInventory += OnToggleInventory;
             GameInput.Instance.OnPrimaryActionPressed += OnPrimaryActionPressed;
             GameInput.Instance.OnSecondaryActionPressed += OnSecondaryActionPressed;
+            GameInput.Instance.OnInteractPressed += OnInteractPressed;
         }
 
         private void OnDestroy()
@@ -46,6 +48,7 @@ namespace SketchLand
             GameInput.Instance.OnToggleInventory -= OnToggleInventory;
             GameInput.Instance.OnPrimaryActionPressed -= OnPrimaryActionPressed;
             GameInput.Instance.OnSecondaryActionPressed -= OnSecondaryActionPressed;
+            GameInput.Instance.OnInteractPressed -= OnInteractPressed;
         }
 
         private void Update()
@@ -61,9 +64,14 @@ namespace SketchLand
             if (_activeItem != null && !HasActiveItem() && !TrySwitchHeldMiningTool(ActiveSlot))
                 CancelItemUse();
 
-            if (WorldManager.Instance.MouseOverUI) return;
+            if (WorldManager.Instance.MouseOverUI || player.Actions.IsSwinging) return;
+            if (_usingSecondaryAction)
+            {
+                if (GameInput.Instance.SecondaryActionHeld)
+                    _activeItem.OnSecondaryActionHeld(player);
+                return;
+            }
             if (!GameInput.Instance.PrimaryActionHeld) return;
-            if (player.Actions.IsSwinging) return;
             if (_startAfterSwing)
             {
                 _startAfterSwing = false;
@@ -106,20 +114,56 @@ namespace SketchLand
 
         private void OnSecondaryActionPressed(InputAction.CallbackContext context)
         {
+            if (context.canceled)
+            {
+                if (_usingSecondaryAction)
+                    EndItemUse(released: CanAct() && !WorldManager.Instance.MouseOverUI && HasActiveItem());
+                return;
+            }
+
             if (!context.started || !CanAct() || WorldManager.Instance.MouseOverUI) return;
             var slot = GetActiveInvSlot();
-            if (!slot.IsEmpty && slot.GetItemSO().OnSecondaryActionStarted(Player.Instance)) return;
-            if (InventoryCursorManager.Instance.CursorSlot.IsEmpty)
+            if (slot.IsEmpty) return;
+
+            var item = slot.GetItemSO();
+            if (item.HasHeldSecondaryAction)
+            {
+                CancelItemUse();
+                _usingSecondaryAction = true;
+                BindActiveItem(slot);
+            }
+            item.OnSecondaryActionStarted(Player.Instance);
+        }
+
+        private void OnInteractPressed()
+        {
+            if (CanAct() && !WorldManager.Instance.MouseOverUI)
                 Player.Instance.TryInteractWithObject();
         }
 
-        private void CancelItemUse()
+        private void CancelItemUse() => EndItemUse(released: false);
+
+        private void EndItemUse(bool released)
         {
             _startAfterSwing = false;
             var item = _activeItem;
+            bool secondary = _usingSecondaryAction;
             _activeItem = null;
             _activeSlot = null;
-            item?.OnPrimaryActionCancelled(Player.Instance);
+            _usingSecondaryAction = false;
+
+            if (item == null) return;
+            var player = Player.Instance;
+            if (secondary)
+            {
+                if (released) item.OnSecondaryActionRelease(player);
+                else item.OnSecondaryActionCancelled(player);
+            }
+            else
+            {
+                if (released) item.OnPrimaryActionRelease(player);
+                else item.OnPrimaryActionCancelled(player);
+            }
         }
 
         private void OnDisable()
@@ -128,29 +172,19 @@ namespace SketchLand
                 CancelItemUse();
         }
 
-        private void ReleaseItemUse()
-        {
-            _startAfterSwing = false;
-            var item = _activeItem;
-            _activeItem = null;
-            _activeSlot = null;
-            item?.OnPrimaryActionRelease(Player.Instance);
-        }
-
         private void OnPrimaryActionPressed(InputAction.CallbackContext context)
         {
             if (context.canceled)
             {
                 _cursorItemUseHeld = false;
-                if (_activeItem != null && CanAct() && !WorldManager.Instance.MouseOverUI && HasActiveItem())
-                    ReleaseItemUse();
-                else
-                    CancelItemUse();
+                if (!_usingSecondaryAction)
+                    EndItemUse(released: _activeItem != null && CanAct() && !WorldManager.Instance.MouseOverUI && HasActiveItem());
                 return;
             }
 
             if (!context.started || !CanAct() || WorldManager.Instance.MouseOverUI) return;
 
+            if (_usingSecondaryAction) CancelItemUse();
             var slot = GetActiveInvSlot();
             // Tools choose their mode at the press, even if the previous strike is still recovering.
             if (Player.Instance.Actions.IsSwinging && (slot.IsEmpty || slot.GetItemSO() is not ToolItemSO))
@@ -173,15 +207,17 @@ namespace SketchLand
             _activeSlot = slot;
             _activeItem = slot.GetItemSO();
             // Consuming or placing the last cursor item must not pass this press to the hotbar.
-            _cursorItemUseHeld = slot == InventoryCursorManager.Instance.CursorSlot;
+            if (!_usingSecondaryAction)
+                _cursorItemUseHeld = slot == InventoryCursorManager.Instance.CursorSlot;
         }
 
         private bool TrySwitchHeldMiningTool(InventorySlot slot)
         {
             var actions = Player.Instance.Actions;
-            if (!GameInput.Instance.PrimaryActionHeld || _activeItem is not ToolItemSO || !actions.IsMiningHeld
+            bool held = _usingSecondaryAction ? GameInput.Instance.SecondaryActionHeld : GameInput.Instance.PrimaryActionHeld;
+            if (!held || _activeItem is not ToolItemSO || !actions.IsMiningHeld
                 || slot.IsEmpty || slot.GetItemSO() is not ToolItemSO
-                || (_cursorItemUseHeld && slot != InventoryCursorManager.Instance.CursorSlot))
+                || (_activeSlot == InventoryCursorManager.Instance.CursorSlot && slot != _activeSlot))
                 return false;
 
             if (!HasActiveItem())
@@ -284,9 +320,10 @@ namespace SketchLand
             }
         }
 
-        private void SelectHotbarSlot(int hotbarSlotIndex)
+        internal void SelectHotbarSlot(int hotbarSlotIndex)
         {
-            if (Player.Instance.Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
+            var character = Player.Instance?.Character;
+            if (character == null || character.Health.CurrentLifeState.Value == LifeState.Dead) return;
 
             int newIndex = Mathf.Clamp(hotbarSlotIndex, 0, InventoryManager.Instance.HotbarSize - 1);
 

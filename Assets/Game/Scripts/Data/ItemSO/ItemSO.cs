@@ -36,7 +36,11 @@ namespace SketchLand
         public virtual void OnPrimaryActionHeld(Player player) { }
         public virtual void OnPrimaryActionRelease(Player player) { }
         public virtual void OnPrimaryActionCancelled(Player player) => OnPrimaryActionRelease(player);
-        // Return true when the item consumes the secondary action instead of world interaction.
-        public virtual bool OnSecondaryActionStarted(Player player) => false;
+
+        public virtual bool HasHeldSecondaryAction => false;
+        public virtual void OnSecondaryActionStarted(Player player) { }
+        public virtual void OnSecondaryActionHeld(Player player) { }
+        public virtual void OnSecondaryActionRelease(Player player) { }
+        public virtual void OnSecondaryActionCancelled(Player player) => OnSecondaryActionRelease(player);
     }
 }

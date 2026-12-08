@@ -13,6 +13,7 @@ namespace SketchLand
         [SerializeField] private GameObject _emptySlotPlaceholder;
 
         private InventorySlot _slot;
+        private int? _hotbarIndex;
         private Action _onSlotModified;
         private bool _isPlayerSlot;
         private bool _takeOnly;
@@ -27,14 +28,15 @@ namespace SketchLand
         }
 
         // Called for Player Hotbar / Main Inventory
-        public void Initialize(int index)
+        public void Initialize(int index, bool isHotbarSlot = false)
         {
-            InitializePlayerSlot(InventoryManager.Instance.PlayerInventory[index]);
+            InitializePlayerSlot(InventoryManager.Instance.PlayerInventory[index], isHotbarSlot ? index : null);
         }
 
-        public void InitializePlayerSlot(InventorySlot slot)
+        public void InitializePlayerSlot(InventorySlot slot, int? hotbarIndex = null)
         {
             _slot = slot;
+            _hotbarIndex = hotbarIndex;
             _isPlayerSlot = true;
             _onSlotModified = null;
             ConfigureTooltipHover();
@@ -47,6 +49,7 @@ namespace SketchLand
         public void Initialize(InventorySlot slot, Action onSlotModified, bool takeOnly = false)
         {
             _slot = slot;
+            _hotbarIndex = null;
             _isPlayerSlot = false;
             _onSlotModified = onSlotModified;
             _takeOnly = takeOnly;
@@ -96,7 +99,16 @@ namespace SketchLand
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (!InventoryInputManager.Instance.IsInventoryOpen || _slot == null) return;
+            if (_slot == null) return;
+
+            var input = InventoryInputManager.Instance;
+            if (!input.IsInventoryOpen)
+            {
+                if (eventData.button == PointerEventData.InputButton.Left && _hotbarIndex is int index)
+                    input.SelectHotbarSlot(index);
+                return;
+            }
+
             if (Player.Instance.Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
 
             bool rightClick = eventData.button == PointerEventData.InputButton.Right;

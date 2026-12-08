@@ -30,11 +30,9 @@ namespace SketchLand
         public override void OnPrimaryActionRelease(Player player) => player.Actions.ReleaseCharge(this, WorldManager.MouseWorldPosition);
         public override void OnPrimaryActionCancelled(Player player) => player.Actions.Cancel();
 
-        public override bool OnSecondaryActionStarted(Player player)
+        public override void OnSecondaryActionStarted(Player player)
         {
-            if (!player.Actions.IsCharging) return false;
-            player.Actions.Cancel();
-            return true;
+            if (player.Actions.IsCharging) player.Actions.Cancel();
         }
     }
 }

@@ -170,7 +170,7 @@ namespace SketchLand
 
         public bool TryInteractWithObject()
         {
-            var pos = WorldManager.MouseWorldTilePosition;
+            var pos = Vector2Int.FloorToInt(WorldManager.ReadMouseWorldPosition());
             var fgtd = WorldManager.Instance.FgGrid.GetTileData(pos.x, pos.y);
 
             if(fgtd.HasTile && fgtd.TileConfig.InteractBehavior != null)

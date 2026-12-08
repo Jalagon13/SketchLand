@@ -12,7 +12,6 @@ namespace SketchLand
         public static WorldManager Instance { get; private set; }
 
         public event Action OnWorldReady;
-        public event Action<LayerType> OnActiveLayerChanged;
 
         [Header("World References")]
         [field: SerializeField] public WorldGenerator WorldGen { get; private set; }
@@ -28,8 +27,7 @@ namespace SketchLand
         public FurnaceManager Furnaces { get; } = new();
         public TileGrid FgGrid { get; private set; }
         public TileGrid BgGrid { get; private set; }
-        public LayerType ActiveLayer { get; private set; } = LayerType.Foreground;
-        public TileGrid ActiveGrid => ActiveLayer == LayerType.Foreground ? FgGrid : BgGrid;
+        public TileGrid GetGrid(LayerType layer) => layer == LayerType.Foreground ? FgGrid : BgGrid;
         
         public static Vector2Int MouseWorldTilePosition { get; private set; }
         public static Vector2 MouseWorldPosition { get; private set; }
@@ -61,16 +59,10 @@ namespace SketchLand
 #endif
         }
         
-        private void Start() 
-        {
-            GameInput.Instance.OnToggleBuildLayer += ToggleBuildLayer;
-        }
-        
         private void OnDestroy() 
         {
             _tileSupport?.Dispose();
             Furnaces.SetGrid(null);
-            GameInput.Instance.OnToggleBuildLayer -= ToggleBuildLayer;
         }
 
         private void Update()
@@ -89,20 +81,6 @@ namespace SketchLand
 
         internal static Vector2 ReadMouseWorldPosition() =>
             Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-
-        private void ToggleBuildLayer()
-        {
-            ActiveLayer = (ActiveLayer == LayerType.Foreground) ? LayerType.Background : LayerType.Foreground;
-            OnActiveLayerChanged?.Invoke(ActiveLayer);
-
-            if (Player.Instance == null || Player.Instance.Character == null)
-            {
-                Debug.LogError("Cannot show the active layer popup because the player character is not available.", this);
-                return;
-            }
-
-            WorldTextPopupManager.Instance.SpawnTextPopup(Player.Instance.Character.transform.position + new Vector3(0, 1.5f, 0), $"Targeting {ActiveLayer} terrain");
-        }
 
         public void LoadGeneratedWorld(WorldGenContext context)
         {

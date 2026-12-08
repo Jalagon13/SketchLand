@@ -19,7 +19,7 @@ namespace SketchLand
         public event Action<InputAction.CallbackContext> OnSelectSlot;
         public event Action<InputAction.CallbackContext> OnTogglePauseMenu;
         public event Action OnToggleInventory;
-        public event Action OnToggleBuildLayer;
+        public event Action OnInteractPressed;
         public event Action OnSprintPressed;
 
         public Vector2 MoveInput { get; private set; }
@@ -83,7 +83,7 @@ namespace SketchLand
             _playerInput.Player.PrimaryAction.canceled += GameInput_OnPrimaryAction;
             _playerInput.Player.SecondaryAction.started += GameInput_OnSecondaryAction;
             _playerInput.Player.SecondaryAction.canceled += GameInput_OnSecondaryAction;
-            _playerInput.Player.ToggleBuildLayer.started += GameInput_OnToggleBuildLayer;
+            _playerInput.Player.Interact.performed += GameInput_OnInteract;
             _playerInput.Player.Sprint.started += GameInput_OnSprintAction;
             _playerInput.Player.Sprint.canceled += GameInput_OnSprintAction;
             _playerInput.Player.ThrowItem.started += GameInput_OnThrowItem;
@@ -111,7 +111,7 @@ namespace SketchLand
             _playerInput.Player.PrimaryAction.canceled -= GameInput_OnPrimaryAction;
             _playerInput.Player.SecondaryAction.started -= GameInput_OnSecondaryAction;
             _playerInput.Player.SecondaryAction.canceled -= GameInput_OnSecondaryAction;
-            _playerInput.Player.ToggleBuildLayer.started -= GameInput_OnToggleBuildLayer;
+            _playerInput.Player.Interact.performed -= GameInput_OnInteract;
             _playerInput.Player.Sprint.started -= GameInput_OnSprintAction;
             _playerInput.Player.Sprint.canceled -= GameInput_OnSprintAction;
             _playerInput.Player.ThrowItem.started -= GameInput_OnThrowItem;
@@ -149,13 +149,7 @@ namespace SketchLand
             OnTogglePauseMenu?.Invoke(context);
         }
 
-        private void GameInput_OnToggleBuildLayer(InputAction.CallbackContext context)
-        {
-            if (context.phase == InputActionPhase.Started)
-            {
-                OnToggleBuildLayer?.Invoke();
-            }
-        }
+        private void GameInput_OnInteract(InputAction.CallbackContext context) => OnInteractPressed?.Invoke();
 
         private void PlayerInput_OnToggleInventory(InputAction.CallbackContext context)
         {

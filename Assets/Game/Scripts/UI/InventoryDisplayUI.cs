@@ -90,7 +90,7 @@ namespace SketchLand
                 {
                     // Initialize HotbarSlot
                     var slot = Instantiate(_inventorySlotPrefab, _hotbarSlotsHolder);
-                    slot.Initialize(i);
+                    slot.Initialize(i, isHotbarSlot: true);
                 }
                 else
                 {

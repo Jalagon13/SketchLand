@@ -135,9 +135,9 @@ namespace SketchLand
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""ToggleBuildLayer"",
+                    ""name"": ""Interact"",
                     ""type"": ""Button"",
-                    ""id"": ""b0870c1d-ea1d-4407-9fe5-f71ab99e08b5"",
+                    ""id"": ""2fb8c76f-76fb-4691-8b5f-8294a94fd1de"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
@@ -365,12 +365,12 @@ namespace SketchLand
                 },
                 {
                     ""name"": """",
-                    ""id"": ""9c558a1a-01bb-4eac-b275-b29678b62ee2"",
+                    ""id"": ""271ccfcc-fcc7-487e-a7d5-c9041344b533"",
                     ""path"": ""<Keyboard>/f"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""ToggleBuildLayer"",
+                    ""action"": ""Interact"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -670,7 +670,7 @@ namespace SketchLand
             m_Player_Jump = m_Player.FindAction("Jump", throwIfNotFound: true);
             m_Player_PrimaryAction = m_Player.FindAction("PrimaryAction", throwIfNotFound: true);
             m_Player_SecondaryAction = m_Player.FindAction("SecondaryAction", throwIfNotFound: true);
-            m_Player_ToggleBuildLayer = m_Player.FindAction("ToggleBuildLayer", throwIfNotFound: true);
+            m_Player_Interact = m_Player.FindAction("Interact", throwIfNotFound: true);
             m_Player_Sprint = m_Player.FindAction("Sprint", throwIfNotFound: true);
             m_Player_ThrowItem = m_Player.FindAction("ThrowItem", throwIfNotFound: true);
             m_Player_PlaceTorch = m_Player.FindAction("PlaceTorch", throwIfNotFound: true);
@@ -765,7 +765,7 @@ namespace SketchLand
         private readonly InputAction m_Player_Jump;
         private readonly InputAction m_Player_PrimaryAction;
         private readonly InputAction m_Player_SecondaryAction;
-        private readonly InputAction m_Player_ToggleBuildLayer;
+        private readonly InputAction m_Player_Interact;
         private readonly InputAction m_Player_Sprint;
         private readonly InputAction m_Player_ThrowItem;
         private readonly InputAction m_Player_PlaceTorch;
@@ -797,9 +797,9 @@ namespace SketchLand
             /// </summary>
             public InputAction @SecondaryAction => m_Wrapper.m_Player_SecondaryAction;
             /// <summary>
-            /// Provides access to the underlying input action "Player/ToggleBuildLayer".
+            /// Provides access to the underlying input action "Player/Interact".
             /// </summary>
-            public InputAction @ToggleBuildLayer => m_Wrapper.m_Player_ToggleBuildLayer;
+            public InputAction @Interact => m_Wrapper.m_Player_Interact;
             /// <summary>
             /// Provides access to the underlying input action "Player/Sprint".
             /// </summary>
@@ -850,9 +850,9 @@ namespace SketchLand
                 @SecondaryAction.started += instance.OnSecondaryAction;
                 @SecondaryAction.performed += instance.OnSecondaryAction;
                 @SecondaryAction.canceled += instance.OnSecondaryAction;
-                @ToggleBuildLayer.started += instance.OnToggleBuildLayer;
-                @ToggleBuildLayer.performed += instance.OnToggleBuildLayer;
-                @ToggleBuildLayer.canceled += instance.OnToggleBuildLayer;
+                @Interact.started += instance.OnInteract;
+                @Interact.performed += instance.OnInteract;
+                @Interact.canceled += instance.OnInteract;
                 @Sprint.started += instance.OnSprint;
                 @Sprint.performed += instance.OnSprint;
                 @Sprint.canceled += instance.OnSprint;
@@ -885,9 +885,9 @@ namespace SketchLand
                 @SecondaryAction.started -= instance.OnSecondaryAction;
                 @SecondaryAction.performed -= instance.OnSecondaryAction;
                 @SecondaryAction.canceled -= instance.OnSecondaryAction;
-                @ToggleBuildLayer.started -= instance.OnToggleBuildLayer;
-                @ToggleBuildLayer.performed -= instance.OnToggleBuildLayer;
-                @ToggleBuildLayer.canceled -= instance.OnToggleBuildLayer;
+                @Interact.started -= instance.OnInteract;
+                @Interact.performed -= instance.OnInteract;
+                @Interact.canceled -= instance.OnInteract;
                 @Sprint.started -= instance.OnSprint;
                 @Sprint.performed -= instance.OnSprint;
                 @Sprint.canceled -= instance.OnSprint;
@@ -1160,12 +1160,12 @@ namespace SketchLand
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnSecondaryAction(InputAction.CallbackContext context);
             /// <summary>
-            /// Method invoked when associated input action "ToggleBuildLayer" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// Method invoked when associated input action "Interact" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>
             /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-            void OnToggleBuildLayer(InputAction.CallbackContext context);
+            void OnInteract(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "Sprint" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>
