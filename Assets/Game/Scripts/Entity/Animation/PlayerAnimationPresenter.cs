@@ -91,8 +91,28 @@ namespace SketchLand
         private void LateUpdate()
         {
             if (!_initialized) return;
+            UpdateActionPose();
+            if (_impact != _actions.ImpactSequence)
+            {
+                _impact = _actions.ImpactSequence;
+                AudioManager.Instance.PlayOneShot(FMODEvents.Instance.PlayerAirThrustSFX, transform.position);
+            }
+            if (_shot != _actions.ShotSequence)
+            {
+                _shot = _actions.ShotSequence;
+                if (_actions.Item is BowItemSO bow && !bow.ShootSFX.IsNull)
+                    AudioManager.Instance.PlayOneShot(bow.ShootSFX, transform.position);
+            }
+        }
+
+        private void UpdateActionPose()
+        {
             if (_revision != _actions.Revision)
             {
+                if (_actions.Kind == PlayerActionKind.None
+                    && _character.Health.CurrentLifeState.Value != LifeState.Dead
+                    && _swing.FinishMiningDownstroke()) return;
+
                 _swing.ResetPose();
                 _bow.ResetPose();
                 _eating.ResetPose();
@@ -119,17 +139,6 @@ namespace SketchLand
             else if (_actions.IsMining) _swing.SampleMining(_actions);
             else if (_actions.IsEating) _eating.Sample(_actions);
             else _bow.Sample(_actions);
-            if (_impact != _actions.ImpactSequence)
-            {
-                _impact = _actions.ImpactSequence;
-                AudioManager.Instance.PlayOneShot(FMODEvents.Instance.PlayerAirThrustSFX, transform.position);
-            }
-            if (_shot != _actions.ShotSequence)
-            {
-                _shot = _actions.ShotSequence;
-                if (_actions.Item is BowItemSO bow && !bow.ShootSFX.IsNull)
-                    AudioManager.Instance.PlayOneShot(bow.ShootSFX, transform.position);
-            }
         }
         private PlayerAnimationProfile ProfileFor(ItemSO item, PlayerAnimationProfile fallback)
         {

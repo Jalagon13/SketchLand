@@ -9,10 +9,12 @@ namespace SketchLand
         [SerializeField] private Transform _itemRoot;
         [SerializeField] private SpriteRenderer _heldItemSprite;
         [SerializeField] private Transform _handMount;
+        [SerializeField, Tooltip("Adjusts the mining tool sprite in ItemGrip local space.")]
+        private Vector3 _miningToolOffset = new(0f, -0.02f, 0f);
 
         public SpriteRenderer HeldItemSprite => _heldItemSprite;
 
-        private enum ItemPose { Held, Raising, Swinging, Returning }
+        private enum ItemPose { Held, Raising, Swinging, Returning, Mining }
 
         private ItemSO _swingItem;
         private ServerCharacter _character;
@@ -124,6 +126,12 @@ namespace SketchLand
             ShowItem(item);
         }
 
+        public void BeginMining(ItemSO item)
+        {
+            BeginSwing(item, blendFromHeld: false);
+            _pose = ItemPose.Mining;
+        }
+
         public void FinishRaise()
         {
             _pose = ItemPose.Swinging;
@@ -163,8 +171,10 @@ namespace SketchLand
             if (_swingItem == null) return;
 
             // Keep the authored swing rotation and anchor the artwork to the solved palm.
+            Vector3 offset = _swingItem.HeldPosition;
+            if (_pose == ItemPose.Mining) offset += _miningToolOffset;
             _heldItemSprite.transform.position = _handMount.position
-                + _itemRoot.TransformVector(_swingItem.HeldPosition);
+                + _itemRoot.TransformVector(offset);
         }
 
         public void UpdateSwingTarget(float progress, Transform animatedHandTarget)
