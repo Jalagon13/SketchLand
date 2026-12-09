@@ -5933,6 +5933,8 @@ MonoBehaviour:
     _amount: 333
   - _ingredient: {fileID: 11400000, guid: 1c2c9103005254e2096a71428bc94070, type: 2}
     _amount: 333
+  - _ingredient: {fileID: 11400000, guid: 81a74ab6b5b314aa5a95260481a734d8, type: 2}
+    _amount: 333
 --- !u!114 &1178486984
 MonoBehaviour:
   m_ObjectHideFlags: 0
