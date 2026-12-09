@@ -20,12 +20,15 @@ namespace SketchLand
         protected virtual bool CollidesWithLadderTops => false;
         protected virtual bool CollidesWithPlatforms => false;
         protected virtual int? IgnoredPlatformRow => null;
+        protected virtual bool FollowsGround => false;
+        protected virtual bool StopsOnTileImpact => false;
 
         // Updating and moving the entity
         public virtual void FixedTick(float fixedDeltaTime) 
         {
             CollisionResult = GridPhysics.MoveAndResolve(transform.position, Velocity, ColliderSize, fixedDeltaTime,
-                _ignoreCollision, CollidesWithLadderTops, CollidesWithPlatforms, IgnoredPlatformRow);
+                _ignoreCollision, CollidesWithLadderTops, CollidesWithPlatforms, IgnoredPlatformRow,
+                FollowsGround && CollisionResult.TouchingBottom, StopsOnTileImpact);
             transform.position = CollisionResult.NewPosition;
         }
 

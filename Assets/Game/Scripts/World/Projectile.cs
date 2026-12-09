@@ -24,6 +24,7 @@ namespace SketchLand
 
         private bool _hasKilled;
         private readonly HashSet<Entity> _hitEntities = new();
+        protected override bool StopsOnTileImpact => true;
 
         #region Lifecycle & Registration
 

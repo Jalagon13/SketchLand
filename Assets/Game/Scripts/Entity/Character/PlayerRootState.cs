@@ -11,6 +11,7 @@ namespace SketchLand
         public bool IsSprinting => _isSprinting;
         public bool IsAirborne => ActiveChild == Airborne;
         public bool IsClimbingLadder => ActiveChild is PlayerLadderClimbingState;
+        public override bool CanFollowGround => !IsClimbingLadder;
         internal bool CanStandOnLadderTop => !IsClimbingLadder || _ladderClimbing.IsMountingTop;
         internal int? IgnoredPlatformRow { get; private set; }
         internal float GroundHorizontalInput => _mountedHorizontalPressCount == GameInput.Instance.HorizontalMovePressCount

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,284 +7,378 @@ namespace SketchLand
     {
         private const float SKIN_SIZE = 0.01f;
         private const float ContactInset = 0.02f;
+        private const float GeometryEpsilon = 0.0001f;
+        private const float RegularRampGradient = 1f / 0.50f;
+        private const float BumpRampGradient = 1f / 0.35f;
+        private static readonly float MaxRampGradient = Mathf.Max(RegularRampGradient, BumpRampGradient);
+
+        // Keep ground following local so a fast walker still walks off a real ledge.
+        private const float MaxGroundTravel = 0.125f;
 
         public struct CollisionResult
         {
             public Vector2 NewPosition;
             public bool TouchingLeft;
             public bool TouchingRight;
-            public bool TouchingBottom; // Can use this for grounded flag
+            public bool TouchingBottom;
             public bool TouchingTop;
             public int? PlatformRow;
+            public Vector2 GroundNormal;
+            public Vector2 ImpactNormal;
+            public bool FollowedSlope;
         }
 
         public static CollisionResult MoveAndResolve(Vector2 currentPos, Vector2 velocity, Vector2 size, float deltaTime,
             bool ignoreCollisions = false, bool collideWithLadderTops = false, bool collideWithPlatforms = false,
-            int? ignoredPlatformRow = null)
+            int? ignoredPlatformRow = null, bool followGround = false, bool stopOnImpact = false)
         {
-            CollisionResult result = new();
+            if (ignoreCollisions)
+                return new CollisionResult { NewPosition = currentPos + velocity * deltaTime };
 
-            var world = WorldManager.Instance;
+            return MoveAndResolve(WorldManager.Instance.FgGrid, currentPos, velocity * deltaTime, size,
+                collideWithLadderTops, collideWithPlatforms, ignoredPlatformRow, followGround, stopOnImpact);
+        }
 
-            float halfWidth = size.x / 2f;
-            float halfHeight = size.y / 2f;
-
-            // Get the player's bounding box BEFORE moving this frame
-            float startLeft = currentPos.x - halfWidth;
-            float startRight = currentPos.x + halfWidth;
-            float startBottom = currentPos.y - halfHeight;
-            float startTop = currentPos.y + halfHeight;
-
-            bool isEntombedX = false;
-            bool isEntombedY = false;
-
-            if (!ignoreCollisions) // If we ignore collisions, skip entombed check
+        internal static CollisionResult MoveAndResolve(TileGrid grid, Vector2 position, Vector2 displacement,
+            Vector2 size, bool collideWithLadderTops, bool collideWithPlatforms, int? ignoredPlatformRow,
+            bool followGround, bool stopOnImpact)
+        {
+            Vector2 halfSize = size * 0.5f;
+            if (stopOnImpact)
             {
-                // For checking entombed state
-                bool isLeftOverlapping = false;
-                bool isRightOverlapping = false;
-                bool isBottomOverlapping = false;
-                bool isTopOverlapping = false;
-
-                // Scan the immediate tiles around the player's current position to check for entombment
-                int sMinX = Mathf.FloorToInt(startLeft);
-                int sMaxX = Mathf.CeilToInt(startRight);
-                int sMinY = Mathf.FloorToInt(startBottom);
-                int sMaxY = Mathf.CeilToInt(startTop);
-
-                for (int x = sMinX; x <= sMaxX; x++)
+                CollisionResult impact = new() { NewPosition = position + displacement };
+                if (Sweep(grid, position, halfSize, displacement, out TerrainHit hit, hitInitialOverlap: true))
                 {
-                    for (int y = sMinY; y <= sMaxY; y++)
-                    {
-                        var fgTd = world.FgGrid.GetTileData(x, y);
+                    impact.NewPosition = position + displacement * hit.Time;
+                    impact.ImpactNormal = hit.Normal;
+                    SetContact(ref impact, hit.Normal);
+                }
+                return impact;
+            }
 
-                        if ((fgTd.HasTile && fgTd.IsSolid) || fgTd.IsOutOfBounds)
+            GetEntombedAxes(grid, position, halfSize, out bool entombedX, out bool entombedY);
+            bool followedSlope = false;
+            if (!entombedX && displacement.x != 0f)
+            {
+                if (followGround && !entombedY && displacement.y <= 0f)
+                    followedSlope = MoveAlongGround(grid, ref position, halfSize, displacement.x);
+                else
+                    MoveAxis(grid, ref position, halfSize, new Vector2(displacement.x, 0f));
+            }
+
+            float startBottom = position.y - halfSize.y;
+            if (!entombedY && displacement.y != 0f)
+            {
+                MoveAxis(grid, ref position, halfSize, new Vector2(0f, displacement.y));
+                if (displacement.y < 0f)
+                {
+                    if (collideWithLadderTops)
+                    {
+                        int highestRung = Mathf.FloorToInt(startBottom) - 1;
+                        int lowestRung = Mathf.CeilToInt(position.y - halfSize.y) - 1;
+                        for (int y = highestRung; y >= lowestRung; y--)
                         {
-                            // Check if we overlap this solid tile
-                            if (IsOverlapping(startLeft, startRight, startBottom, startTop, x, x + 1, y, y + 1))
-                            {
-                                // Determine which edges of the player are currently inside this tile
-                                if (startLeft < x + 1 && startLeft > x) isLeftOverlapping = true;
-                                if (startRight > x && startRight < x + 1) isRightOverlapping = true;
-                                if (startBottom < y + 1 && startBottom > y) isBottomOverlapping = true;
-                                if (startTop > y && startTop < y + 1) isTopOverlapping = true;
-                            }
+                            if (!TryFindLadderTop(grid, position.x, halfSize.x, y, out _)) continue;
+                            position.y = y + 1f + halfSize.y;
+                            break;
                         }
                     }
-                }
 
-                // Determine entombment states. Entombed meaning overlapping on both sides of the bounding box on either axis
-                isEntombedX = isLeftOverlapping && isRightOverlapping;
-                isEntombedY = isBottomOverlapping && isTopOverlapping;
+                    if (collideWithPlatforms && TryFindPlatformRow(grid, position.x, halfSize.x,
+                        position.y - halfSize.y, startBottom, ignoredPlatformRow, out int landingRow))
+                        position.y = landingRow + PlatformTileConfigSO.SurfaceHeight + halfSize.y;
+                }
             }
 
-            if (isEntombedX)
+            CollisionResult result = new() { NewPosition = position };
+            Vector2 insetWidth = new(InsetHalfExtent(halfSize.x), halfSize.y);
+            Vector2 insetHeight = new(halfSize.x, InsetHalfExtent(halfSize.y));
+            // The full footprint finds an uphill foot. Flat contacts use the inset to ignore corner grazes.
+            if ((TryGetGround(grid, position, halfSize, SKIN_SIZE, out TerrainHit ground) && ground.Normal.x != 0f) ||
+                TryGetGround(grid, position, insetWidth, SKIN_SIZE, out ground))
             {
-                velocity.x = 0; // If entombed, dont move it
+                SetContact(ref result, ground.Normal);
+                result.FollowedSlope = followedSlope;
             }
-            else if(velocity.x != 0) // Only scan if we are actually moving horizontally
+
+            if (!result.TouchingBottom && collideWithLadderTops && TryGetLadderTopSupport(grid, position, size, out _))
+                SetContact(ref result, Vector2.up);
+
+            float feet = position.y - halfSize.y;
+            if (!result.TouchingBottom && collideWithPlatforms &&
+                TryFindPlatformRow(grid, position.x, halfSize.x, feet - SKIN_SIZE, feet,
+                    ignoredPlatformRow, out int standingRow))
             {
-                // First focus on the horizontal movement
-                currentPos.x += velocity.x * deltaTime;
-                
-                if(!ignoreCollisions) // If we ignore collisions, skip collision check
-                {
-                    // Define the bounding box area based on our new potential X position
-                    float playerLeft = currentPos.x - halfWidth;
-                    float playerRight = currentPos.x + halfWidth;
-                    float playerBottom = currentPos.y - halfHeight;
-                    float playerTop = currentPos.y + halfHeight;
-
-                    // Get a tiny grid loop range surrounding the player's bounds
-                    int minX = Mathf.FloorToInt(playerLeft);
-                    int maxX = Mathf.CeilToInt(playerRight);
-                    int minY = Mathf.FloorToInt(playerBottom);
-                    int maxY = Mathf.CeilToInt(playerTop);
-
-                    for (int tileX = minX; tileX <= maxX; tileX++)
-                    {
-                        for (int tileY = minY; tileY <= maxY; tileY++)
-                        {
-                            // If the tile is solid or out of bounds
-                            var fgTd = world.FgGrid.GetTileData(tileX, tileY);
-
-                            if ((fgTd.HasTile && fgTd.IsSolid) || fgTd.IsOutOfBounds)
-                            {
-                                // Check if the player's box overlaps this specific tile's AABB
-                                if (IsOverlapping(playerLeft, playerRight, playerBottom, playerTop, tileX, tileX + 1, tileY, tileY + 1))
-                                {
-                                    // Resolve horizontal overlap: Are we moving right or left?
-                                    if (velocity.x > 0 && playerRight > tileX && startRight <= tileX)
-                                    {
-                                        // Triggered right wall impact
-                                        // Moving right: push back to the left edge of the block
-                                        currentPos.x = tileX - halfWidth;
-                                    }
-                                    else if (velocity.x < 0 && playerLeft < tileX + 1 && startLeft >= tileX + 1)
-                                    {
-                                        // Triggered left wall impact
-                                        // Moving left: push forward to the right edge of the block
-                                        currentPos.x = (tileX + 1) + halfWidth;
-                                    }
-
-                                    // Re-cache edges for next iterations in the grid loop
-                                    playerLeft = currentPos.x - halfWidth;
-                                    playerRight = currentPos.x + halfWidth;
-                                }
-                            }
-                        }
-                    }
-                }
+                SetContact(ref result, Vector2.up);
+                result.PlatformRow = standingRow;
             }
 
-            if (isEntombedY)
-            {
-                velocity.y = 0;
-            }
-            else if(velocity.y != 0)
-            {
-                // Second focus on the vertical movement
-                currentPos.y += velocity.y * deltaTime;
+            result.TouchingTop = Sweep(grid, position, insetWidth, Vector2.up * SKIN_SIZE, out TerrainHit top)
+                && top.Normal == Vector2.down;
+            result.TouchingLeft = Sweep(grid, position, insetHeight, Vector2.left * SKIN_SIZE, out TerrainHit left)
+                && left.Normal == Vector2.right;
+            result.TouchingRight = Sweep(grid, position, insetHeight, Vector2.right * SKIN_SIZE, out TerrainHit right)
+                && right.Normal == Vector2.left;
 
-                if (!ignoreCollisions) // If we ignore collisions, skip collision check
-                {
-                    // Recalculate vertical edges with the x positons from earlier
-                    float playerLeft = currentPos.x - halfWidth;
-                    float playerRight = currentPos.x + halfWidth;
-                    float playerBottom = currentPos.y - halfHeight;
-                    float playerTop = currentPos.y + halfHeight;
-
-                    // Again Get a tiny grid loop range surrounding the player's bounds
-                    int minX = Mathf.FloorToInt(playerLeft);
-                    int maxX = Mathf.CeilToInt(playerRight);
-                    int minY = Mathf.FloorToInt(playerBottom);
-                    int maxY = Mathf.CeilToInt(playerTop);
-
-                    for (int tileX = minX; tileX <= maxX; tileX++)
-                    {
-                        for (int tileY = minY; tileY <= maxY; tileY++)
-                        {
-                            var fgTd = world.FgGrid.GetTileData(tileX, tileY);
-
-                            if ((fgTd.HasTile && fgTd.IsSolid) || fgTd.IsOutOfBounds)
-                            {
-                                if (IsOverlapping(playerLeft, playerRight, playerBottom, playerTop, tileX, tileX + 1, tileY, tileY + 1))
-                                {
-                                    // Resolve vertical overlap: Are we going up or down
-                                    if (velocity.y > 0 && playerTop > tileY && startTop <= tileY)
-                                    {
-                                        // Hit ceiling
-                                        // Moving up: hit ceiling, push down below the block
-                                        currentPos.y = tileY - halfHeight;
-                                    }
-                                    else if (velocity.y < 0 && playerBottom < tileY + 1 && startBottom >= tileY + 1)
-                                    {
-                                        // Landed on ground (Grounded)
-                                        // Moving down: landed on ground, push up on top of the block
-                                        currentPos.y = (tileY + 1) + halfHeight;
-                                    }
-
-                                    // Re-cache edges
-                                    playerBottom = currentPos.y - halfHeight;
-                                    playerTop = currentPos.y + halfHeight;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            
-            if(!ignoreCollisions) // If we are ignoring collisions, do not calculate touching checks
-            {
-                if (collideWithLadderTops && velocity.y < 0f)
-                {
-                    int highestRung = Mathf.FloorToInt(startBottom) - 1;
-                    int lowestRung = Mathf.CeilToInt(currentPos.y - halfHeight) - 1;
-                    for (int y = highestRung; y >= lowestRung; y--)
-                    {
-                        if (!TryFindLadderTop(world.FgGrid, currentPos.x, halfWidth, y, out _)) continue;
-                        currentPos.y = y + 1f + halfHeight;
-                        break;
-                    }
-                }
-
-                if (collideWithPlatforms && velocity.y < 0f &&
-                    TryFindPlatformRow(world.FgGrid, currentPos.x, halfWidth, currentPos.y - halfHeight, startBottom,
-                        ignoredPlatformRow, out int landingRow))
-                    currentPos.y = landingRow + PlatformTileConfigSO.SurfaceHeight + halfHeight;
-
-                // Skin contact monitoring
-                // Recompute the final player boundaries after all movement resolutions are done
-                float finalLeft = currentPos.x - halfWidth;
-                float finalRight = currentPos.x + halfWidth;
-                float finalBottom = currentPos.y - halfHeight;
-                float finalTop = currentPos.y + halfHeight;
-
-                // We slightly pull the perpendicular corners inward to prevent side-walls 
-                // from falsely flagging as ground contact or ceiling contact.
-                const float inset = ContactInset;
-
-                // Check Bottom Contact (Grounded Check)
-                int bMinX = Mathf.FloorToInt(finalLeft + inset);
-                int bMaxX = Mathf.FloorToInt(finalRight - inset);
-                int bTileY = Mathf.FloorToInt(finalBottom - SKIN_SIZE);
-                for (int x = bMinX; x <= bMaxX; x++)
-                {
-                    var fgTd = world.FgGrid.GetTileData(x, bTileY);
-
-                    if ((fgTd.HasTile && fgTd.IsSolid) || fgTd.IsOutOfBounds) result.TouchingBottom = true;
-                }
-                if (collideWithLadderTops && !result.TouchingBottom)
-                    result.TouchingBottom = TryGetLadderTopSupport(world.FgGrid, currentPos, size, out _);
-
-                if (collideWithPlatforms && !result.TouchingBottom &&
-                    TryFindPlatformRow(world.FgGrid, currentPos.x, halfWidth, finalBottom - SKIN_SIZE, finalBottom,
-                        ignoredPlatformRow, out int standingRow))
-                {
-                    result.TouchingBottom = true;
-                    result.PlatformRow = standingRow;
-                }
-
-                // Check Top Contact (Ceiling Check)
-                int tMinX = Mathf.FloorToInt(finalLeft + inset);
-                int tMaxX = Mathf.FloorToInt(finalRight - inset);
-                int tTileY = Mathf.FloorToInt(finalTop + SKIN_SIZE);
-                for (int x = tMinX; x <= tMaxX; x++)
-                {
-                    var fgTd = world.FgGrid.GetTileData(x, tTileY);
-
-                    if ((fgTd.HasTile && fgTd.IsSolid) || fgTd.IsOutOfBounds) result.TouchingTop = true;
-                }
-
-                // Check Left Contact (Left Wall Check)
-                int lTileX = Mathf.FloorToInt(finalLeft - SKIN_SIZE);
-                int lMinY = Mathf.FloorToInt(finalBottom + inset);
-                int lMaxY = Mathf.FloorToInt(finalTop - inset);
-                for (int y = lMinY; y <= lMaxY; y++)
-                {
-                    var fgTd = world.FgGrid.GetTileData(lTileX, y);
-
-                    if ((fgTd.HasTile && fgTd.IsSolid) || fgTd.IsOutOfBounds) result.TouchingLeft = true;
-                }
-
-                // Check Right Contact (Right Wall Check)
-                int rTileX = Mathf.FloorToInt(finalRight + SKIN_SIZE);
-                int rMinY = Mathf.FloorToInt(finalBottom + inset);
-                int rMaxY = Mathf.FloorToInt(finalTop - inset);
-                for (int y = rMinY; y <= rMaxY; y++)
-                {
-                    var fgTd = world.FgGrid.GetTileData(rTileX, y);
-
-                    if ((fgTd.HasTile && fgTd.IsSolid) || fgTd.IsOutOfBounds) result.TouchingRight = true;
-                }
-
-                // If the entity is entombed, force their contact indicators to true natively
-                if (isEntombedX) { result.TouchingLeft = true; result.TouchingRight = true; }
-                if (isEntombedY) { result.TouchingBottom = true; result.TouchingTop = true; }
-            }
-
-            result.NewPosition = currentPos;
+            if (entombedX) result.TouchingLeft = result.TouchingRight = true;
+            if (entombedY) result.TouchingBottom = result.TouchingTop = true;
             return result;
+        }
+
+        private static float InsetHalfExtent(float extent) => Mathf.Max(extent - ContactInset, extent * 0.5f);
+
+        private static void SetContact(ref CollisionResult result, Vector2 normal)
+        {
+            if (normal.y > 0f)
+            {
+                result.TouchingBottom = true;
+                result.GroundNormal = normal;
+            }
+            else if (normal.y < 0f) result.TouchingTop = true;
+            else if (normal.x > 0f) result.TouchingLeft = true;
+            else if (normal.x < 0f) result.TouchingRight = true;
+        }
+
+        private static bool TryGetGround(TileGrid grid, Vector2 position, Vector2 halfSize, float distance,
+            out TerrainHit ground)
+        {
+            return Sweep(grid, position, halfSize, Vector2.down * distance, out ground) && ground.Normal.y > 0f;
+        }
+
+        private static bool MoveAlongGround(TileGrid grid, ref Vector2 position, Vector2 halfSize, float travel)
+        {
+            float destination = position.x + travel;
+            bool followedSlope = false;
+            while (Mathf.Abs(destination - position.x) > GeometryEpsilon)
+            {
+                if (!TryGetGround(grid, position, halfSize, SKIN_SIZE, out TerrainHit startingGround))
+                {
+                    MoveAxis(grid, ref position, halfSize, new Vector2(destination - position.x, 0f));
+                    break;
+                }
+
+                Vector2 start = position;
+                float nextX = Mathf.MoveTowards(position.x, destination, MaxGroundTravel);
+                MoveUphill(grid, ref position, halfSize, nextX);
+
+                float horizontalTravel = Mathf.Abs(position.x - start.x);
+                float drop = horizontalTravel * MaxRampGradient + SKIN_SIZE;
+                if (TryGetGround(grid, position, halfSize, drop, out TerrainHit ground))
+                {
+                    position.y -= drop * ground.Time;
+                    followedSlope |= Mathf.Abs(position.y - start.y) > GeometryEpsilon &&
+                        (startingGround.Normal.x != 0f || ground.Normal.x != 0f);
+                }
+                if (Mathf.Abs(position.x - nextX) > GeometryEpsilon) break;
+            }
+            return followedSlope;
+        }
+
+        private static void MoveUphill(TileGrid grid, ref Vector2 position, Vector2 halfSize, float nextX)
+        {
+            // A short move can cross a tile seam. Each face can request its own rise.
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                Vector2 across = new(nextX - position.x, 0f);
+                if (!Sweep(grid, position, halfSize, across, out TerrainHit hit))
+                {
+                    position.x = nextX;
+                    return;
+                }
+
+                position += across * hit.Time;
+                if (hit.Normal.y <= 0f || hit.Normal.x == 0f) return;
+
+                float top = hit.Shape.TopOver(nextX - halfSize.x - hit.Cell.x, nextX + halfSize.x - hit.Cell.x);
+                float rise = hit.Cell.y + top + halfSize.y - position.y;
+                if (rise <= GeometryEpsilon) return;
+
+                float startY = position.y;
+                MoveAxis(grid, ref position, halfSize, new Vector2(0f, rise));
+                if (position.y - startY < rise - GeometryEpsilon)
+                {
+                    // Take any remaining horizontal room below the ceiling.
+                    MoveAxis(grid, ref position, halfSize, new Vector2(nextX - position.x, 0f));
+                    return;
+                }
+            }
+        }
+
+        private static void MoveAxis(TileGrid grid, ref Vector2 position, Vector2 halfSize, Vector2 displacement)
+        {
+            position += displacement * (Sweep(grid, position, halfSize, displacement, out TerrainHit hit) ? hit.Time : 1f);
+        }
+
+        private static void GetEntombedAxes(TileGrid grid, Vector2 position, Vector2 halfSize,
+            out bool entombedX, out bool entombedY)
+        {
+            Vector2 min = position - halfSize;
+            Vector2 max = position + halfSize;
+            bool left = false, right = false, bottom = false, top = false;
+            for (int x = Mathf.FloorToInt(min.x); x <= Mathf.FloorToInt(max.x); x++)
+            {
+                for (int y = Mathf.FloorToInt(min.y); y <= Mathf.FloorToInt(max.y); y++)
+                {
+                    if (!TryGetTerrainShape(grid, x, y, out TerrainShape shape)) continue;
+                    float overlapLeft = Mathf.Max(min.x, x);
+                    float overlapRight = Mathf.Min(max.x, x + 1f);
+                    float surface = y + shape.TopOver(overlapLeft - x, overlapRight - x);
+                    if (overlapRight - overlapLeft <= GeometryEpsilon || max.y <= y + GeometryEpsilon ||
+                        min.y >= surface - GeometryEpsilon) continue;
+
+                    left |= min.x > x && min.x < x + 1f && min.y < y + shape.TopAt(min.x - x) - GeometryEpsilon;
+                    right |= max.x > x && max.x < x + 1f && min.y < y + shape.TopAt(max.x - x) - GeometryEpsilon;
+                    bottom |= min.y > y && min.y < surface - GeometryEpsilon;
+                    top |= max.y > y && max.y < surface - GeometryEpsilon;
+                }
+            }
+            entombedX = left && right;
+            entombedY = bottom && top;
+        }
+
+        private static bool IsBlocking(TileData tile) => tile.IsOutOfBounds || (tile.HasTile && tile.IsSolid);
+
+        private static bool IsSolidTerrain(TileData tile) => tile.HasTile && tile.IsSolid &&
+            tile.TileConfig is TerrainTileConfigSO { IsMultiTile: false };
+
+        private static bool TryGetTerrainShape(TileGrid grid, int x, int y, out TerrainShape shape)
+        {
+            TileData tile = grid.GetTileData(x, y);
+            shape = default;
+            if (!IsBlocking(tile)) return false;
+
+            if (!tile.IsOutOfBounds && !IsBlocking(grid.GetTileData(x, y + 1)) && IsSolidTerrain(tile) &&
+                IsSolidTerrain(grid.GetTileData(x, y - 1)))
+            {
+                bool lowLeft = !IsBlocking(grid.GetTileData(x - 1, y)) && IsSolidTerrain(grid.GetTileData(x - 1, y - 1));
+                bool lowRight = !IsBlocking(grid.GetTileData(x + 1, y)) && IsSolidTerrain(grid.GetTileData(x + 1, y - 1));
+                shape = new TerrainShape(lowLeft, lowRight);
+            }
+            return true;
+        }
+
+        private readonly struct TerrainShape
+        {
+            public readonly bool LowLeft;
+            public readonly bool LowRight;
+
+            public TerrainShape(bool lowLeft, bool lowRight)
+            {
+                LowLeft = lowLeft;
+                LowRight = lowRight;
+            }
+
+            public float Gradient => LowLeft && LowRight ? BumpRampGradient : RegularRampGradient;
+            public float TopAt(float x) => TopOver(x, x);
+
+            public float TopOver(float left, float right)
+            {
+                float height = 1f;
+                if (LowLeft) height = Mathf.Min(height, right * Gradient);
+                if (LowRight) height = Mathf.Min(height, (1f - left) * Gradient);
+                return Mathf.Max(0f, height);
+            }
+        }
+
+        private readonly struct TerrainHit
+        {
+            public readonly float Time;
+            public readonly Vector2 Normal;
+            public readonly Vector2Int Cell;
+            public readonly TerrainShape Shape;
+
+            public TerrainHit(float time, Vector2 normal, int x, int y, TerrainShape shape)
+            {
+                Time = time;
+                Normal = normal;
+                Cell = new Vector2Int(x, y);
+                Shape = shape;
+            }
+        }
+
+        private static bool Sweep(TileGrid grid, Vector2 position, Vector2 halfSize, Vector2 displacement,
+            out TerrainHit nearest, bool hitInitialOverlap = false)
+        {
+            nearest = default;
+            if (displacement.x == 0f && displacement.y == 0f) return false;
+
+            Vector2 end = position + displacement;
+            Vector2 min = Vector2.Min(position, end) - halfSize;
+            Vector2 max = Vector2.Max(position, end) + halfSize;
+            float bestTime = float.PositiveInfinity;
+            for (int x = Mathf.CeilToInt(min.x) - 1; x <= Mathf.FloorToInt(max.x); x++)
+            {
+                for (int y = Mathf.CeilToInt(min.y) - 1; y <= Mathf.FloorToInt(max.y); y++)
+                {
+                    if (!TryGetTerrainShape(grid, x, y, out TerrainShape shape)) continue;
+                    Vector2 local = position - new Vector2(x, y);
+                    if (!SweepShape(shape, local, halfSize, displacement, hitInitialOverlap, out float time, out Vector2 normal))
+                        continue;
+
+                    // A true wall wins over a ramp when both are reached at the same instant.
+                    if (time > bestTime || (time == bestTime && (normal.y != 0f || nearest.Normal.y == 0f))) continue;
+                    bestTime = time;
+                    nearest = new TerrainHit(time, normal, x, y, shape);
+                }
+            }
+            return bestTime <= 1f;
+        }
+
+        private static bool SweepShape(TerrainShape shape, Vector2 position, Vector2 halfSize, Vector2 displacement,
+            bool hitInitialOverlap, out float time, out Vector2 normal)
+        {
+            float entry = float.NegativeInfinity;
+            float exit = float.PositiveInfinity;
+            normal = default;
+            time = 0f;
+
+            // Clip the collider center against the tile's convex shape expanded by the collider's half extents.
+            // The box axes are needed even when a slope ends in a point.
+            if (!ClipFace(Vector2.left, 0f, position, halfSize, displacement, ref entry, ref exit, ref normal) ||
+                !ClipFace(Vector2.right, 1f, position, halfSize, displacement, ref entry, ref exit, ref normal) ||
+                !ClipFace(Vector2.down, 0f, position, halfSize, displacement, ref entry, ref exit, ref normal) ||
+                !ClipFace(Vector2.up, 1f, position, halfSize, displacement, ref entry, ref exit, ref normal))
+                return false;
+
+            float gradient = shape.Gradient;
+            if ((shape.LowLeft && !ClipFace(new Vector2(-gradient, 1f), 0f,
+                    position, halfSize, displacement, ref entry, ref exit, ref normal)) ||
+                (shape.LowRight && !ClipFace(new Vector2(gradient, 1f), gradient,
+                    position, halfSize, displacement, ref entry, ref exit, ref normal)))
+                return false;
+
+            if (entry > 1f || exit <= 0f || entry >= exit ||
+                (!hitInitialOverlap && entry < 0f)) return false;
+
+            time = Mathf.Max(0f, entry);
+            // At a ramp's low corner, the box plane and slope meet. Roundoff can select the box plane.
+            float feetAtImpact = position.y + displacement.y * time - halfSize.y;
+            if (normal.y == 0f && Mathf.Abs(feetAtImpact) <= GeometryEpsilon &&
+                ((normal.x < 0f && shape.LowLeft) || (normal.x > 0f && shape.LowRight)))
+                normal = new Vector2(normal.x * gradient, 1f);
+
+            normal.Normalize();
+            return true;
+        }
+
+        private static bool ClipFace(Vector2 face, float plane, Vector2 position, Vector2 halfSize,
+            Vector2 displacement, ref float entry, ref float exit, ref Vector2 normal)
+        {
+            float expandedPlane = plane + Mathf.Abs(face.x) * halfSize.x + Mathf.Abs(face.y) * halfSize.y;
+            float distance = Vector2.Dot(face, position) - expandedPlane;
+            if (Mathf.Abs(distance) <= GeometryEpsilon) distance = 0f;
+            float speed = Vector2.Dot(face, displacement);
+            if (speed == 0f) return distance < 0f;
+
+            float time = -distance / speed;
+            if (speed > 0f)
+                exit = Mathf.Min(exit, time);
+            else if (time >= entry)
+            {
+                entry = time;
+                normal = face;
+            }
+            return entry < exit;
         }
 
         private static bool TryFindPlatformRow(TileGrid grid, float centerX, float halfWidth, float minHeight,

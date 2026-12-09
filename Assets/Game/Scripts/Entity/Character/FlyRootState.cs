@@ -6,6 +6,8 @@ namespace SketchLand
     [Serializable]
     public class FlyRootState : CharacterRootState
     {
+        public override bool CanFollowGround => false;
+
         [SerializeField, Range(0f, 1f), Tooltip("Fraction of speed the fly keeps after bouncing off a tile.")]
         private float _bounceDamping = 0.65f;
 

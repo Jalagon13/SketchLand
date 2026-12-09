@@ -7,6 +7,8 @@ namespace SketchLand
     [Serializable]
     public class BatRootState : CharacterRootState
     {
+        public override bool CanFollowGround => false;
+
         [Header("Pursue Flight")]
         [SerializeField] private Vector2 _circlingHeight = new(5f, 8f);
         [SerializeField] private Vector2 _circlingHorizontalRange = new(4f, 6f);

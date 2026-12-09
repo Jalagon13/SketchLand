@@ -6,6 +6,8 @@ namespace SketchLand
     public abstract class CharacterRootState : State, IDisposable
     {
         protected ServerCharacter _ctx;
+
+        public virtual bool CanFollowGround => true;
         
         // Parameterless constructor so Unity can instantiate it in the inspector
         public CharacterRootState() : base(null, null) { }

@@ -30,6 +30,7 @@ namespace SketchLand
         protected override bool CollidesWithPlatforms =>
             RootState is PlayerRootState { IsClimbingLadder: false } or RabbitRootStateAI;
         protected override int? IgnoredPlatformRow => (RootState as PlayerRootState)?.IgnoredPlatformRow;
+        protected override bool FollowsGround => RootState?.CanFollowGround == true;
         public Animator Animator => _animator;
         public float FacingDirection { get; private set; } = 1f;
 
@@ -174,6 +175,9 @@ namespace SketchLand
                 _fallDamage = new CharacterFallDamage();
                 _fallDamage.Reset(previousY);
             }
+
+            if (CollisionResult.FollowedSlope)
+                previousY = transform.position.y;
 
             int damage = _fallDamage.Track(previousY, transform.position.y, CollisionResult.TouchingBottom,
                 incomingVerticalVelocity, Data.FallDamageThreshold, Data.DamagePerExtraTile);
