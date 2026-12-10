@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TC_Tree
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.TreeTileConfigSO
   <RequiredHarvestType>k__BackingField: 2
-  <TileHardness>k__BackingField: 2
+  <TileHardness>k__BackingField: 4
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0
@@ -40,7 +40,11 @@ MonoBehaviour:
     _minAmount: 1
     _maxAmount: 3
     _dropChance: 1
+  <BreakOnAttackHit>k__BackingField: 0
+  <RequiresSolidTileBelow>k__BackingField: 0
   <DrawTile>k__BackingField: {fileID: 11400000, guid: db9af0ae5bd824755a35ec9dcf9b0fa5, type: 2}
+  _minSketchNotes: 0
+  _maxSketchNotes: 0
   references:
     version: 2
     RefIds:

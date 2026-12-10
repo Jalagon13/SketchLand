@@ -109,9 +109,9 @@ namespace SketchLand
         {
             if (_revision != _actions.Revision)
             {
-                if (_actions.Kind == PlayerActionKind.None
+                if (_actions.Kind is (PlayerActionKind.None or PlayerActionKind.Mining)
                     && _character.Health.CurrentLifeState.Value != LifeState.Dead
-                    && _swing.FinishMiningDownstroke()) return;
+                    && _swing.FinishMiningStroke()) return;
 
                 _swing.ResetPose();
                 _bow.ResetPose();

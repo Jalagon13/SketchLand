@@ -181,11 +181,10 @@ namespace SketchLand
                 return;
             }
 
+            if (!starting && _toolUseMode == ToolUseMode.None) return;
+
             Vector2 aimPoint = WorldManager.ReadMouseWorldPosition();
-            Vector2Int cell = default;
-            TileData tile = default;
-            bool hasTarget = (starting || _toolUseMode == ToolUseMode.Mining)
-                && mining.TryGetMineableTarget(actor, tool, aimPoint, layer, out cell, out tile);
+            bool hasTarget = mining.TryGetMineableTarget(actor, tool, aimPoint, layer, out var cell, out var tile);
             if (starting)
             {
                 _toolLayer = layer;
@@ -193,11 +192,17 @@ namespace SketchLand
                     ? ToolUseMode.Mining : ToolUseMode.Combat;
             }
 
-            if (IsSwinging || _toolUseMode == ToolUseMode.None) return;
+            if (IsSwinging && (Item != tool || layer == WorldManager.LayerType.Background)) return;
+
+            bool switchingFromCombat = IsSwinging || (!starting && _toolUseMode == ToolUseMode.Combat);
             if (_toolUseMode == ToolUseMode.Combat)
             {
-                TrySwing(actor, tool, aimPoint);
-                return;
+                if (!hasTarget)
+                {
+                    TrySwing(actor, tool, aimPoint);
+                    return;
+                }
+                _toolUseMode = ToolUseMode.Mining;
             }
 
             if (!hasTarget)
@@ -215,7 +220,7 @@ namespace SketchLand
                 _miningGrid = grid;
                 _miningCell = root;
                 _miningTileId = tile.TileId;
-                _miningReadyAt = now + Mathf.Max(0f, mining.TargetSwitchCooldown);
+                _miningReadyAt = switchingFromCombat ? now : now + Mathf.Max(0f, mining.TargetSwitchCooldown);
             }
             if (now < _miningReadyAt) return;
 

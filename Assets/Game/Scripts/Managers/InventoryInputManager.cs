@@ -63,7 +63,8 @@ namespace SketchLand
             if (_activeItem != null && !HasActiveItem() && !TrySwitchHeldMiningTool(ActiveSlot))
                 CancelItemUse();
 
-            if (WorldManager.Instance.MouseOverUI || player.Actions.IsSwinging) return;
+            if (WorldManager.Instance.MouseOverUI || (player.Actions.IsSwinging && _activeItem is not ToolItemSO))
+                return;
             if (_usingSecondaryAction)
             {
                 if (GameInput.Instance.SecondaryActionHeld)
@@ -185,7 +186,7 @@ namespace SketchLand
 
             if (_usingSecondaryAction) CancelItemUse();
             var slot = GetActiveInvSlot();
-            // Tools choose their mode at the press, even if the previous strike is still recovering.
+            // A tool can start checking for a mining target while its swing is still recovering.
             if (Player.Instance.Actions.IsSwinging && (slot.IsEmpty || slot.GetItemSO() is not ToolItemSO))
             {
                 _startAfterSwing = true;

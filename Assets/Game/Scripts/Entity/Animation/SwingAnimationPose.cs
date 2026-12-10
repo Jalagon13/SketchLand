@@ -9,7 +9,7 @@ namespace SketchLand
         private const float StrikeStart = PlayerActionController.SwingStrikeStart;
         private const float StrikeEnd = PlayerActionController.SwingStrikeEnd;
         private const float ReturnStart = 0.82f;
-        private const float MiningDownstrokeEnd = 0.35f;
+        private const float MiningRaiseEnd = 0.80f;
 
         [SerializeField] private Transform _armPivot;
         [SerializeField] private Transform _arm;
@@ -23,7 +23,7 @@ namespace SketchLand
         private bool _returning;
         private float _anticipation;
         private float _followThrough;
-        private float? _miningDownstrokeStartedAt;
+        private float? _miningStrokeStartedAt;
         private float _miningAimAngle;
 
         public void Initialize(PlayerHeldItemDisplay display)
@@ -129,30 +129,28 @@ namespace SketchLand
 
             float now = Time.time;
             float cycle = Mathf.Repeat((now - state.StartedAt) / MiningManager.StrokeInterval, 1f);
-            // Keep the phase that was actually rendered so releasing can never start a new stroke.
-            _miningDownstrokeStartedAt = cycle < MiningDownstrokeEnd
-                ? now - cycle * MiningManager.StrokeInterval
-                : null;
+            // Remember the stroke that was actually rendered so stopping cannot start a new one.
+            _miningStrokeStartedAt = now - cycle * MiningManager.StrokeInterval;
             _miningAimAngle = AimAngle(state);
             ApplyMiningPose(cycle);
         }
 
-        public bool FinishMiningDownstroke()
+        public bool FinishMiningStroke()
         {
-            if (!_miningDownstrokeStartedAt.HasValue) return false;
+            if (!_miningStrokeStartedAt.HasValue) return false;
 
-            float cycle = (Time.time - _miningDownstrokeStartedAt.Value) / MiningManager.StrokeInterval;
-            ApplyMiningPose(Mathf.Min(cycle, MiningDownstrokeEnd));
-            // Show the bottom of the stroke even if this frame crossed its end.
-            if (cycle >= MiningDownstrokeEnd) _miningDownstrokeStartedAt = null;
+            float cycle = (Time.time - _miningStrokeStartedAt.Value) / MiningManager.StrokeInterval;
+            ApplyMiningPose(Mathf.Clamp01(cycle));
+            // Render the last pose once, then hand control back on the next frame.
+            if (cycle >= 1f) _miningStrokeStartedAt = null;
             return true;
         }
 
         private void ApplyMiningPose(float cycle)
         {
-            float angle = cycle < MiningDownstrokeEnd
-                ? Mathf.SmoothStep(55f, -35f, cycle / MiningDownstrokeEnd)
-                : Mathf.SmoothStep(-35f, 55f, Mathf.InverseLerp(MiningDownstrokeEnd, 1f, cycle));
+            float angle = cycle < MiningRaiseEnd
+                ? Mathf.SmoothStep(-35f, 55f, cycle / MiningRaiseEnd)
+                : Mathf.SmoothStep(55f, -35f, Mathf.InverseLerp(MiningRaiseEnd, 1f, cycle));
             SetArmAngle(_miningAimAngle + angle);
             _pose.TrackShoulder();
         }
@@ -169,7 +167,7 @@ namespace SketchLand
         {
             if (!_active) return;
             _active = false;
-            _miningDownstrokeStartedAt = null;
+            _miningStrokeStartedAt = null;
             _pose.End();
             _slash.Hide();
             _handGripIK.ResetGrip();
