@@ -21,6 +21,7 @@ namespace SketchLand
 
         public InventorySlot[] PlayerInventory { get; private set; }
         public InventorySlot SketchNoteSlot { get; } = new(itemId => GameDataRegistry.Instance.IsSketchNote(itemId));
+        internal InventorySlot DecraftSlot { get; } = new();
         
         private void Awake() 
         {
@@ -275,24 +276,8 @@ namespace SketchLand
 
             int remainingNotes = PlanCost(SketchNoteSlot);
             int stackLimit = GetStackLimit(recipe.OutputItem);
-            int outputLeft = recipe.OutputAmonut;
-            if (SketchNoteSlot.CanAcceptItem(outputId))
-                PlanDelivery(SketchNoteSlot, stackLimit - remainingNotes);
-
-            // Use matching stacks first, then slots that are empty after paying the costs.
-            for (int i = 0; i < PlayerInventory.Length && outputLeft > 0; i++)
-            {
-                if (remainingAmounts[i] > 0 && PlayerInventory[i].ItemId == outputId)
-                    PlanDelivery(PlayerInventory[i], stackLimit - remainingAmounts[i]);
-            }
-
-            for (int i = 0; i < PlayerInventory.Length && outputLeft > 0; i++)
-            {
-                if (remainingAmounts[i] == 0)
-                    PlanDelivery(PlayerInventory[i], stackLimit);
-            }
-
-            if (outputLeft > 0)
+            if (!PlanInventoryDelivery(outputId, recipe.OutputAmonut, stackLimit, remainingAmounts,
+                    ref remainingNotes, deliveries))
             {
                 var cursor = InventoryCursorManager.Instance?.CursorSlot;
                 if (cursor == null || (!cursor.IsEmpty && cursor.ItemId != outputId) ||
@@ -326,17 +311,107 @@ namespace SketchLand
                 remainingCosts[slot.ItemId] = cost - amount;
                 return slot.Amount - amount;
             }
+        }
 
-            void PlanDelivery(InventorySlot slot, int room)
+        internal bool CanDecraftRecipe(RecipeSO recipe)
+        {
+            return TryPlanDecraft(recipe, out _);
+        }
+
+        internal bool TryDecraftRecipe(RecipeSO recipe, out List<(ItemSO Item, InventorySlot Slot)> destinations)
+        {
+            destinations = null;
+            if (!TryPlanDecraft(recipe, out var refunds)) return false;
+
+            destinations = new();
+            DecraftSlot.RemoveFromCurrentAmount(recipe.OutputAmonut);
+            foreach (var (itemId, deliveries) in refunds)
             {
-                if (room <= 0 || outputLeft <= 0) return;
-                int amount = Mathf.Min(room, outputLeft);
-                deliveries.Add((slot, amount));
-                outputLeft -= amount;
+                var item = GameDataRegistry.Instance.GetItemSOFromItemId(itemId);
+                foreach (var (slot, amount) in deliveries)
+                {
+                    slot.AssignItem(itemId, slot.Amount + amount);
+                    destinations.Add((item, slot));
+                }
+            }
+
+            RefreshInventory();
+            return true;
+        }
+
+        private bool TryPlanDecraft(RecipeSO recipe, out Dictionary<ushort, List<(InventorySlot Slot, int Amount)>> refunds)
+        {
+            refunds = null;
+            var character = Player.Instance?.Character;
+            if (InventoryInputManager.Instance?.IsInventoryOpen != true ||
+                character == null || character.Health.CurrentLifeState.Value == LifeState.Dead ||
+                recipe == null || DecraftSlot.IsEmpty || DecraftSlot.Amount < recipe.OutputAmonut ||
+                DecraftSlot.GetItemSO() != recipe.OutputItem ||
+                !TryGetRecipeIngredients(recipe, out _, out var ingredients) || ingredients.Count == 0)
+                return false;
+
+            // Reserve space across all ingredients before touching the real slots.
+            var plannedAmounts = new int[PlayerInventory.Length];
+            for (int i = 0; i < PlayerInventory.Length; i++)
+                plannedAmounts[i] = PlayerInventory[i].Amount;
+
+            int plannedNotes = SketchNoteSlot.Amount;
+            refunds = new();
+            foreach (var (itemId, amount) in ingredients)
+            {
+                var deliveries = new List<(InventorySlot Slot, int Amount)>();
+                int stackLimit = GetStackLimit(GameDataRegistry.Instance.GetItemSOFromItemId(itemId));
+                if (!PlanInventoryDelivery(itemId, amount, stackLimit, plannedAmounts, ref plannedNotes, deliveries))
+                    return false;
+
+                refunds.Add(itemId, deliveries);
+            }
+            return true;
+        }
+
+        private bool PlanInventoryDelivery(ushort itemId, int amount, int stackLimit, int[] plannedAmounts,
+            ref int plannedNotes, List<(InventorySlot Slot, int Amount)> deliveries)
+        {
+            if (SketchNoteSlot.CanAcceptItem(itemId))
+                plannedNotes += PlanDelivery(SketchNoteSlot, stackLimit - plannedNotes);
+
+            // Fill matching stacks before reserving empty slots.
+            for (int i = 0; i < PlayerInventory.Length && amount > 0; i++)
+            {
+                if (plannedAmounts[i] > 0 && !PlayerInventory[i].IsEmpty && PlayerInventory[i].ItemId == itemId)
+                    plannedAmounts[i] += PlanDelivery(PlayerInventory[i], stackLimit - plannedAmounts[i]);
+            }
+
+            for (int i = 0; i < PlayerInventory.Length && amount > 0; i++)
+            {
+                if (plannedAmounts[i] == 0)
+                    plannedAmounts[i] = PlanDelivery(PlayerInventory[i], stackLimit);
+            }
+
+            return amount == 0;
+
+            int PlanDelivery(InventorySlot slot, int room)
+            {
+                if (room <= 0 || amount <= 0) return 0;
+                int delivered = Mathf.Min(room, amount);
+                deliveries.Add((slot, delivered));
+                amount -= delivered;
+                return delivered;
             }
         }
 
         private bool TryGetCraftRequirements(RecipeSO recipe, out ushort outputId, out Dictionary<ushort, int> costs)
+        {
+            if (!TryGetRecipeIngredients(recipe, out outputId, out costs)) return false;
+
+            foreach (var (itemId, amount) in costs)
+                if (GetTotalItemCount(itemId) < amount)
+                    return false;
+
+            return true;
+        }
+
+        private static bool TryGetRecipeIngredients(RecipeSO recipe, out ushort outputId, out Dictionary<ushort, int> costs)
         {
             outputId = 0;
             costs = null;
@@ -354,7 +429,7 @@ namespace SketchLand
                 if (itemId == 0) return false;
 
                 costs.TryGetValue(itemId, out int alreadyRequired);
-                if (GetTotalItemCount(itemId) - alreadyRequired < ingredient.Amount) return false;
+                if (alreadyRequired > int.MaxValue - ingredient.Amount) return false;
                 costs[itemId] = alreadyRequired + ingredient.Amount;
             }
 

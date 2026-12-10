@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +16,8 @@ namespace SketchLand
         [SerializeField] private Image _hotbarSelectionImage;
         
         [SerializeField] private InventoryCraftingUI _craftingUI;
+
+        internal IReadOnlyList<RecipeSO> HandRecipes => _craftingUI.HandRecipes;
 
         private const float CraftFlightDuration = 0.2f;
 
@@ -74,19 +77,31 @@ namespace SketchLand
         {
             if (!InventoryManager.Instance.TryCraftRecipe(recipe, out var destinations)) return;
 
-            Tooltip.HideUI();
-            AudioManager.Instance.PlayOneShot(FMODEvents.Instance.SlotClickedSFX, default);
-            StartCoroutine(AnimateCraft(recipe.OutputItem.DisplayIcon, source, destinations));
+            ShowInventoryDelivery(source, destinations.Select(delivery => (recipe.OutputItem.DisplayIcon, delivery.Slot)));
         }
 
-        private IEnumerator AnimateCraft(Sprite sprite, RectTransform source, IReadOnlyList<(InventorySlot Slot, int Amount)> destinations)
+        internal void RequestDecraft(RecipeSO recipe, RectTransform source)
         {
-            var flights = new (RectTransform Icon, RectTransform Destination)[destinations.Count];
+            if (!InventoryManager.Instance.TryDecraftRecipe(recipe, out var destinations)) return;
+
+            ShowInventoryDelivery(source, destinations.Select(delivery => (delivery.Item.DisplayIcon, delivery.Slot)));
+        }
+
+        private void ShowInventoryDelivery(RectTransform source, IEnumerable<(Sprite Sprite, InventorySlot Slot)> deliveries)
+        {
+            Tooltip.HideUI();
+            AudioManager.Instance.PlayOneShot(FMODEvents.Instance.SlotClickedSFX, default);
+            StartCoroutine(AnimateInventoryDelivery(source, deliveries));
+        }
+
+        private IEnumerator AnimateInventoryDelivery(RectTransform source, IEnumerable<(Sprite Sprite, InventorySlot Slot)> deliveries)
+        {
+            var flights = new List<(RectTransform Icon, RectTransform Destination)>();
             Vector3 start = Center(source);
             Vector2 size = source.rect.size;
-            for (int i = 0; i < flights.Length; i++)
+            foreach (var (sprite, slot) in deliveries)
             {
-                var icon = new GameObject("Crafting output", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                var icon = new GameObject("Item flight", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 icon.gameObject.layer = gameObject.layer;
                 icon.transform.SetParent(transform, false);
                 icon.sprite = sprite;
@@ -94,7 +109,7 @@ namespace SketchLand
                 icon.raycastTarget = false;
                 icon.rectTransform.sizeDelta = size;
                 icon.rectTransform.position = start;
-                flights[i] = (icon.rectTransform, GetDestination(destinations[i].Slot));
+                flights.Add((icon.rectTransform, GetDestination(slot)));
             }
 
             double started = Time.unscaledTimeAsDouble;

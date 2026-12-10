@@ -13,11 +13,13 @@ namespace SketchLand
         [SerializeField] private Image _sectionBackground;
         [SerializeField] private CraftingSlotUI _slotPrefab;
         [SerializeField] private List<RecipeSO> _handRecipes;
+        [SerializeField, Min(1)] private int _maxColumns = 16;
+
+        internal IReadOnlyList<RecipeSO> HandRecipes => _handRecipes;
 
         private const float SlotSize = 45f;
         private const float SlotGap = 5f;
         private const int SectionPadding = 10;
-        private const int MaxColumns = 16;
 
         private readonly HashSet<CrafterTileConfigSO> _nearby = new();
         private readonly Dictionary<CrafterTileConfigSO, GridLayoutGroup> _stationGrids = new();
@@ -79,7 +81,7 @@ namespace SketchLand
 
         private void UpdateColumns()
         {
-            float maxWidth = MaxColumns * (SlotSize + SlotGap) - SlotGap + 2 * SectionPadding;
+            float maxWidth = _maxColumns * (SlotSize + SlotGap) - SlotGap + 2 * SectionPadding;
             float width = Mathf.Clamp(_inventory.rect.width - 40f, SlotSize + 2 * SectionPadding, maxWidth);
             if (!Mathf.Approximately(_viewport.rect.width, width))
                 _viewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
