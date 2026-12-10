@@ -20,13 +20,9 @@ MonoBehaviour:
   <HeldRotation>k__BackingField: 0
   <HeldScale>k__BackingField: {x: 0.5, y: 0.5, z: 0.5}
   <EatDuration>k__BackingField: 1.5
-  <Duration>k__BackingField: 600
-  <Health>k__BackingField: 15
+  <Duration>k__BackingField: 300
+  <Health>k__BackingField: 10
   <HealthRegen>k__BackingField: 0.5
-  <BonusMiningSpeedPercentage>k__BackingField: 0
-  <BonusMeleeDamagePercentage>k__BackingField: 0
-  <BonusMeleeSpeedPercentage>k__BackingField: 0
-  <BonusMeleeRangePercentage>k__BackingField: 0
   <ConsumeSFX>k__BackingField:
     Guid:
       Data1: -602489371

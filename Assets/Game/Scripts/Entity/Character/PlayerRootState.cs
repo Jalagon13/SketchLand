@@ -20,6 +20,14 @@ namespace SketchLand
         public PlayerGroundedState Grounded { get; private set; }
         public PlayerAirborneState Airborne { get; private set; }
         public float MovementSpeed { get; private set; }
+        internal float GroundMovementSpeed
+        {
+            get
+            {
+                float bonus = _ctx.IsOwner ? Player.Instance.Food?.BonusMovementSpeedPercentage ?? 0f : 0f;
+                return MovementSpeed * (1f + bonus * 0.01f);
+            }
+        }
 
         private bool _isSprinting;
         private float _previousVerticalInput;
@@ -174,7 +182,7 @@ namespace SketchLand
             if (Player.Instance.JumpPressed)
             {
                 _root.BlockGrabUntilUpReleased();
-                _ctx.Velocity.y = Player.Instance.MinJumpSpeed;
+                _ctx.Velocity.y = Player.Instance.GetJumpLaunchSpeed();
                 return _root.Airborne;
             }
 
@@ -295,7 +303,7 @@ namespace SketchLand
             if(_player.JumpPressed)
             {
                 _player.JumpPressed = false;
-                _ctx.Velocity.y = _player.MinJumpSpeed;
+                _ctx.Velocity.y = _player.GetJumpLaunchSpeed();
                 
                 return (Parent as PlayerRootState).Airborne;
             }
@@ -427,7 +435,7 @@ namespace SketchLand
             if (_coyoteJumpRequested)
             {
                 _coyoteJumpRequested = false;
-                _ctx.Velocity.y = _player.MinJumpSpeed;
+                _ctx.Velocity.y = _player.GetJumpLaunchSpeed();
                 _jumpHoldTimer = GameInput.Instance.JumpHold ? _player.MaxJumpHoldDuration : 0f;
                 _jumpHoldEnded = !GameInput.Instance.JumpHold;
             }
@@ -521,7 +529,7 @@ namespace SketchLand
                 return;
 
             var root = (PlayerRootState)Parent.Parent;
-            _ctx.UpdateHorizontalMovement(root.GroundHorizontalInput * root.MovementSpeed, fixedDeltaTime);
+            _ctx.UpdateHorizontalMovement(root.GroundHorizontalInput * root.GroundMovementSpeed, fixedDeltaTime);
 
         }
     }
@@ -560,7 +568,7 @@ namespace SketchLand
                 return;
 
             var root = (PlayerRootState)Parent.Parent;
-            _ctx.UpdateHorizontalMovement(root.GroundHorizontalInput * root.MovementSpeed, fixedDeltaTime);
+            _ctx.UpdateHorizontalMovement(root.GroundHorizontalInput * root.GroundMovementSpeed, fixedDeltaTime);
         }
     }
 

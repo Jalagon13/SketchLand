@@ -155,12 +155,12 @@ namespace SketchLand
             Item = item;
             AimPoint = aimPoint;
             AimDirection = DirectionTo(MeleeOrigin, aimPoint, AimDirection);
-            float swingCooldown = Mathf.Max(0.01f, item.GetSwingCooldown(actor.Food));
+            float swingCooldown = Mathf.Max(0.01f, item.SwingCooldown);
             SwingHalfArc = Mathf.Clamp(item.SwingArcAngle, 1, 360) * 0.5f;
-            SwingReach = Mathf.Max(0.01f, item.GetStrikeReach(actor.Food));
+            SwingReach = Mathf.Max(0.01f, item.StrikeReach);
             _nextSwingAt = Time.timeAsDouble + swingCooldown;
             float impact = Mathf.Clamp(item.ImpactFraction, SwingStrikeStart, SwingStrikeEnd);
-            SwingDuration = Mathf.Max(0.01f, item.GetSwingDuration(actor.Food));
+            SwingDuration = Mathf.Max(0.01f, item.SwingDuration);
             _swingClock.Begin(SwingDuration, impact);
             Begin(PlayerActionKind.Swing);
             _character.SetFacingOverride(AimDirection.x);
@@ -238,7 +238,7 @@ namespace SketchLand
 
             double elapsed = now - _lastMiningUpdate;
             _lastMiningUpdate = now;
-            if (grid.AdvanceBreakProgress(cell, elapsed, tool.GetMiningSpeed(actor.Food), now))
+            if (grid.AdvanceBreakProgress(cell, elapsed, tool.ToolMiningSpeed, now))
                 StopMining();
         }
 
@@ -317,7 +317,7 @@ namespace SketchLand
             _strikeGizmoZ = transform.position.z;
             _strikeGizmoUntil = Time.unscaledTime + StrikeGizmoDuration;
 #endif
-            var hit = new SyncHitData(item.GetMeleeDamage(_actor.Food), item.KnockbackForce, _character.transform.position);
+            var hit = new SyncHitData(item.MeleeDamage, item.KnockbackForce, _character.transform.position);
             QueueStrikeHits(zone, hit);
             WorldManager.Instance.FgGrid.BreakTilesInPlayerStrike(zone, ProjectileOrigin);
             ImpactSequence++;

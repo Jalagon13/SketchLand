@@ -229,6 +229,19 @@ namespace SketchLand
             }
         }
 
+        internal float GetJumpLaunchSpeed()
+        {
+            int extraTiles = Food != null ? Food.BonusJumpHeightTiles : 0;
+            if (extraTiles <= 0) return MinJumpSpeed;
+
+            // A full jump rises at launch speed during the hold, then slows under gravity.
+            // Solve height = speed * hold + speed squared / (2 * gravity).
+            float gravity = ServerCharacter.GravityForce;
+            float holdTerm = gravity * MaxJumpHoldDuration;
+            float baseTerm = MinJumpSpeed + holdTerm;
+            return Mathf.Sqrt(baseTerm * baseTerm + 2f * gravity * extraTiles) - holdTerm;
+        }
+
         private void OnJumpPressed()
         {
             if(!WorldManager.Instance.IsWorldReady || Character.Health.CurrentLifeState.Value == LifeState.Dead || Character.IsKnockedBack) return;

@@ -18,14 +18,14 @@ MonoBehaviour:
   <BaseDamage>k__BackingField: 0
   <KnockbackForce>k__BackingField: 0
   <BaseKbResist>k__BackingField: 0
-  <BaseSpeed>k__BackingField: 3
+  <BaseSpeed>k__BackingField: 2.5
   <BaseIFrameDuration>k__BackingField: 0.67
   <BaseTurnSharpness>k__BackingField: 15
   <CanBeKnockedBacked>k__BackingField: 1
   <CanDie>k__BackingField: 0
   <CanDamagePlayerOnTouch>k__BackingField: 0
   <CharacterPrefab>k__BackingField: {fileID: 0}
-  <CanTakeFallDamage>k__BackingField: 0
+  <CanTakeFallDamage>k__BackingField: 1
   <FallDamageThreshold>k__BackingField: 5
   <DamagePerExtraTile>k__BackingField: 2
   <SpawnCost>k__BackingField: 1
@@ -45,6 +45,8 @@ MonoBehaviour:
     Path: event:/Player/PlayerHurtSFX
   RootState:
     rid: 2417915168950845609
+  _minSketchNotes: 0
+  _maxSketchNotes: 0
   LootDrops: []
   references:
     version: 2

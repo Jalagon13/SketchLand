@@ -13,9 +13,6 @@ namespace SketchLand
         public bool CanHarvest(TileConfigSO tile) => tile != null && !tile.Indestructible
             && (tile.RequiredHarvestType == HarvestType.None || HarvestType == tile.RequiredHarvestType);
 
-        internal float GetMiningSpeed(PlayerFood food) => food != null
-            ? food.ApplyMiningSpeedBonus(ToolMiningSpeed) : ToolMiningSpeed;
-
         public override void OnPrimaryActionStarted(Player player) =>
             player.Actions.UseTool(player, this, WorldManager.LayerType.Foreground, starting: true);
         public override void OnPrimaryActionHeld(Player player) =>

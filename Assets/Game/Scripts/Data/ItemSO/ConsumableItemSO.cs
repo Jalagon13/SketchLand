@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using FMODUnity;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace SketchLand
 {
@@ -16,15 +15,10 @@ namespace SketchLand
         [field: SerializeField, Min(0.01f)] public float Duration { get; private set; } = 200;
         [field: SerializeField, Min(0)] public int Health { get; private set; }
         [field: SerializeField, Min(0)] public float HealthRegen { get; private set; }
-        [field: Header("ToolItemSO Bonuses (%)")]
-        [field: FormerlySerializedAs("<BonusSwingSpeedPercentage>k__BackingField")]
-        [field: SerializeField, Min(0)] public float BonusMiningSpeedPercentage { get; private set; }
-
-        [field: Header("MeleeWeaponItemSO Bonuses (%)")]
-        [field: FormerlySerializedAs("<BonusDamagePercentage>k__BackingField")]
-        [field: SerializeField, Min(0)] public float BonusMeleeDamagePercentage { get; private set; }
-        [field: SerializeField, Min(0)] public float BonusMeleeSpeedPercentage { get; private set; }
-        [field: SerializeField, Min(0)] public float BonusMeleeRangePercentage { get; private set; }
+        [field: Tooltip("Extra tiles of jump height with a full jump hold while this food is active.")]
+        [field: SerializeField, Min(0)] public int BonusJumpHeightTiles { get; private set; }
+        [field: Tooltip("Percentage bonus to walking and sprinting. Only the highest active food bonus applies.")]
+        [field: SerializeField, Min(0)] public float BonusMovementSpeedPercentage { get; private set; }
 
         [field: Header("Audio")]
         [field: SerializeField] public EventReference ConsumeSFX { get; private set; }
@@ -47,16 +41,12 @@ namespace SketchLand
             if (!string.IsNullOrWhiteSpace(Description)) lines.Add(Description);
             if (Health > 0) lines.Add($"+{Health} max HP");
             if (HealthRegen > 0) lines.Add($"+{HealthRegen:0.##} HP/sec");
-            if (BonusMiningSpeedPercentage > 0)
+            if (BonusJumpHeightTiles > 0)
             {
-                lines.Add($"+{BonusMiningSpeedPercentage:0.##}% mining speed");
+                string unit = BonusJumpHeightTiles == 1 ? "tile" : "tiles";
+                lines.Add($"+{BonusJumpHeightTiles} {unit} jump height");
             }
-            if (BonusMeleeDamagePercentage > 0 || BonusMeleeSpeedPercentage > 0 || BonusMeleeRangePercentage > 0)
-            {
-                if (BonusMeleeDamagePercentage > 0) lines.Add($"+{BonusMeleeDamagePercentage:0.##}% melee damage");
-                if (BonusMeleeSpeedPercentage > 0) lines.Add($"+{BonusMeleeSpeedPercentage:0.##}% melee speed");
-                if (BonusMeleeRangePercentage > 0) lines.Add($"+{BonusMeleeRangePercentage:0.##}% melee range");
-            }
+            if (BonusMovementSpeedPercentage > 0) lines.Add($"+{BonusMovementSpeedPercentage:0.##}% movement speed");
             int durationSeconds = Mathf.CeilToInt(Duration);
             lines.Add($"Duration: {durationSeconds / 60}:{durationSeconds % 60:00}");
             lines.Add($"Hold primary action for {EatDuration:0.##}s to eat");

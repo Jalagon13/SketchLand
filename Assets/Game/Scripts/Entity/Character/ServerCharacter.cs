@@ -34,7 +34,7 @@ namespace SketchLand
         public Animator Animator => _animator;
         public float FacingDirection { get; private set; } = 1f;
 
-        private const float GravityForce = 25f;
+        internal const float GravityForce = 25f;
         private const float TerminalVelocity = -40f;
 
         // Global speed scale in world units per second, before horizontal/upward ratios.

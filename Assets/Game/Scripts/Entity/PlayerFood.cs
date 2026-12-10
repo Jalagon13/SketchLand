@@ -70,26 +70,26 @@ namespace SketchLand
             }
         }
 
-        public float BonusMiningSpeedPercentage => SumBonus(food => food.BonusMiningSpeedPercentage);
-        public float BonusMeleeDamagePercentage => SumBonus(food => food.BonusMeleeDamagePercentage);
-        public float BonusMeleeSpeedPercentage => SumBonus(food => food.BonusMeleeSpeedPercentage);
-        public float BonusMeleeRangePercentage => SumBonus(food => food.BonusMeleeRangePercentage);
-
-        private float SumBonus(System.Func<ConsumableItemSO, float> select)
+        public int BonusJumpHeightTiles
         {
-            float total = 0f;
-            for (int i = 0; i < Capacity; i++)
+            get
             {
-                var food = At(i);
-                if (food != null) total += select(food);
+                int total = 0;
+                for (int i = 0; i < Capacity; i++) total += At(i)?.BonusJumpHeightTiles ?? 0;
+                return total;
             }
-            return total;
         }
 
-        public float ApplyMiningSpeedBonus(float rate) => rate * (1f + BonusMiningSpeedPercentage * 0.01f);
-        public int ApplyMeleeDamageBonus(int damage) => Mathf.RoundToInt(damage * (1f + BonusMeleeDamagePercentage * 0.01f));
-        public float ApplyMeleeSpeedBonus(float rate) => rate * (1f + BonusMeleeSpeedPercentage * 0.01f);
-        public float ApplyMeleeRangeBonus(float range) => range * (1f + BonusMeleeRangePercentage * 0.01f);
+        public float BonusMovementSpeedPercentage
+        {
+            get
+            {
+                float highest = 0f;
+                for (int i = 0; i < Capacity; i++)
+                    highest = Mathf.Max(highest, At(i)?.BonusMovementSpeedPercentage ?? 0f);
+                return highest;
+            }
+        }
 
         private void Update()
         {

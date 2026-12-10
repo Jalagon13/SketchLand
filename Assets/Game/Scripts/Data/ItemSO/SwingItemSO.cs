@@ -20,11 +20,6 @@ namespace SketchLand
         [field: Tooltip("Fraction of the global maximum knockback speed. 0 = none, 1 = full strength before target resistance.")]
         [field: SerializeField, Range(0f, 1f)] public float KnockbackForce { get; private set; } = 0.04f;
 
-        public virtual float GetSwingDuration(PlayerFood food) => SwingDuration;
-        public virtual float GetSwingCooldown(PlayerFood food) => SwingCooldown;
-        public virtual float GetStrikeReach(PlayerFood food) => StrikeReach;
-        public virtual int GetMeleeDamage(PlayerFood food) => MeleeDamage;
-
         public override void OnPrimaryActionStarted(Player player) => StartSwing(player);
 
         protected void StartSwing(Player player)
