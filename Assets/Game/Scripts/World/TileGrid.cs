@@ -266,14 +266,15 @@ namespace SketchLand
             }
         }
 
-        public bool PlaceMultiTileData(int x, int y, TileData newTileData, bool refreshCurrentBounds = false, bool placedByPlayer = false)
+        public bool PlaceMultiTileData(int x, int y, TileData newTileData, bool refreshCurrentBounds = false,
+            bool placedByPlayer = false, ushort replaceRootTileId = TileData.AIR_ID)
         {
             if (!IsInBounds(x, y)) return false;
             
             TileConfigSO newTc = newTileData.TileConfig;
             
             if(!newTc.IsMultiTile) return false;
-            if(!CanMultiTileFit(x, y, newTc)) return false;
+            if(!CanMultiTileFit(x, y, newTc, replaceRootTileId)) return false;
 
             if (placedByPlayer)
                 newTileData.IsPlayerPlaced = true;
@@ -309,7 +310,7 @@ namespace SketchLand
             return true;
         }
 
-        private bool CanMultiTileFit(int x, int y, TileConfigSO tc)
+        internal bool CanMultiTileFit(int x, int y, TileConfigSO tc, ushort replaceRootTileId = TileData.AIR_ID)
         {
             var size = tc.Size;
             
@@ -320,7 +321,8 @@ namespace SketchLand
                     int offSetX = x + ox;
                     int offSetY = y + oy;
                     
-                    if(!IsInBounds(offSetX, offSetY) || _tiles[offSetY * _width + offSetX].HasTile)
+                    ushort expectedId = ox == 0 && oy == 0 ? replaceRootTileId : TileData.AIR_ID;
+                    if (!IsInBounds(offSetX, offSetY) || GetTileData(offSetX, offSetY).TileId != expectedId)
                     {
                         return false;
                     }
