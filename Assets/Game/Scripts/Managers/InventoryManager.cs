@@ -1,9 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
 
 namespace SketchLand
 {
@@ -72,20 +69,22 @@ namespace SketchLand
         {
             int remainder = AddItem(itemId, amount);
             int collectedAmount = amount - remainder;
-            if (collectedAmount > 0)
-            {
-                var events = FMODEvents.Instance;
-                var pickupSound = GameDataRegistry.Instance.IsSketchNote(itemId)
-                    ? events.MoneyPickupSFX
-                    : events.ItemPickupSFX;
-                AudioManager.Instance.PlayOneShot(pickupSound, default);
-
-                if (WorldTextPopupManager.Instance == null)
-                    Debug.LogError("WorldTextPopupManager is missing from the scene.", this);
-                else
-                    WorldTextPopupManager.Instance.SpawnItemCollectPopup(GameDataRegistry.Instance.GetItemSOFromItemId(itemId), collectedAmount);
-            }
+            if (collectedAmount > 0) PlayCollectFeedback(itemId, collectedAmount);
             return remainder;
+        }
+
+        private void PlayCollectFeedback(ushort itemId, int amount)
+        {
+            var events = FMODEvents.Instance;
+            var pickupSound = GameDataRegistry.Instance.IsSketchNote(itemId)
+                ? events.MoneyPickupSFX
+                : events.ItemPickupSFX;
+            AudioManager.Instance.PlayOneShot(pickupSound, default);
+
+            if (WorldTextPopupManager.Instance == null)
+                Debug.LogError("WorldTextPopupManager is missing from the scene.", this);
+            else
+                WorldTextPopupManager.Instance.SpawnItemCollectPopup(GameDataRegistry.Instance.GetItemSOFromItemId(itemId), amount);
         }
 
         public int AddItem(ushort itemId, int amount) // Returns remainder 
@@ -253,45 +252,113 @@ namespace SketchLand
                 : 0;
         }
         
-        public bool CanCraftRecipe(RecipeSO recipeSO)
+        public bool CanCraftRecipe(RecipeSO recipe)
         {
-            var recipe = recipeSO.Recipe;
+            return TryGetCraftRequirements(recipe, out _, out _);
+        }
 
-            foreach (var ingredient in recipe)
+        internal bool TryCraftRecipe(RecipeSO recipe, out IReadOnlyList<(InventorySlot Slot, int Amount)> destinations)
+        {
+            destinations = null;
+            var character = Player.Instance != null ? Player.Instance.Character : null;
+            if (character == null || character.Health.CurrentLifeState.Value == LifeState.Dead ||
+                !TryGetCraftRequirements(recipe, out ushort outputId, out var remainingCosts))
             {
-                var ingredientItem = ingredient.Item;
-                var amountNeeded = ingredient.Amount;
+                return false;
+            }
 
-                int iid = GameDataRegistry.Instance.GetItemIdFromItemSO(ingredientItem);
-                if (GetTotalItemCount(iid) < amountNeeded)
+            var costs = new List<(InventorySlot Slot, int Amount)>();
+            var deliveries = new List<(InventorySlot Slot, int Amount)>();
+            var remainingAmounts = new int[PlayerInventory.Length];
+            for (int i = PlayerInventory.Length - 1; i >= 0; i--)
+                remainingAmounts[i] = PlanCost(PlayerInventory[i]);
+
+            int remainingNotes = PlanCost(SketchNoteSlot);
+            int stackLimit = GetStackLimit(recipe.OutputItem);
+            int outputLeft = recipe.OutputAmonut;
+            if (SketchNoteSlot.CanAcceptItem(outputId))
+                PlanDelivery(SketchNoteSlot, stackLimit - remainingNotes);
+
+            // Use matching stacks first, then slots that are empty after paying the costs.
+            for (int i = 0; i < PlayerInventory.Length && outputLeft > 0; i++)
+            {
+                if (remainingAmounts[i] > 0 && PlayerInventory[i].ItemId == outputId)
+                    PlanDelivery(PlayerInventory[i], stackLimit - remainingAmounts[i]);
+            }
+
+            for (int i = 0; i < PlayerInventory.Length && outputLeft > 0; i++)
+            {
+                if (remainingAmounts[i] == 0)
+                    PlanDelivery(PlayerInventory[i], stackLimit);
+            }
+
+            if (outputLeft > 0)
+            {
+                var cursor = InventoryCursorManager.Instance?.CursorSlot;
+                if (cursor == null || (!cursor.IsEmpty && cursor.ItemId != outputId) ||
+                    recipe.OutputAmonut > stackLimit - cursor.Amount)
                 {
                     return false;
                 }
+
+                deliveries.Clear();
+                deliveries.Add((cursor, recipe.OutputAmonut));
             }
-            
+
+            foreach (var (slot, amount) in costs)
+                slot.RemoveFromCurrentAmount(amount);
+
+            foreach (var (slot, amount) in deliveries)
+                slot.AssignItem(outputId, slot.Amount + amount);
+
+            destinations = deliveries;
+            RefreshInventory();
+            PlayCollectFeedback(outputId, recipe.OutputAmonut);
+            return true;
+
+            int PlanCost(InventorySlot slot)
+            {
+                if (slot.IsEmpty || !remainingCosts.TryGetValue(slot.ItemId, out int cost) || cost == 0)
+                    return slot.Amount;
+
+                int amount = Mathf.Min(cost, slot.Amount);
+                costs.Add((slot, amount));
+                remainingCosts[slot.ItemId] = cost - amount;
+                return slot.Amount - amount;
+            }
+
+            void PlanDelivery(InventorySlot slot, int room)
+            {
+                if (room <= 0 || outputLeft <= 0) return;
+                int amount = Mathf.Min(room, outputLeft);
+                deliveries.Add((slot, amount));
+                outputLeft -= amount;
+            }
+        }
+
+        private bool TryGetCraftRequirements(RecipeSO recipe, out ushort outputId, out Dictionary<ushort, int> costs)
+        {
+            outputId = 0;
+            costs = null;
+            if (recipe == null || recipe.OutputItem == null || recipe.OutputAmonut <= 0 || recipe.Recipe == null)
+                return false;
+
+            outputId = recipe.OutputItem.GetId();
+            if (outputId == 0) return false;
+
+            costs = new Dictionary<ushort, int>();
+            foreach (var ingredient in recipe.Recipe)
+            {
+                if (ingredient.Item == null || ingredient.Amount <= 0) return false;
+                ushort itemId = ingredient.Item.GetId();
+                if (itemId == 0) return false;
+
+                costs.TryGetValue(itemId, out int alreadyRequired);
+                if (GetTotalItemCount(itemId) - alreadyRequired < ingredient.Amount) return false;
+                costs[itemId] = alreadyRequired + ingredient.Amount;
+            }
+
             return true;
         }
-        
-        public bool IsInventoryFull()
-        {
-            for (int i = 0; i < PlayerInventory.Length; i++)
-            {
-                var slot = PlayerInventory[i];
-                
-                if(slot.IsEmpty)
-                {
-                    return false;
-                }
-                else if(!slot.GetItemSO().IsStackable && slot.Amount < MaxStackSize)
-                {
-                    return false;
-                }
-            }
-            
-            return true;
-        }
-        
     }
-
-    
 }

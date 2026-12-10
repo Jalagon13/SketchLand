@@ -10,7 +10,6 @@ namespace SketchLand
         public static InventoryInputManager Instance { get; private set; }
         
         public event Action<bool> OnInventoryOpenChanged;
-        public event Action<CrafterIB, Vector2Int> OnCrafterInteract;
         public event Action<int> OnActiveHotbarIndexChanged;
         
         public int ActiveHotbarIndex { get; private set; }
@@ -240,22 +239,6 @@ namespace SketchLand
             return InventoryManager.Instance.PlayerInventory[ActiveHotbarIndex];
         }
 
-        public void OnInteractWithCrafter(CrafterIB crafter, Vector2Int cell)
-        {
-            if (Player.Instance.Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
-
-            if (!IsInventoryOpen)
-            {
-                OnToggleInventory();
-            }
-            else
-            {
-                AudioManager.Instance.PlayOneShot(FMODEvents.Instance.InventoryOpenSFX, default);
-            }
-        
-            OnCrafterInteract?.Invoke(crafter, cell);
-        }
-
         public void OnToggleInventory()
         {
             if (Player.Instance.Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
@@ -265,19 +248,11 @@ namespace SketchLand
             OnInventoryOpenChanged?.Invoke(IsInventoryOpen);
         }
         
-        // Used for chest manager
-        public void OnToggleInventory(bool showDefaultCraftingMenu = true)
-        {
-            if (Player.Instance.Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
-
-            IsInventoryOpen = !IsInventoryOpen;
-
-            OnInventoryOpenChanged?.Invoke(IsInventoryOpen);
-        }
-
         private void OnScrollWheel(InputAction.CallbackContext context)
         {
             if (Player.Instance.Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
+
+            if (IsInventoryOpen && WorldManager.Instance.MouseOverUI) return;
 
             Vector2 scrollDelta = context.ReadValue<Vector2>();
             // Down/right advance; up/left go back. Shift may redirect the wheel to X.

@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,16 +17,21 @@ namespace SketchLand
 
         private void OnDestroy()
         {
-            InventoryManager.Instance.OnPlayerInventoryChanged -= RefreshUI;
+            if (InventoryManager.Instance != null)
+                InventoryManager.Instance.OnPlayerInventoryChanged -= RefreshUI;
         }
 
-        public void Initialize(RecipeSO recipe)
+        public void Initialize(RecipeSO recipe, Func<bool> canCraftHere, Action<RecipeSO, RectTransform> requestCraft)
         {
             _recipe = recipe;
 
             InventoryManager.Instance.OnPlayerInventoryChanged += RefreshUI;
 
-            _craftButton.onClick.AddListener(OnCraftButtonClicked);
+            _craftButton.onClick.AddListener(() =>
+            {
+                if (canCraftHere?.Invoke() != false)
+                    requestCraft(_recipe, _itemIcon.rectTransform);
+            });
 
             _itemIcon.sprite = recipe.OutputItem.DisplayIcon;
             _stackText.text = recipe.OutputAmonut > 1 ? recipe.OutputAmonut.ToString() : string.Empty;
@@ -36,49 +42,17 @@ namespace SketchLand
                 if (InventoryCursorManager.Instance.CursorSlot.IsEmpty)
                 {
                     Tooltip.ShowNew();
-                    Tooltip.CraftingRecipeDisplay(_recipe, fontSize: 12f, iconScale: 0.6f);
+                    Tooltip.CraftingRecipeDisplay(_recipe, _craftButton.image.sprite, _craftButton.image.color);
                 }
             };
 
             RefreshUI();
         }
 
-        private void OnCraftButtonClicked()
-        {
-            var inventory = InventoryManager.Instance;
-            var output = _recipe.OutputItem;
-            if (output == null) return;
-            var outputId = GameDataRegistry.Instance.GetItemIdFromItemSO(output);
-            if (outputId == 0) return;
-        
-            if(inventory.CanCraftRecipe(_recipe))
-            {
-                // NTFS: Later on I need to make it so canacceptitem is true even if i do not have the space but if i craft the item and i consume the ingredients THEN I will have space
-                if (!inventory.IsInventoryFull() && inventory.CanAcceptItem(outputId, _recipe.OutputAmonut))
-                {
-                    foreach (var ingredient in _recipe.Recipe)
-                    {
-                        inventory.RemoveItem(ingredient.Item.GetId(), ingredient.Amount);
-                    }
-
-                    inventory.CollectItem(outputId, _recipe.OutputAmonut);
-                    AudioManager.Instance.PlayOneShot(FMODEvents.Instance.SlotClickedSFX, default);
-                }
-            }
-        }
-
         private void RefreshUI()
         {
-            var inventory = InventoryManager.Instance;
-
-            if (inventory.CanCraftRecipe(_recipe))
-            {
-                _greyOverlay.enabled = false;
-            }
-            else
-            {
-                _greyOverlay.enabled = true;
-            }
+            _greyOverlay.enabled = !InventoryManager.Instance.CanCraftRecipe(_recipe);
+            _hover.RefreshTooltip();
         }
     }
 }

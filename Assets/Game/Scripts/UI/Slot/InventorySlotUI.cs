@@ -12,6 +12,8 @@ namespace SketchLand
         [SerializeField] private TextMeshProUGUI _stackText;
         [SerializeField] private GameObject _emptySlotPlaceholder;
 
+        internal RectTransform IconRect => _itemIcon.rectTransform;
+
         private InventorySlot _slot;
         private int? _hotbarIndex;
         private Action _onSlotModified;

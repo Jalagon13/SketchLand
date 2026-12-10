@@ -1,5 +1,5 @@
 using System;
-using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SketchLand
@@ -165,6 +165,34 @@ namespace SketchLand
                 Character.transform.position = RespawnPoint;
                 Character.ResetFallTracking();
                 Character.Health.CurrentHealth.Value = Character.Health.Maximum;
+            }
+        }
+
+        public void FindNearbyCrafters(HashSet<CrafterTileConfigSO> crafters)
+        {
+            crafters.Clear();
+            var world = WorldManager.Instance;
+            if (world == null || !world.IsWorldReady || Character == null ||
+                Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
+
+            var grid = world.FgGrid;
+            Vector2 position = Character.transform.position;
+            var extent = Vector2.one * InteractRange;
+            var min = Vector2Int.Max(Vector2Int.zero, Vector2Int.FloorToInt(position - extent));
+            var max = Vector2Int.Min(new Vector2Int(grid.Width - 1, grid.Height - 1), Vector2Int.FloorToInt(position + extent));
+            float rangeSquared = InteractRange * InteractRange;
+
+            // Check occupied cells so either side of a multi-tile station can bring it into range.
+            for (int y = min.y; y <= max.y; y++)
+            for (int x = min.x; x <= max.x; x++)
+            {
+                var offset = new Vector2(x + 0.5f, y + 0.5f) - position;
+                if (offset.sqrMagnitude > rangeSquared) continue;
+                var tile = grid.GetTileData(x, y);
+                if (tile.HasTile && tile.TileConfig is CrafterTileConfigSO crafter)
+                {
+                    crafters.Add(crafter);
+                }
             }
         }
 

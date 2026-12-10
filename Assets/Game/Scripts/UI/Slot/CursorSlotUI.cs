@@ -10,6 +10,8 @@ namespace SketchLand
         [SerializeField] private Image _itemIcon;
         [SerializeField] private TextMeshProUGUI _stackText;
         
+        internal RectTransform IconRect => _itemIcon.rectTransform;
+
         private void Start() 
         {
             _itemIcon.enabled = false;

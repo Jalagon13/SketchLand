@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3e6628b84a1d44278cce9fcc7e7ef62, type: 3}
+  m_Script: {fileID: 11500000, guid: 0494906975854e299833939a92d30fc6, type: 3}
   m_Name: TC_IronAnvil
-  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.SpriteTileConfigSO
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.CrafterTileConfigSO
   <RequiredHarvestType>k__BackingField: 1
   <TileHardness>k__BackingField: 5
   <LightLevel>k__BackingField: 0
@@ -34,25 +34,20 @@ MonoBehaviour:
       Data4: 1138547050
     Path: event:/World/StoneDestroySFX
   <InteractBehavior>k__BackingField:
-    rid: 2417915780188864704
+    rid: -2
   LootDrops:
   - _item: {fileID: 11400000, guid: f67612d08c6b041a1aac86717b265596, type: 2}
     _minAmount: 1
     _maxAmount: 1
     _dropChance: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 93e13c315e00e4c688efd50e257d5eb0, type: 2}
-  references:
-    version: 2
-    RefIds:
-    - rid: 2417915780188864704
-      type: {class: WorkbenchIB, ns: SketchLand, asm: Assembly-CSharp}
-      data:
-        <MenuPrefab>k__BackingField: {fileID: 8004211867886321563, guid: f3311efdea99341058cc03a825f76fc3, type: 3}
-        <Recipes>k__BackingField:
-        - {fileID: 11400000, guid: 2c27078071dbb4acebe0d9ca69aa8f16, type: 2}
-        - {fileID: 11400000, guid: 082549390a14d4920bd3cad492a94734, type: 2}
-        - {fileID: 11400000, guid: 37a00dffeb33245118a47208539e2194, type: 2}
-        - {fileID: 11400000, guid: 57448be7d51cf4f8d95e9b1ee780de7b, type: 2}
-        - {fileID: 11400000, guid: cbbcef1f1c99c4af0a366ce35f89c7ca, type: 2}
-        - {fileID: 11400000, guid: efc663112aead4e4e9252ca776bef4ed, type: 2}
-        - {fileID: 11400000, guid: 3a867a87ce6234916ac6f36bdd3e0dcb, type: 2}
+  <StationName>k__BackingField: Iron Anvil
+  <CraftingSortOrder>k__BackingField: 2
+  <Recipes>k__BackingField:
+  - {fileID: 11400000, guid: 2c27078071dbb4acebe0d9ca69aa8f16, type: 2}
+  - {fileID: 11400000, guid: 082549390a14d4920bd3cad492a94734, type: 2}
+  - {fileID: 11400000, guid: 37a00dffeb33245118a47208539e2194, type: 2}
+  - {fileID: 11400000, guid: 57448be7d51cf4f8d95e9b1ee780de7b, type: 2}
+  - {fileID: 11400000, guid: cbbcef1f1c99c4af0a366ce35f89c7ca, type: 2}
+  - {fileID: 11400000, guid: efc663112aead4e4e9252ca776bef4ed, type: 2}
+  - {fileID: 11400000, guid: 3a867a87ce6234916ac6f36bdd3e0dcb, type: 2}

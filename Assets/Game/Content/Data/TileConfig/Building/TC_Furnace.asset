@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f21de59b4b5134f658dde68ae17c9059, type: 3}
+  m_Script: {fileID: 11500000, guid: 0494906975854e299833939a92d30fc6, type: 3}
   m_Name: TC_Furnace
-  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.FurnaceTileConfigSO
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.CrafterTileConfigSO
   <RequiredHarvestType>k__BackingField: 1
   <TileHardness>k__BackingField: 3.5
   <LightLevel>k__BackingField: 0
@@ -34,22 +34,15 @@ MonoBehaviour:
       Data4: 1138547050
     Path: event:/World/StoneDestroySFX
   <InteractBehavior>k__BackingField:
-    rid: 2783294442866475244
+    rid: -2
   LootDrops:
   - _item: {fileID: 11400000, guid: 6f393675a7658455ca34e97ac758ccee, type: 2}
     _minAmount: 1
     _maxAmount: 1
     _dropChance: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 87e8a23082c444545a383b5e75ab89d7, type: 2}
-  <OffSprite>k__BackingField: {fileID: -1407058181, guid: b52b00e8505b74bb0868ed95cd3a0f2a, type: 3}
-  <OnSprite>k__BackingField: {fileID: 1025090947, guid: b52b00e8505b74bb0868ed95cd3a0f2a, type: 3}
-  references:
-    version: 2
-    RefIds:
-    - rid: 2783294442866475244
-      type: {class: FurnaceIB, ns: SketchLand, asm: Assembly-CSharp}
-      data:
-        <MenuPrefab>k__BackingField: {fileID: 4906693303074518786, guid: 5a2cde994e0f54f51a481473e4bd1209, type: 3}
-        <Recipes>k__BackingField:
-        - {fileID: 11400000, guid: a3da21753e3e944cf9f0b5aa397d1558, type: 2}
-        - {fileID: 11400000, guid: d8ac28600bc494da388a3dbfce08af73, type: 2}
+  <StationName>k__BackingField: Furnace
+  <CraftingSortOrder>k__BackingField: 1
+  <Recipes>k__BackingField:
+  - {fileID: 11400000, guid: a3da21753e3e944cf9f0b5aa397d1558, type: 2}
+  - {fileID: 11400000, guid: d8ac28600bc494da388a3dbfce08af73, type: 2}

@@ -9,10 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ae35b33c93cac4d9f8222ee1e0940337, type: 3}
+  m_Script: {fileID: 11500000, guid: 24ddd890fc20042c7a954e03d6047e1a, type: 3}
   m_Name: Rec_CookedMeat
-  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.FurnaceRecipeSO
-  <InputItem>k__BackingField: {fileID: 11400000, guid: 7bf33d186c10b416c8333f3b3665a663, type: 2}
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.RecipeSO
   <OutputItem>k__BackingField: {fileID: 11400000, guid: fe977c3c6a1ac40199d63b4806e13e06, type: 2}
-  <OutputAmount>k__BackingField: 1
-  <DurationSeconds>k__BackingField: 10
+  <OutputAmonut>k__BackingField: 1
+  <Recipe>k__BackingField:
+  - _ingredient: {fileID: 11400000, guid: 7bf33d186c10b416c8333f3b3665a663, type: 2}
+    _amount: 1

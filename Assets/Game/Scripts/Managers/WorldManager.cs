@@ -24,7 +24,6 @@ namespace SketchLand
 
         public enum LayerType { Foreground, Background }
         public ChestManager Chests { get; } = new();
-        public FurnaceManager Furnaces { get; } = new();
         public TileGrid FgGrid { get; private set; }
         public TileGrid BgGrid { get; private set; }
         public TileGrid GetGrid(LayerType layer) => layer == LayerType.Foreground ? FgGrid : BgGrid;
@@ -62,7 +61,6 @@ namespace SketchLand
         private void OnDestroy() 
         {
             _tileSupport?.Dispose();
-            Furnaces.SetGrid(null);
         }
 
         private void Update()
@@ -70,7 +68,6 @@ namespace SketchLand
             if(!IsWorldReady) return;
         
             Clock.Advance(Time.deltaTime);
-            Furnaces.Tick(Time.deltaTime);
             FgGrid.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
             BgGrid.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
 
@@ -110,7 +107,6 @@ namespace SketchLand
             }
 
             _tileSupport = new TileSupportTracker(FgGrid, BgGrid);
-            Furnaces.SetGrid(FgGrid);
             Chests.Reset();
 
             foreach (var background in _surfaceBackgrounds)

@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SketchLand
 {
@@ -88,22 +89,80 @@ namespace SketchLand
             return JustText(icon: null, new(0, 0, 0, 0), text, colorOfTheText, font: font, fontSize: fontSize, customLayout: customLayout);
         }
 
-        public static void CraftingRecipeDisplay(RecipeSO recipeSO, Transform customLayout = null, float fontSize = 10, float iconScale = 1)
+        public static void CraftingRecipeDisplay(RecipeSO recipe, Sprite slotSprite, Color slotColor)
         {
-            JustText($"{recipeSO.OutputItem.ItemName} <br>{recipeSO.OutputItem.GetDescription()}<br>Recipe ({recipeSO.OutputAmonut}):<br>", Color.white, fontSize: fontSize);
+            const float fontSize = 13f;
+            string name = recipe.OutputAmonut > 1
+                ? $"{recipe.OutputItem.ItemName} ×{recipe.OutputAmonut}"
+                : recipe.OutputItem.ItemName;
+            JustText(name, Color.white, fontSize: fontSize + 1).fontStyle = FontStyles.Bold;
 
-            //for each ingredient in the recipe resource list
-            foreach (Ingredient ingredient in recipeSO.Recipe)
+            if (recipe.Recipe != null && recipe.Recipe.Count > 0)
             {
-                JustTextTT script = InstantiateHandler.InstantiateJustText(customLayout);
-                script.icon.sprite = ingredient.Item.DisplayIcon;
-                script.icon.transform.localScale = Vector3.one * iconScale;
+                var row = new GameObject("Ingredients", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+                row.layer = ReferenceHolder.Layout.gameObject.layer;
+                row.transform.SetParent(ReferenceHolder.Layout.transform, false);
+                ReferenceHolder.oldPrefabs.Add(row);
 
-                script.text.fontSize = fontSize;
-                script.text.text = InventoryManager.Instance.GetTotalItemCount(ingredient.Item.GetId()) >= ingredient.Amount ?
-                    $"{ingredient.Item.ItemName} ({ingredient.Amount})<br>" :
-                    $"<color=red>{ingredient.Item.ItemName} ({ingredient.Amount})</color><br>";
+                var layout = row.GetComponent<HorizontalLayoutGroup>();
+                layout.spacing = 4f;
+                layout.childControlWidth = layout.childControlHeight = true;
+                layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+
+                foreach (var ingredient in recipe.Recipe)
+                    AddIngredientSlot(row.transform, ingredient, slotSprite, slotColor);
             }
+
+            string description = recipe.OutputItem.GetDescription();
+            if (!string.IsNullOrWhiteSpace(description))
+                JustText(description, Color.white, fontSize: fontSize);
+        }
+
+        private static void AddIngredientSlot(Transform row, Ingredient ingredient, Sprite slotSprite, Color slotColor)
+        {
+            if (ingredient.Item == null) return;
+
+            const float size = 23.8f;
+            var slot = new GameObject(ingredient.Item.ItemName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            slot.layer = row.gameObject.layer;
+            slot.transform.SetParent(row, false);
+            var dimensions = slot.GetComponent<LayoutElement>();
+            dimensions.minWidth = dimensions.minHeight = size;
+            dimensions.preferredWidth = dimensions.preferredHeight = size;
+
+            var background = slot.GetComponent<Image>();
+            background.sprite = slotSprite;
+            background.color = slotColor;
+            background.type = Image.Type.Sliced;
+            background.raycastTarget = false;
+
+            var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            icon.gameObject.layer = slot.layer;
+            icon.transform.SetParent(slot.transform, false);
+            icon.rectTransform.anchorMin = Vector2.zero;
+            icon.rectTransform.anchorMax = Vector2.one;
+            icon.rectTransform.offsetMin = new Vector2(3.5f, 4.2f);
+            icon.rectTransform.offsetMax = new Vector2(-2.8f, -2.8f);
+            icon.sprite = ingredient.Item.DisplayIcon;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+
+            var count = new GameObject("Amount", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            count.gameObject.layer = slot.layer;
+            count.transform.SetParent(slot.transform, false);
+            count.rectTransform.anchorMin = Vector2.zero;
+            count.rectTransform.anchorMax = Vector2.one;
+            count.rectTransform.offsetMin = new Vector2(1.4f, 0f);
+            count.rectTransform.offsetMax = Vector2.zero;
+            count.font = ReferenceHolder.DefaultFont;
+            count.text = ingredient.Amount.ToString();
+            count.fontSize = 8.4f;
+            count.fontStyle = FontStyles.Bold;
+            count.alignment = TextAlignmentOptions.BottomLeft;
+            count.color = InventoryManager.Instance.GetTotalItemCount(ingredient.Item) >= ingredient.Amount
+                ? Color.white
+                : new Color(1f, 0.46f, 0.46f);
+            count.raycastTarget = false;
         }
 
         #endregion
