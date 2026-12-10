@@ -18,5 +18,5 @@ MonoBehaviour:
   <IsStackable>k__BackingField: 1
   <HeldPosition>k__BackingField: {x: 0.109, y: -0.251, z: 0}
   <HeldRotation>k__BackingField: 198.11722
-  <HeldScale>k__BackingField: {x: 1, y: 1, z: 1}
+  <HeldScale>k__BackingField: {x: 0.5, y: 0.5, z: 0.5}
   <PlaceTileDataSO>k__BackingField: {fileID: 11400000, guid: 5ad02b828bd0340e49386decae7de78d, type: 2}

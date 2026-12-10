@@ -152,11 +152,13 @@ namespace SketchLand
 
         private void OnLifeStateChanged(LifeState previousValue, LifeState newValue)
         {
-            if(newValue == LifeState.Dead)
+            if (newValue == LifeState.Dead && previousValue != LifeState.Dead)
             {
                 Character.ClearKnockback();
                 Character.DesiredDirection = Vector2.zero;
                 Character.Velocity = Vector2.zero;
+                Food?.ClearOnDeath();
+                InventoryManager.Instance?.LoseHalfMoneyOnDeath();
             }
             
             if(previousValue == LifeState.Dead && newValue == LifeState.Alive)

@@ -65,6 +65,33 @@ namespace SketchLand
             InventoryCursorManager.Instance.RefreshCursorSlot();
         }
 
+        internal void LoseHalfMoneyOnDeath()
+        {
+            var registry = GameDataRegistry.Instance;
+            int oddNote = 0;
+            bool changed = false;
+
+            DeductHalf(SketchNoteSlot);
+            foreach (var slot in PlayerInventory)
+                DeductHalf(slot);
+
+            if (changed) OnPlayerInventoryChanged?.Invoke();
+
+            void DeductHalf(InventorySlot slot)
+            {
+                if (slot.IsEmpty || !registry.IsSketchNote(slot.ItemId)) return;
+
+                // Carry odd notes across stacks so the total loss rounds down only once.
+                long notes = (long)slot.Amount + oddNote;
+                oddNote = (int)(notes % 2);
+                int loss = (int)(notes / 2);
+                if (loss == 0) return;
+
+                slot.RemoveFromCurrentAmount(loss);
+                changed = true;
+            }
+        }
+
         // Pickups and crafting share feedback for the amount actually added.
         public int CollectItem(ushort itemId, int amount)
         {

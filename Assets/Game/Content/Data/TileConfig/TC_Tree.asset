@@ -37,7 +37,7 @@ MonoBehaviour:
     rid: -2
   LootDrops:
   - _item: {fileID: 11400000, guid: 81a74ab6b5b314aa5a95260481a734d8, type: 2}
-    _minAmount: 1
+    _minAmount: 2
     _maxAmount: 3
     _dropChance: 1
   <BreakOnAttackHit>k__BackingField: 0

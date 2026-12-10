@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace SketchLand
@@ -58,6 +59,12 @@ namespace SketchLand
             if (!IsSinglePlayer || index < 0 || index >= Capacity) return;
             _meals[index] = default;
             ApplyLimits();
+        }
+
+        internal void ClearOnDeath()
+        {
+            Array.Clear(_meals, 0, _meals.Length);
+            _healing = 0;
         }
 
         public int HealthBonus
