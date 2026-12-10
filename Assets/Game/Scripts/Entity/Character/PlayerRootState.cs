@@ -8,6 +8,8 @@ namespace SketchLand
     [Serializable]
     public class PlayerRootState : CharacterRootState
     {
+        private const float SprintStopGraceSeconds = 0.15f;
+
         public bool IsSprinting => _isSprinting;
         public bool IsAirborne => ActiveChild == Airborne;
         public bool IsClimbingLadder => ActiveChild is PlayerLadderClimbingState;
@@ -30,6 +32,8 @@ namespace SketchLand
         }
 
         private bool _isSprinting;
+        private float _sprintIdleSeconds;
+        private uint _lastSprintPressCount;
         private float _previousVerticalInput;
         private bool _blockGrabUntilUpReleased;
         private uint? _mountedHorizontalPressCount;
@@ -55,6 +59,7 @@ namespace SketchLand
         protected override void OnEnter()
         {
             MovementSpeed = _ctx.Data.BaseSpeed;
+            _lastSprintPressCount = GameInput.Instance.SprintPressCount;
         }
 
         protected override void OnUpdate(float deltaTime)
@@ -83,6 +88,20 @@ namespace SketchLand
 
         internal void DropThroughPlatform(int row) => IgnoredPlatformRow = row;
 
+        protected override void OnDamaged()
+        {
+            if (!_ctx.IsOwner) return;
+
+            _isSprinting = false;
+            _lastSprintPressCount = GameInput.Instance.SprintPressCount;
+        }
+
+        public override void OnTileCollision(GridPhysics.CollisionResult collision, Vector2 incomingVelocity)
+        {
+            if ((incomingVelocity.x > 0f && collision.TouchingRight) || (incomingVelocity.x < 0f && collision.TouchingLeft))
+                _isSprinting = false;
+        }
+
         protected override void OnFixedUpdate(float fixedDeltaTime)
         {
             if (IgnoredPlatformRow is int row &&
@@ -91,12 +110,20 @@ namespace SketchLand
 
             var player = Player.Instance;
             
-            bool sprintHeld = GameInput.Instance.SprintHeld;
+            var input = GameInput.Instance;
+            bool sprintPressed = input.SprintPressCount != _lastSprintPressCount;
+            _lastSprintPressCount = input.SprintPressCount;
             bool walkOnly = _ctx.IsOwner && player.Actions != null && player.Actions.BlocksSprint;
             float horizontalInput = ActiveChild == Grounded ? GroundHorizontalInput : _ctx.DesiredDirection.x;
-            bool moving = Mathf.Abs(horizontalInput) > 0.01f
-                && !(horizontalInput > 0f ? _ctx.CollisionResult.TouchingRight : _ctx.CollisionResult.TouchingLeft);
-            _isSprinting = _ctx.IsOwner && sprintHeld && !walkOnly && moving && !_ctx.IsKnockedBack && !IsClimbingLadder;
+            bool hasMoveInput = Mathf.Abs(horizontalInput) > 0.01f;
+            bool pushingWall = hasMoveInput
+                && (horizontalInput > 0f ? _ctx.CollisionResult.TouchingRight : _ctx.CollisionResult.TouchingLeft);
+            _sprintIdleSeconds = _isSprinting && !hasMoveInput ? _sprintIdleSeconds + fixedDeltaTime : 0f;
+
+            bool canSprint = _ctx.IsOwner && !input.IsGameplayInputBlocked && !walkOnly && !pushingWall
+                && _ctx.Health.CurrentLifeState.Value != LifeState.Dead && !_ctx.IsKnockedBack && !IsClimbingLadder;
+            bool sprintRequested = hasMoveInput && (sprintPressed || input.SprintHeld);
+            _isSprinting = canSprint && (_isSprinting || sprintRequested) && _sprintIdleSeconds < SprintStopGraceSeconds;
 
             float targetSpeed = _isSprinting ? player.SprintSpeed : _ctx.Data.BaseSpeed;
             float blend = 1f - Mathf.Exp(-player.SprintTransitionSharpness * fixedDeltaTime);

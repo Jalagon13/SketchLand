@@ -17,8 +17,6 @@ namespace SketchLand
         
         [SerializeField] private InventoryCraftingUI _craftingUI;
 
-        internal IReadOnlyList<RecipeSO> HandRecipes => _craftingUI.HandRecipes;
-
         private const float CraftFlightDuration = 0.2f;
 
         private ChestManager _chests;
@@ -78,13 +76,6 @@ namespace SketchLand
             if (!InventoryManager.Instance.TryCraftRecipe(recipe, out var destinations)) return;
 
             ShowInventoryDelivery(source, destinations.Select(delivery => (recipe.OutputItem.DisplayIcon, delivery.Slot)));
-        }
-
-        internal void RequestDecraft(RecipeSO recipe, RectTransform source)
-        {
-            if (!InventoryManager.Instance.TryDecraftRecipe(recipe, out var destinations)) return;
-
-            ShowInventoryDelivery(source, destinations.Select(delivery => (delivery.Item.DisplayIcon, delivery.Slot)));
         }
 
         private void ShowInventoryDelivery(RectTransform source, IEnumerable<(Sprite Sprite, InventorySlot Slot)> deliveries)

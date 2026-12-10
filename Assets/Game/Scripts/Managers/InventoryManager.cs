@@ -21,7 +21,6 @@ namespace SketchLand
 
         public InventorySlot[] PlayerInventory { get; private set; }
         public InventorySlot SketchNoteSlot { get; } = new(itemId => GameDataRegistry.Instance.IsSketchNote(itemId));
-        internal InventorySlot DecraftSlot { get; } = new();
         
         private void Awake() 
         {
@@ -338,62 +337,6 @@ namespace SketchLand
                 remainingCosts[slot.ItemId] = cost - amount;
                 return slot.Amount - amount;
             }
-        }
-
-        internal bool CanDecraftRecipe(RecipeSO recipe)
-        {
-            return TryPlanDecraft(recipe, out _);
-        }
-
-        internal bool TryDecraftRecipe(RecipeSO recipe, out List<(ItemSO Item, InventorySlot Slot)> destinations)
-        {
-            destinations = null;
-            if (!TryPlanDecraft(recipe, out var refunds)) return false;
-
-            destinations = new();
-            DecraftSlot.RemoveFromCurrentAmount(recipe.OutputAmonut);
-            foreach (var (itemId, deliveries) in refunds)
-            {
-                var item = GameDataRegistry.Instance.GetItemSOFromItemId(itemId);
-                foreach (var (slot, amount) in deliveries)
-                {
-                    slot.AssignItem(itemId, slot.Amount + amount);
-                    destinations.Add((item, slot));
-                }
-            }
-
-            RefreshInventory();
-            return true;
-        }
-
-        private bool TryPlanDecraft(RecipeSO recipe, out Dictionary<ushort, List<(InventorySlot Slot, int Amount)>> refunds)
-        {
-            refunds = null;
-            var character = Player.Instance?.Character;
-            if (InventoryInputManager.Instance?.IsInventoryOpen != true ||
-                character == null || character.Health.CurrentLifeState.Value == LifeState.Dead ||
-                recipe == null || DecraftSlot.IsEmpty || DecraftSlot.Amount < recipe.OutputAmonut ||
-                DecraftSlot.GetItemSO() != recipe.OutputItem ||
-                !TryGetRecipeIngredients(recipe, out _, out var ingredients) || ingredients.Count == 0)
-                return false;
-
-            // Reserve space across all ingredients before touching the real slots.
-            var plannedAmounts = new int[PlayerInventory.Length];
-            for (int i = 0; i < PlayerInventory.Length; i++)
-                plannedAmounts[i] = PlayerInventory[i].Amount;
-
-            int plannedNotes = SketchNoteSlot.Amount;
-            refunds = new();
-            foreach (var (itemId, amount) in ingredients)
-            {
-                var deliveries = new List<(InventorySlot Slot, int Amount)>();
-                int stackLimit = GetStackLimit(GameDataRegistry.Instance.GetItemSOFromItemId(itemId));
-                if (!PlanInventoryDelivery(itemId, amount, stackLimit, plannedAmounts, ref plannedNotes, deliveries))
-                    return false;
-
-                refunds.Add(itemId, deliveries);
-            }
-            return true;
         }
 
         private bool PlanInventoryDelivery(ushort itemId, int amount, int stackLimit, int[] plannedAmounts,

@@ -26,6 +26,7 @@ namespace SketchLand
         public uint HorizontalMovePressCount { get; private set; }
         public bool JumpHold { get; private set; }
         public bool SprintHeld { get; private set; }
+        public uint SprintPressCount { get; private set; }
         public bool PrimaryActionHeld { get; private set; }
         public bool SecondaryActionHeld { get; private set; }
 
@@ -141,6 +142,7 @@ namespace SketchLand
         private void GameInput_OnSprintAction(InputAction.CallbackContext context)
         {
             SprintHeld = context.phase == InputActionPhase.Started;
+            if (SprintHeld) SprintPressCount++;
             OnSprintPressed?.Invoke();
         }
 

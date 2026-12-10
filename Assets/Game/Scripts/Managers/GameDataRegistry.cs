@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 namespace SketchLand
 {
@@ -11,16 +10,6 @@ namespace SketchLand
         [SerializeField] private List<TileConfigSO> _tileDatabase = new();
         [SerializeField] private List<ItemSO> _itemDatabase = new();
         [field: SerializeField] public ItemSO SketchNote { get; private set; }
-
-        internal IEnumerable<CrafterTileConfigSO> CraftingStations
-        {
-            get
-            {
-                foreach (var tile in _tileDatabase)
-                    if (tile is CrafterTileConfigSO station)
-                        yield return station;
-            }
-        }
 
         private Dictionary<TileConfigSO, ushort> _tileToIdMap = new();
         private Dictionary<ItemSO, ushort> _itemToIdMap = new();

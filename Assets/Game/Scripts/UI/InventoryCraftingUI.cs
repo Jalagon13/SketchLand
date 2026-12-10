@@ -15,8 +15,6 @@ namespace SketchLand
         [SerializeField] private List<RecipeSO> _handRecipes;
         [SerializeField, Min(1)] private int _maxColumns = 16;
 
-        internal IReadOnlyList<RecipeSO> HandRecipes => _handRecipes;
-
         private const float SlotSize = 45f;
         private const float SlotGap = 5f;
         private const int SectionPadding = 10;
