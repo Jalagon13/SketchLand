@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TC_WoodPlatform
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.PlatformTileConfigSO
   <RequiredHarvestType>k__BackingField: 2
-  <TileHardness>k__BackingField: 2
+  <TileHardness>k__BackingField: 1.5
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0
@@ -40,7 +40,11 @@ MonoBehaviour:
     _minAmount: 1
     _maxAmount: 1
     _dropChance: 1
+  <BreakOnAttackHit>k__BackingField: 0
+  <RequiresSolidTileBelow>k__BackingField: 0
   <DrawTile>k__BackingField: {fileID: 11400000, guid: ebe9ab49fcea34ef6a51e4251be3d182, type: 2}
+  _minSketchNotes: 0
+  _maxSketchNotes: 0
   <LeftDrawTile>k__BackingField: {fileID: 11400000, guid: 53b7eac0dbeb9438e81856692aa24c5c, type: 2}
   <RightDrawTile>k__BackingField: {fileID: 11400000, guid: 51c7e247a3adc49b7bef8ab8d7204632, type: 2}
   <FlankedDrawTile>k__BackingField: {fileID: 11400000, guid: a45c67e7d3fa2485382bff241e0c5d42, type: 2}

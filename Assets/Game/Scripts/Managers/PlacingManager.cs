@@ -162,6 +162,7 @@ namespace SketchLand
             AudioManager.Instance.PlayOneShot(tileConfig.TileHitSFX, new(tile.x, tile.y));
             slot.RemoveFromCurrentAmount(1);
             InventoryManager.Instance.RefreshInventory();
+            Player.Instance?.Actions?.ReportCue("Placed");
             return true;
         }
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TC_BerryBush
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.SpriteTileConfigSO
   <RequiredHarvestType>k__BackingField: 0
-  <TileHardness>k__BackingField: 0.1
+  <TileHardness>k__BackingField: 0.25
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0
@@ -43,6 +43,8 @@ MonoBehaviour:
   <BreakOnAttackHit>k__BackingField: 1
   <RequiresSolidTileBelow>k__BackingField: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 782e00bcfd8ad40a68a908cd0902311b, type: 2}
+  _minSketchNotes: 0
+  _maxSketchNotes: 0
   references:
     version: 2
     RefIds:

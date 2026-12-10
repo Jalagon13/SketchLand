@@ -45,6 +45,7 @@ namespace SketchLand
             // Explicitly replace the mask, including when returning to a full-body action.
             _layers.SetLayerAdditive(1, profile.Additive);
             _layers.SetLayerMaskFromAvatarMask(1, profile.Mask != null ? profile.Mask : FullBodyMask);
+            _layers.SetInputWeight(1, profile.BlendIn <= 0f ? 1f : 0f);
         }
         private AvatarMask _fullBodyMask;
         private AvatarMask FullBodyMask

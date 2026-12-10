@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TC_Torch
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.TorchTileConfigSO
   <RequiredHarvestType>k__BackingField: 0
-  <TileHardness>k__BackingField: 0.1
+  <TileHardness>k__BackingField: 0.25
   <LightLevel>k__BackingField: 1
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0
@@ -40,7 +40,11 @@ MonoBehaviour:
     _minAmount: 1
     _maxAmount: 1
     _dropChance: 1
+  <BreakOnAttackHit>k__BackingField: 0
+  <RequiresSolidTileBelow>k__BackingField: 0
   <DrawTile>k__BackingField: {fileID: 11400000, guid: c085640d10a1d4797818080cb3fc6f40, type: 2}
+  _minSketchNotes: 0
+  _maxSketchNotes: 0
   <FloorSprite>k__BackingField: {fileID: -144446906, guid: b52b00e8505b74bb0868ed95cd3a0f2a, type: 3}
   <WallSprite>k__BackingField: {fileID: 1975926915, guid: b52b00e8505b74bb0868ed95cd3a0f2a, type: 3}
   <BackgroundSprite>k__BackingField: {fileID: -227786942, guid: b52b00e8505b74bb0868ed95cd3a0f2a, type: 3}

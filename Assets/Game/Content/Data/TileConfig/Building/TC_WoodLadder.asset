@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TC_WoodLadder
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.LadderTileConfigSO
   <RequiredHarvestType>k__BackingField: 2
-  <TileHardness>k__BackingField: 0.4
+  <TileHardness>k__BackingField: 1.5
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0
@@ -40,7 +40,11 @@ MonoBehaviour:
     _minAmount: 1
     _maxAmount: 1
     _dropChance: 1
+  <BreakOnAttackHit>k__BackingField: 0
+  <RequiresSolidTileBelow>k__BackingField: 0
   <DrawTile>k__BackingField: {fileID: 11400000, guid: b344a60788f94428284e757af5151b43, type: 2}
+  _minSketchNotes: 0
+  _maxSketchNotes: 0
   <LeftDrawTile>k__BackingField: {fileID: 11400000, guid: 3c87647ccf98343f39cb1aee42e326f5, type: 2}
   references:
     version: 2

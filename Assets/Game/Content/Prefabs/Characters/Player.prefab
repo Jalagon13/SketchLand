@@ -556,7 +556,9 @@ MonoBehaviour:
   _defaultBow: {fileID: 11400000, guid: f513ac9fbcdca4113a603f6aeec25eaa, type: 2}
   _defaultEating: {fileID: 11400000, guid: 5df3da6e7dcb04ab78760f964d283dd7, type: 2}
   _itemAnimations: []
-  _cueAnimations: []
+  _cueAnimations:
+  - Cue: Placed
+    Animation: {fileID: 11400000, guid: b86d59f24ca0341e381f488fca32a0b0, type: 2}
   _swing:
     _armPivot: {fileID: 6889074860058788524}
     _arm: {fileID: 664098095062183281}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TC_Mushroom
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.SpriteTileConfigSO
   <RequiredHarvestType>k__BackingField: 0
-  <TileHardness>k__BackingField: 0.1
+  <TileHardness>k__BackingField: 0.25
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0
@@ -43,6 +43,8 @@ MonoBehaviour:
   <BreakOnAttackHit>k__BackingField: 1
   <RequiresSolidTileBelow>k__BackingField: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: f2a5a3494f846468e9e32efae4fb50e5, type: 2}
+  _minSketchNotes: 0
+  _maxSketchNotes: 0
   references:
     version: 2
     RefIds:
