@@ -130,3 +130,5 @@ MonoBehaviour:
         _cheeseCaveRuggedness: 0.65
         _surfaceCover: 6
         _surfaceTaperDepth: 24
+        _surfaceEntranceSpacing: 240
+        _surfaceEntranceMaxDepth: 14

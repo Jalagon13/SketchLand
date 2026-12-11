@@ -55,10 +55,14 @@ namespace SketchLand
         private float _cheeseCaveRuggedness = 0.65f;
 
         [Header("Surface")]
-        [SerializeField, Min(0), Tooltip("Number of tiles at the top of each terrain column protected from cave carving. Ravines can still reach the caves.")]
+        [SerializeField, Min(0), Tooltip("Number of tiles at the top of each terrain column protected from normal cave carving.")]
         private int _surfaceCover = 6;
         [SerializeField, Min(0), Tooltip("Depth in tiles below Surface Cover over which tunnel width tapers toward the surface. Zero keeps the full width.")]
         private int _surfaceTaperDepth = 24;
+        [SerializeField, Min(1), Tooltip("Approximate spacing between cave entrances. Each section of the surface can get one entrance if a cave is close enough.")]
+        private int _surfaceEntranceSpacing = 240;
+        [SerializeField, Min(0), Tooltip("Maximum depth in tiles at which an existing cave can connect to the surface. Zero disables cave entrances.")]
+        private int _surfaceEntranceMaxDepth = 14;
 
         public override IEnumerator Execute(WorldGenContext ctx)
         {
@@ -132,7 +136,83 @@ namespace SketchLand
             }
 
             if (_cheeseCaveChance > 0f)
-                yield return CarveCheeseCaves(ctx, carveTop, topOfTerrain, cheeseExclusions);
+                yield return CarveCheeseCaves(ctx, carveTop, topOfTerrain, cheeseExclusions, caveOpenings);
+
+            CarveSurfaceEntrances(ctx, caveOpenings);
+        }
+
+        private void CarveSurfaceEntrances(WorldGenContext ctx, bool[,] caveOpenings)
+        {
+            if (_surfaceEntranceMaxDepth < 4) return;
+
+            const int maxDrift = 9;
+            const int edgeMargin = maxDrift + 3;
+            int spawnClearance = Mathf.Min(55, ctx.Width / 8);
+            int sections = Mathf.Max(1, ctx.Width / Mathf.Max(2 * edgeMargin, _surfaceEntranceSpacing));
+            var random = new System.Random(ctx.Seed ^ 0x19C4F7A2);
+
+            for (int section = 0; section < sections; section++)
+            {
+                int start = ctx.Width * section / sections;
+                int end = ctx.Width * (section + 1) / sections;
+                int padding = Mathf.Min(55, (end - start) / 4);
+                int candidates = 0;
+                Vector2Int anchor = default;
+                for (int x = Mathf.Max(edgeMargin, start + padding); x < Mathf.Min(ctx.Width - edgeMargin, end - padding); x++)
+                {
+                    if (Mathf.Abs(x - ctx.Width / 2) < spawnClearance + edgeMargin) continue;
+
+                    int surface = ctx.SurfaceHeightMap[x];
+                    for (int y = surface - 4; y >= Mathf.Max(1, surface - _surfaceEntranceMaxDepth); y--)
+                    {
+                        if (!HasEntranceAnchor(ctx, caveOpenings, x, y)) continue;
+
+                        // Give each suitable column one chance, using only its shallowest opening.
+                        if (random.Next(++candidates) == 0)
+                            anchor = new Vector2Int(x, y);
+                        break;
+                    }
+                }
+
+                if (candidates == 0) continue;
+
+                int direction = random.Next(2) == 0 ? -1 : 1;
+                int mouthX = anchor.x + direction * random.Next(5, maxDrift + 1);
+                ExtendCaveToSurface(ctx, anchor, mouthX, (float)random.NextDouble() * 1024f);
+            }
+        }
+
+        private static bool HasEntranceAnchor(WorldGenContext ctx, bool[,] caveOpenings, int x, int y)
+        {
+            // A player-sized opening completely below the local terrain rules out tiny
+            // cracks and outside air on the low side of a hill.
+            for (int column = x - 1; column <= x + 1; column++)
+            {
+                if (y + 2 >= ctx.SurfaceHeightMap[column]) return false;
+                for (int row = y; row <= y + 2; row++)
+                    if (!caveOpenings[column, row]) return false;
+            }
+
+            return true;
+        }
+
+        private static void ExtendCaveToSurface(WorldGenContext ctx, Vector2Int anchor, int mouthX, float noise)
+        {
+            int top = anchor.y + Mathf.Abs(mouthX - anchor.x) + 3;
+            for (int x = mouthX - 2; x <= mouthX + 2; x++)
+                top = Mathf.Max(top, ctx.SurfaceHeightMap[x]);
+
+            float bend = Mathf.PerlinNoise(noise, 1.1f) * 1.2f - 0.6f;
+            for (int y = anchor.y; y <= Mathf.Min(top, ctx.Height - 1); y++)
+            {
+                float t = (y - anchor.y) / (float)(top - anchor.y);
+                int center = Mathf.RoundToInt(Mathf.Lerp(anchor.x, mouthX, t) + bend * 4f * t * (1f - t));
+                float sample = noise + (y - anchor.y) * 0.24f;
+                int left = Mathf.PerlinNoise(sample, 4.2f) > 0.52f ? 2 : 1;
+                int right = Mathf.PerlinNoise(sample, 9.6f) > 0.52f ? 2 : 1;
+                for (int x = center - left; x <= center + right; x++)
+                    ctx.FgGrid[x, y] = TileData.Air;
+            }
         }
 
         private IEnumerator CarveChambers(WorldGenContext ctx, int[] carveTop, int topOfTerrain,
@@ -196,7 +276,8 @@ namespace SketchLand
             }
         }
 
-        private IEnumerator CarveCheeseCaves(WorldGenContext ctx, int[] carveTop, int topOfTerrain, bool[,] caveOpenings)
+        private IEnumerator CarveCheeseCaves(WorldGenContext ctx, int[] carveTop, int topOfTerrain,
+            bool[,] exclusions, bool[,] caveOpenings)
         {
             int minWidth = Mathf.Max(3, _cheeseCaveMinSize.x);
             int minHeight = Mathf.Max(3, _cheeseCaveMinSize.y);
@@ -239,10 +320,11 @@ namespace SketchLand
                         if (top - cellY < height) continue;
 
                         int y = cellRandom.Next(cellY + 1, top - height + 2);
-                        if (!HasClearCaveBorder(caveOpenings, footprint, x, y)) continue;
+                        if (!HasClearCaveBorder(exclusions, footprint, x, y)) continue;
 
                         foreach (Vector2Int tile in footprint)
                         {
+                            exclusions[x + tile.x, y + tile.y] = true;
                             caveOpenings[x + tile.x, y + tile.y] = true;
                             ctx.FgGrid[x + tile.x, y + tile.y] = TileData.Air;
                         }
