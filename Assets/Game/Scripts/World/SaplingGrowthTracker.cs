@@ -7,14 +7,16 @@ namespace SketchLand
     internal sealed class SaplingGrowthTracker : IDisposable
     {
         private readonly TileGrid _foreground;
+        private readonly TileGrid _background;
         private readonly Dictionary<Vector2Int, Growth> _saplings = new();
         private readonly List<KeyValuePair<Vector2Int, double>> _dueSaplings = new();
         private double _elapsedSeconds;
         private bool _clearanceChanged;
 
-        internal SaplingGrowthTracker(TileGrid foreground)
+        internal SaplingGrowthTracker(TileGrid foreground, TileGrid background)
         {
             _foreground = foreground;
+            _background = background;
             _foreground.OnTileDataChanged += OnTileChanged;
         }
 
@@ -40,7 +42,7 @@ namespace SketchLand
 
                 // A new trunk can pause a neighbor at the moment this sapling becomes a tree.
                 _elapsedSeconds = Math.Max(_elapsedSeconds, entry.Value);
-                growth.Config.TryGrow(_foreground, entry.Key);
+                growth.Config.TryGrow(_foreground, _background, entry.Key);
                 RefreshClearance();
             }
 
@@ -54,7 +56,7 @@ namespace SketchLand
             _clearanceChanged = false;
             foreach (var (position, growth) in _saplings)
             {
-                if (growth.Config.CanGrow(_foreground, position))
+                if (growth.Config.CanGrow(_foreground, _background, position))
                 {
                     growth.DueAt ??= _elapsedSeconds + growth.RemainingSeconds;
                 }

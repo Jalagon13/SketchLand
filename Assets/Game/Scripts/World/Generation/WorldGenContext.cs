@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SketchLand
@@ -16,6 +17,7 @@ namespace SketchLand
         public TileData[,] BgGrid { get; set; }
         public int[] SurfaceHeightMap { get; }
         public WorldZone[] Zones { get; }
+        internal List<GeneratedOakTree> OakTrees { get; } = new();
 
         public WorldGenContext(int width, int height, int seed, int undergroundBottomLevel, int genColumnsPerFrame, int roughSurfaceHeight, WorldZone[] zones = null)
         {

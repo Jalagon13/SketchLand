@@ -45,12 +45,13 @@ MonoBehaviour:
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 2dc321dcc60254ded863def45e60f164, type: 2}
   _minSketchNotes: 0
   _maxSketchNotes: 0
-  _matureTree: {fileID: 11400000, guid: 4f515916d235640d480d2b10b7f502af, type: 2}
+  _oakLog: {fileID: 11400000, guid: 20b12f53840ee4d72afc15407d76d089, type: 2}
+  _oakLeaf: {fileID: 11400000, guid: 4b1bced1624c540eba144544407e2dfd, type: 2}
+  _minGrowDurationSeconds: 4
+  _maxGrowDurationSeconds: 10
   _allowedSoil:
   - {fileID: 11400000, guid: b63dc996a25c44ec7b9a9572bf76ccca, type: 2}
   - {fileID: 11400000, guid: 351353116e811413bb8b8471749de904, type: 2}
-  _minGrowDurationSeconds: 4
-  _maxGrowDurationSeconds: 10
   references:
     version: 2
     RefIds:

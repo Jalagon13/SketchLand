@@ -34,6 +34,7 @@ MonoBehaviour:
   - rid: 2417915780188864747
   - rid: 2783294373672517734
   - rid: 2783294373672517733
+  - rid: 5575534644221706522
   - rid: 2417915422396383457
   - rid: 2417915575389388911
   references:
@@ -125,7 +126,7 @@ MonoBehaviour:
     - rid: 2783294373672517733
       type: {class: TreeGenStep, ns: SketchLand, asm: Assembly-CSharp}
       data:
-        RunStep: 1
+        RunStep: 0
         _tree: {fileID: 11400000, guid: 4f515916d235640d480d2b10b7f502af, type: 2}
         _grassTile: {fileID: 11400000, guid: 351353116e811413bb8b8471749de904, type: 2}
         _minTreeSpace: 2
@@ -162,3 +163,10 @@ MonoBehaviour:
         _surfaceTaperDepth: 24
         _surfaceEntranceSpacing: 240
         _surfaceEntranceMaxDepth: 14
+    - rid: 5575534644221706522
+      type: {class: TerrainTreeGenStep, ns: SketchLand, asm: Assembly-CSharp}
+      data:
+        RunStep: 1
+        _log: {fileID: 11400000, guid: 20b12f53840ee4d72afc15407d76d089, type: 2}
+        _leaf: {fileID: 11400000, guid: 4b1bced1624c540eba144544407e2dfd, type: 2}
+        _grassTile: {fileID: 11400000, guid: 351353116e811413bb8b8471749de904, type: 2}

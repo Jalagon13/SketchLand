@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0e31e0116bed4087b07ce7ed868ab22, type: 3}
+  m_Name: TC_OakLog
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.OakLogTileConfigSO
+  <RequiredHarvestType>k__BackingField: 2
+  <TileHardness>k__BackingField: 3
+  <LightLevel>k__BackingField: 0
+  <Indestructible>k__BackingField: 0
+  <IsSolid>k__BackingField: 0
+  <Size>k__BackingField: {x: 1, y: 1}
+  mapColor: {r: 0.62352943, g: 0.42352942, b: 0.28235295, a: 1}
+  <TileHitSFX>k__BackingField:
+    Guid:
+      Data1: 663265361
+      Data2: 1341010617
+      Data3: 18740408
+      Data4: 275038047
+    Path: event:/World/WoodHitSFX
+  <TileDestroyedSFX>k__BackingField:
+    Guid:
+      Data1: -1391175195
+      Data2: 1120500594
+      Data3: 1478287533
+      Data4: 380314682
+    Path: event:/World/WoodDestroyedSFX
+  <InteractBehavior>k__BackingField:
+    rid: -2
+  LootDrops:
+  - _item: {fileID: 11400000, guid: 950f32f37ce5b4101a09044e8b0405bd, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 1
+  FillTexture: {fileID: 2800000, guid: 4a174485a309d4724bd9d5f03c0cb3b4, type: 3}
+  FillTint: {r: 1, g: 1, b: 1, a: 1}
+  TextureWorldSize: {x: 2.2, y: 3.5}
+  TextureOffset: {x: 0, y: 0}
+  OutlineColor: {r: 0, g: 0, b: 0, a: 1}
+  OutlineWidth: 0.068
+  OutlineWobble: 0.038
+  OutlineWavelength: 0.9
+  CornerSoftness: 0.42
+  DiagonalJoinPriority: 4
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }

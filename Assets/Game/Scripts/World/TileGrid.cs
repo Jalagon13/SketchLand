@@ -11,6 +11,8 @@ namespace SketchLand
         public event Action<Vector2Int> OnTilePlaced;
         public event Action<Vector2Int> OnTileDataChanged;
         public event Action OnBreakProgressChanged;
+        internal event Action<TileGrid, Vector2Int> OnTileReplaced;
+        internal OakTreeTracker OakTrees { get; set; }
 
         private readonly TileData[] _tiles;
         private readonly int _width;
@@ -177,7 +179,22 @@ namespace SketchLand
 
             TileData targetTile = _tiles[y * _width + x];
             if (targetTile.IsAir) return;
+            if (targetTile.TileConfig is OakLogTileConfigSO oak && !targetTile.IsPlayerPlaced)
+            {
+                if (OakTrees?.TryFellTrunk(new Vector2Int(x, y)) != true)
+                    oak.FellTrunk(this, x, y, targetTile.TileId);
+            }
+            else
+                DestroyTileCell(x, y, refreshCurrentBounds: refreshCurrentBounds);
 
+            if (refreshCurrentBounds && PlayerCamera.Instance.IsPositionInBounds(x, y))
+                PlayerCamera.Instance.InvokeCurrentBoundsRefresh();
+        }
+
+        internal void DestroyTileCell(int x, int y, bool playSound = true, bool refreshCurrentBounds = false)
+        {
+            TileData targetTile = GetTileData(x, y);
+            if (!targetTile.HasTile) return;
             TileConfigSO tc = targetTile.TileConfig;
 
             if (tc != null)
@@ -188,7 +205,8 @@ namespace SketchLand
                 tc.OnTileDestroyed(this, x, y, targetTile, refreshCurrentBounds);
 
                 // NTFS: Probably move this to a client side game feel area later
-                AudioManager.Instance.PlayOneShot(tc.TileDestroyedSFX, new(x, y)); 
+                if (playSound && !tc.TileDestroyedSFX.IsNull)
+                    AudioManager.Instance.PlayOneShot(tc.TileDestroyedSFX, new(x, y));
             }
             else
             {
@@ -198,11 +216,6 @@ namespace SketchLand
 
             // Grid-level event notification (for audio, chunk updates, etc.)
             OnTileDestroyed?.Invoke(new Vector2Int(x, y));
-
-            if (refreshCurrentBounds && PlayerCamera.Instance.IsPositionInBounds(x, y))
-            {
-                PlayerCamera.Instance.InvokeCurrentBoundsRefresh();
-            }
         }
 
         public void SetTileData(int x, int y, TileData newTileData, bool refreshCurrentBounds = false, bool placedByPlayer = false)
@@ -355,6 +368,9 @@ namespace SketchLand
                 OnBreakProgressChanged?.Invoke();
 
             bool visualChanged = tileChanged || previous.State != value.State;
+
+            if (previous.TileId != value.TileId || previous.IsPlayerPlaced != value.IsPlayerPlaced)
+                OnTileReplaced?.Invoke(this, new Vector2Int(x, y));
 
             if (visualChanged)
             {

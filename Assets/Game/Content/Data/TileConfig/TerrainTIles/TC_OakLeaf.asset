@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88a2f02d7a7e24114af68d25b639e82d, type: 3}
+  m_Name: TC_OakLeaf
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.OakLeafTileConfigSO
+  <RequiredHarvestType>k__BackingField: 0
+  <TileHardness>k__BackingField: 0.45
+  <LightLevel>k__BackingField: 0
+  <Indestructible>k__BackingField: 0
+  <IsSolid>k__BackingField: 0
+  <Size>k__BackingField: {x: 1, y: 1}
+  mapColor: {r: 0.25882354, g: 0.54509807, b: 0.31764707, a: 1}
+  <TileHitSFX>k__BackingField:
+    Guid:
+      Data1: 2070957096
+      Data2: 1079413369
+      Data3: -2118459249
+      Data4: -142417729
+    Path: event:/World/SandHitSFX
+  <TileDestroyedSFX>k__BackingField:
+    Guid:
+      Data1: -1423510184
+      Data2: 1266889974
+      Data3: 1737393593
+      Data4: -848103714
+    Path: event:/World/SandDestroyedSFX
+  <InteractBehavior>k__BackingField:
+    rid: -2
+  LootDrops:
+  - _item: {fileID: 11400000, guid: 5c0ad3ffdc23441c197e3a50fa7728e8, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 0.2
+  - _item: {fileID: 11400000, guid: 950f32f37ce5b4101a09044e8b0405bd, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 0.15
+  FillTexture: {fileID: 2800000, guid: a8b4bc365c50b440fb8aa02bc47dbaaf, type: 3}
+  FillTint: {r: 1, g: 1, b: 1, a: 1}
+  TextureWorldSize: {x: 3.6, y: 3.6}
+  TextureOffset: {x: 0, y: 0}
+  OutlineColor: {r: 0, g: 0, b: 0, a: 1}
+  OutlineWidth: 0.073
+  OutlineWobble: 0.08
+  OutlineWavelength: 0.34
+  CornerSoftness: 0.93
+  DiagonalJoinPriority: 8
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }

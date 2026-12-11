@@ -50,6 +50,7 @@ namespace SketchLand
 
         private TileSupportTracker _tileSupport;
         private SaplingGrowthTracker _saplingGrowth;
+        private OakTreeTracker _oakTrees;
 
         private void Awake()
         {
@@ -63,6 +64,7 @@ namespace SketchLand
         {
             _tileSupport?.Dispose();
             _saplingGrowth?.Dispose();
+            _oakTrees?.Dispose();
         }
 
         private void Update()
@@ -71,6 +73,7 @@ namespace SketchLand
         
             Clock.Advance(Time.deltaTime);
             _saplingGrowth.Advance(Time.deltaTime);
+            _oakTrees.Advance(Time.deltaTime);
             FgGrid.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
             BgGrid.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
 
@@ -95,6 +98,7 @@ namespace SketchLand
 
             _tileSupport?.Dispose();
             _saplingGrowth?.Dispose();
+            _oakTrees?.Dispose();
 
             // Create fresh layers matching generated dimensions
             FgGrid = new TileGrid(width, height);
@@ -111,7 +115,8 @@ namespace SketchLand
             }
 
             _tileSupport = new TileSupportTracker(FgGrid, BgGrid);
-            _saplingGrowth = new SaplingGrowthTracker(FgGrid);
+            _oakTrees = new OakTreeTracker(FgGrid, BgGrid, context.OakTrees);
+            _saplingGrowth = new SaplingGrowthTracker(FgGrid, BgGrid);
             Chests.Reset();
 
             foreach (var background in _surfaceBackgrounds)

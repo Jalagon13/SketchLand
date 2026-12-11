@@ -5,11 +5,9 @@ namespace SketchLand
     [CreateAssetMenu(fileName = "New SaplingTileConfigSO", menuName = "OceanGame/TileConfig/SaplingTileConfigSO")]
     public class SaplingTileConfigSO : SpriteTileConfigSO
     {
-        private const int TreeSpacing = 2;
-        private const int MaxTreeSize = byte.MaxValue + 1;
-
         [Header("Tree Growth")]
-        [SerializeField] private TreeTileConfigSO _matureTree;
+        [SerializeField] private OakLogTileConfigSO _oakLog;
+        [SerializeField] private OakLeafTileConfigSO _oakLeaf;
         [SerializeField] private float _minGrowDurationSeconds = 4f;
         [SerializeField, Min(0f)] private float _maxGrowDurationSeconds = 10f;
         [SerializeField] private TileConfigSO[] _allowedSoil;
@@ -17,7 +15,7 @@ namespace SketchLand
         public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
         {
             return layer == WorldManager.LayerType.Foreground && base.CanPlace(foreground, background, position, layer)
-                && HasAllowedSoil(foreground, position) && HasClearance(foreground, position);
+                && HasAllowedSoil(foreground, position);
         }
 
         public override void OnSupportChanged(TileGrid foreground, TileGrid background, Vector2Int position)
@@ -33,53 +31,55 @@ namespace SketchLand
             return Random.Range(minimum, maximum);
         }
 
-        internal bool TryGrow(TileGrid foreground, Vector2Int position)
+        internal bool TryGrow(TileGrid foreground, TileGrid background, Vector2Int position)
         {
-            if (!CanGrow(foreground, position)) return false;
+            ushort logId = _oakLog == null ? TileData.AIR_ID : _oakLog.GetId();
+            ushort leafId = _oakLeaf == null ? TileData.AIR_ID : _oakLeaf.GetId();
+            if (logId == TileData.AIR_ID || leafId == TileData.AIR_ID || foreground.OakTrees == null)
+                return false;
 
-            ushort treeId = _matureTree.GetId();
-            return treeId != TileData.AIR_ID && foreground.PlaceMultiTileData(position.x, position.y,
-                new TileData(treeId), replaceRootTileId: GetId());
-        }
+            GeneratedOakTree tree = FindTree(foreground, background, position);
+            if (tree == null) return false;
 
-        internal bool CanGrow(TileGrid foreground, Vector2Int position) =>
-            HasAllowedSoil(foreground, position) && HasClearance(foreground, position, GetId())
-            && HasTreeSpacing(foreground, position);
+            var log = new TileData(logId);
+            var leaf = new TileData(leafId);
+            foreach (Vector2Int cell in tree.Trunk)
+                foreground.SetTileDataDirect(cell.x, cell.y, log);
+            foreach (Vector2Int cell in tree.ForegroundLeaves)
+                foreground.SetTileDataDirect(cell.x, cell.y, leaf);
+            foreach (Vector2Int cell in tree.BackgroundLeaves)
+                background.SetTileDataDirect(cell.x, cell.y, leaf);
 
-        private bool HasClearance(TileGrid foreground, Vector2Int position, ushort replaceRootTileId = TileData.AIR_ID) =>
-            HasValidMatureTree() && foreground.CanMultiTileFit(position.x, position.y, _matureTree, replaceRootTileId);
-
-        private bool HasTreeSpacing(TileGrid foreground, Vector2Int position)
-        {
-            int bottom = position.y;
-            int top = bottom + _matureTree.Size.y - 1;
-
-            for (int distance = 1; distance <= TreeSpacing; distance++)
-            {
-                if (HasOverlappingTrunk(foreground, position.x - distance, bottom, top)
-                    || HasOverlappingTrunk(foreground, position.x + distance, bottom, top))
-                    return false;
-            }
-
+            foreground.OakTrees.Register(tree);
             return true;
         }
 
-        private static bool HasOverlappingTrunk(TileGrid foreground, int x, int bottom, int top)
-        {
-            if (x < 0 || x >= foreground.Width) return false;
+        internal bool CanGrow(TileGrid foreground, TileGrid background, Vector2Int position) =>
+            _oakLog != null && _oakLeaf != null && foreground.OakTrees != null &&
+            FindTree(foreground, background, position) != null;
 
-            for (int y = bottom; y <= top; y++)
+        private GeneratedOakTree FindTree(TileGrid foreground, TileGrid background, Vector2Int position)
+        {
+            ushort saplingId = GetId();
+            if (saplingId == TileData.AIR_ID || foreground.GetTileData(position.x, position.y).TileId != saplingId ||
+                !HasAllowedSoil(foreground, position))
+                return null;
+
+            Vector2Int ground = position + Vector2Int.down;
+            int maximumHeight = Mathf.Min(GeneratedOakTree.MaxHeight, foreground.Height - position.y);
+            var random = new System.Random(position.GetHashCode());
+            for (int height = maximumHeight; height >= GeneratedOakTree.MinHeight; height--)
             {
-                TileData tile = foreground.GetTileData(x, y);
-                if (tile.HasTile && tile.OffsetX == 0 && tile.TileConfig is TreeTileConfigSO)
-                    return true;
+                GeneratedOakTree tree = GeneratedOakTree.Build(height, random, ground, ForegroundClear, BackgroundClear);
+                if (tree != null) return tree;
             }
 
-            return false;
-        }
+            return null;
 
-        private bool HasValidMatureTree() => _matureTree != null && _matureTree.IsMultiTile
-            && _matureTree.Size.x is >= 1 and <= MaxTreeSize && _matureTree.Size.y is >= 1 and <= MaxTreeSize;
+            bool ForegroundClear(Vector2Int cell) =>
+                cell == position || foreground.GetTileData(cell.x, cell.y).IsAir;
+            bool BackgroundClear(Vector2Int cell) => background.GetTileData(cell.x, cell.y).IsAir;
+        }
 
         private bool HasAllowedSoil(TileGrid foreground, Vector2Int position)
         {
