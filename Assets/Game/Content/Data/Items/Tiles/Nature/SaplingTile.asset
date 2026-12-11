@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.TileItemSO
   <ItemName>k__BackingField: Sapling
   <Description>k__BackingField: Plant on dirt or grass with room to grow.
-  <DisplayIcon>k__BackingField: {fileID: 21300000, guid: 60b231063b4494160af5af3594befbe5, type: 3}
+  <DisplayIcon>k__BackingField: {fileID: -1381061828, guid: b52b00e8505b74bb0868ed95cd3a0f2a, type: 3}
   <IsStackable>k__BackingField: 1
   <HeldPosition>k__BackingField: {x: 0, y: 0, z: 0}
   <HeldRotation>k__BackingField: 0
