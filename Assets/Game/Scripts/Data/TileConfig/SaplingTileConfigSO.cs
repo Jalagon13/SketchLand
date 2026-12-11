@@ -10,9 +10,9 @@ namespace SketchLand
 
         [Header("Tree Growth")]
         [SerializeField] private TreeTileConfigSO _matureTree;
-        [SerializeField] private TileConfigSO[] _allowedSoil;
-        [SerializeField, Min(0f)] private float _minGrowDurationSeconds = 4f;
+        [SerializeField] private float _minGrowDurationSeconds = 4f;
         [SerializeField, Min(0f)] private float _maxGrowDurationSeconds = 10f;
+        [SerializeField] private TileConfigSO[] _allowedSoil;
 
         public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
         {
