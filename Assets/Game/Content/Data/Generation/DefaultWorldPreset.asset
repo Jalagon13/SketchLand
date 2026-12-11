@@ -16,7 +16,7 @@ MonoBehaviour:
   Seed: 0
   GenColumnsPerFrame: 50
   Width: 1600
-  Height: 400
+  Height: 500
   RoughSurfaceHeight: 350
   UndergroundBottomLevel: 275
   SurfaceZone:
@@ -70,6 +70,36 @@ MonoBehaviour:
         RunStep: 1
         _amplitude: 15
         _frequency: 0.03
+        _formationSpacing: {x: 5, y: 18}
+        _spawnClearance: 14
+        _rollingHills:
+          Frequency: 5.2
+          Width: {x: 26, y: 66}
+          Relief: {x: 5, y: 12}
+        _plateaus:
+          Frequency: 2
+          Width: {x: 32, y: 56}
+          Relief: {x: 5, y: 9}
+        _cliffs:
+          Frequency: 1
+          Width: {x: 17, y: 29}
+          Relief: {x: 3, y: 5}
+        _outcrops:
+          Frequency: 2.5
+          Width: {x: 8, y: 15}
+          Relief: {x: 2, y: 4}
+        _clearings:
+          Frequency: 2
+          Width: {x: 24, y: 44}
+          Relief: {x: 8, y: 14}
+        _mountains:
+          Frequency: 1.5
+          Width: {x: 46, y: 72}
+          Relief: {x: 11, y: 20}
+        _hillLedgeChance: 0.77
+        _ledgeChance: 0.58
+        _ledgeHeight: {x: 2, y: 4}
+        _minimumLedgeSpacing: 18
     - rid: 2783294373672517731
       type: {class: FillWorldStep, ns: SketchLand, asm: Assembly-CSharp}
       data:
