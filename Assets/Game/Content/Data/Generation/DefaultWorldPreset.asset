@@ -96,9 +96,9 @@ MonoBehaviour:
           Frequency: 1.5
           Width: {x: 46, y: 72}
           Relief: {x: 11, y: 20}
-        _hillLedgeChance: 0.77
-        _ledgeChance: 0.58
-        _ledgeHeight: {x: 2, y: 4}
+        _hillLedgeChance: 0.92
+        _ledgeChance: 0.73
+        _ledgeHeight: {x: 2, y: 3}
         _minimumLedgeSpacing: 18
     - rid: 2783294373672517731
       type: {class: FillWorldStep, ns: SketchLand, asm: Assembly-CSharp}

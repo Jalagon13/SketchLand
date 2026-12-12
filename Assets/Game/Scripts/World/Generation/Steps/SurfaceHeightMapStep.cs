@@ -46,11 +46,11 @@ namespace SketchLand
 
         [Header("Surface Ledges")]
         [SerializeField, Range(0f, 1f), Tooltip("Chance for an eligible stretch of rolling hill to get a ledge.")]
-        private float _hillLedgeChance = 0.77f;
+        private float _hillLedgeChance = 0.92f;
         [SerializeField, Range(0f, 1f), Tooltip("Chance for an eligible stretch of plateau bank, outcrop, or mountain flank to get a ledge.")]
-        private float _ledgeChance = 0.58f;
-        [SerializeField, Tooltip("Minimum and maximum ledge height in tiles, within a range of 2 to 4.")]
-        private Vector2Int _ledgeHeight = new Vector2Int(2, 4);
+        private float _ledgeChance = 0.73f;
+        [SerializeField, Tooltip("Minimum and maximum ledge height in tiles, within a range of 2 to 3.")]
+        private Vector2Int _ledgeHeight = new Vector2Int(2, 3);
         [SerializeField, Min(0), Tooltip("Minimum horizontal distance in tiles between added ledges.")]
         private int _minimumLedgeSpacing = 18;
 
@@ -155,8 +155,8 @@ namespace SketchLand
             const int columnsPerSection = 15;
             int span = lastColumn - firstColumn;
             int sections = Mathf.Max(1, Mathf.RoundToInt(span / (float)columnsPerSection));
-            int minHeight = Mathf.Clamp(_ledgeHeight.x, 2, 4);
-            int maxHeight = Mathf.Clamp(_ledgeHeight.y, minHeight, 4);
+            int minHeight = Mathf.Clamp(_ledgeHeight.x, 2, 3);
+            int maxHeight = Mathf.Clamp(_ledgeHeight.y, minHeight, 3);
             int spacing = Mathf.Max(0, _minimumLedgeSpacing);
             for (int section = 0; section < sections; section++)
             {
