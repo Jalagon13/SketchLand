@@ -16,7 +16,7 @@ namespace SketchLand.EditorTools
             {
                 Draw("Clip"); Draw("Mask"); Draw("Additive");
                 Draw("Speed"); Draw("BlendIn"); Draw("BlendOut");
-                EditorGUILayout.HelpBox("Assign a clip authored relative to StickFigureRig. Use UpperBody.mask to leave locomotion in control of the hips and legs. Add a Cue Animations binding on PlayerAnimationPresenter.", MessageType.None);
+                EditorGUILayout.HelpBox("Assign a clip authored relative to PlayerRig. Use UpperBody.mask to leave locomotion in control of the hips and legs. Add a Cue Animations binding on PlayerAnimationPresenter.", MessageType.None);
             }
             else
             {
