@@ -329,6 +329,116 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: IronBoots1
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 929
+        width: 80
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2680db57903ce42039bb200f3f0a4c46
+      internalID: -400442233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IronBoots2
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 927
+        width: 71
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d78cce21219f416e99ecc835dc3691b
+      internalID: 475631496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IronChestPlate
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 901
+        width: 73
+        height: 110
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23cc57fc117fb43e19f72157200a2ed6
+      internalID: 2004898932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IronShoulderPad1
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 914
+        width: 68
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c80163b61ca6c4d43b7a07d3e4491ad5
+      internalID: 581957068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IronShoulderPad2
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 910
+        width: 76
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b818d04cae43b4c1184594454216e94f
+      internalID: 806889604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -346,6 +456,11 @@ TextureImporter:
       Boot_Iron_Sprite: 1474123889
       Chestplate_Iron_Sprite: -274888901
       Helmet_Iron_Sprite: -307853390
+      IronBoots1: -400442233
+      IronBoots2: 475631496
+      IronChestPlate: 2004898932
+      IronShoulderPad1: 581957068
+      IronShoulderPad2: 806889604
       Shouldplate_Iron_Left_Sprite: 172163005
       Shouldplate_Iron_Right_Sprite: -1498177833
       TatteredShirt_Shoulder_Left_Sprite: 1415531814

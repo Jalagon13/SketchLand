@@ -21,8 +21,6 @@ AvatarMask:
     m_Weight: 1
   - m_Path: Base (Hip)/Spine/Left_Upper_Arm/Left_Forearm/Left_Hand
     m_Weight: 1
-  - m_Path: Base (Hip)/Spine/Left_Upper_Arm/LeftShoulderVAP
-    m_Weight: 1
   - m_Path: Base (Hip)/Spine/Right_Upper_Arm
     m_Weight: 1
   - m_Path: Base (Hip)/Spine/Right_Upper_Arm/Right_Forearm
@@ -31,15 +29,9 @@ AvatarMask:
     m_Weight: 1
   - m_Path: Base (Hip)/Spine/Right_Upper_Arm/Right_Forearm/Right_Hand/HeldItemMount
     m_Weight: 1
-  - m_Path: Base (Hip)/Spine/Right_Upper_Arm/RightShoulderVAP
-    m_Weight: 1
   - m_Path: Base (Hip)/Spine/Head
     m_Weight: 1
   - m_Path: Base (Hip)/Spine/Head/Head_Fill
-    m_Weight: 1
-  - m_Path: Base (Hip)/Spine/Head/HeadVAP
-    m_Weight: 1
-  - m_Path: Base (Hip)/Spine/TorsoVAP
     m_Weight: 1
   - m_Path: Base (Hip)/Left_Thigh
     m_Weight: 0
@@ -47,19 +39,11 @@ AvatarMask:
     m_Weight: 0
   - m_Path: Base (Hip)/Left_Thigh/Left_Shin/Left_Foot
     m_Weight: 0
-  - m_Path: Base (Hip)/Left_Thigh/Left_Shin/LeftFootVAP
-    m_Weight: 0
-  - m_Path: Base (Hip)/Left_Thigh/LeftThighVAP
-    m_Weight: 0
   - m_Path: Base (Hip)/Right_Thigh
     m_Weight: 0
   - m_Path: Base (Hip)/Right_Thigh/Right_Shin
     m_Weight: 0
   - m_Path: Base (Hip)/Right_Thigh/Right_Shin/Right_Foot
-    m_Weight: 0
-  - m_Path: Base (Hip)/Right_Thigh/Right_Shin/RightFootVAP
-    m_Weight: 0
-  - m_Path: Base (Hip)/Right_Thigh/RightThighVAP
     m_Weight: 0
   - m_Path: Left_Leg_LimbSolver2D
     m_Weight: 0

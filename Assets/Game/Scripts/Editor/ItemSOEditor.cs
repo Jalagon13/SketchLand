@@ -28,6 +28,13 @@ namespace SketchLand
                 status.visible = true;
             }) { text = "Paste Held Pose from Copied Transform" });
             root.Add(status);
+            if (targets.Length == 1 && target is WearableItemSO wearable)
+            {
+                root.Add(new Button(() => WearableVisualEditor.Open(wearable))
+                {
+                    text = "Edit Wearable Visuals"
+                });
+            }
             InspectorElement.FillDefaultInspector(root, serializedObject, this);
             return root;
         }

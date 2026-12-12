@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.U2D;
@@ -33,6 +34,10 @@ namespace SketchLand
         [SerializeField] private Transform _rigRoot;
         [Tooltip("Optional art direction. Automatic setup does not require these references.")]
         [SerializeField] private List<WidthOverride> _widthOverrides = new();
+        [Tooltip("Optional limb whose strokes render separately in front of the body.")]
+        [SerializeField] private Transform _foregroundLimb;
+        [Tooltip("Added to the source sprite's sorting order for the foreground limb.")]
+        [SerializeField] private int _foregroundSortingOffset = 1;
         [Tooltip("Initialization-only subdivision of flexible textured triangles.")]
         [SerializeField, Range(1, 4)] private int _textureSubdivisions = 2;
 
@@ -103,6 +108,9 @@ namespace SketchLand
             copy._samplesPerSegment = _samplesPerSegment;
             copy._textureSubdivisions = _textureSubdivisions;
             copy._rigRoot = _rigRoot != null && transforms.TryGetValue(_rigRoot, out var root) ? root : null;
+            copy._foregroundLimb = _foregroundLimb != null && transforms.TryGetValue(_foregroundLimb, out var foreground)
+                ? foreground : null;
+            copy._foregroundSortingOffset = _foregroundSortingOffset;
             copy._widthOverrides = new List<WidthOverride>(_widthOverrides.Count);
             foreach (var entry in _widthOverrides)
             {
@@ -145,6 +153,7 @@ namespace SketchLand
             unchecked
             {
                 int hash = _rigRoot != null ? _rigRoot.GetInstanceID() : 0;
+                hash = hash * 31 + (_foregroundLimb != null ? _foregroundLimb.GetInstanceID() : 0);
                 hash = hash * 31 + _samplesPerSegment;
                 hash = hash * 31 + _textureSubdivisions;
                 hash = hash * 31 + _widthScale.GetHashCode();
@@ -310,6 +319,15 @@ namespace SketchLand
         /// <summary>Owns temporary presentation and suppression of one source renderer.</summary>
         private sealed class SkinView : IDisposable
         {
+            private sealed class StrokeView
+            {
+                public List<Chain> Chains;
+                public Vector3[] Positions;
+                public Mesh Mesh;
+                public Sprite Sprite;
+                public Renderer Renderer;
+            }
+
             public readonly List<Chain> Strokes = new();
             private readonly SpriteSkin _skin;
             private readonly SpriteRenderer _source;
@@ -326,10 +344,11 @@ namespace SketchLand
             private List<int>[] _children;
             private float[] _widths;
             private Vector2[] _fillUV;
-            private Mesh _strokeMesh, _artMesh;
-            private MeshRenderer _strokes, _art;
+            private StrokeView _bodyStrokes, _foregroundStrokes;
+            private Mesh _artMesh;
+            private MeshRenderer _art;
             private GameObject _container;
-            private Vector3[] _strokePositions, _artPositions, _restPositions;
+            private Vector3[] _artPositions, _restPositions;
             private ArtVertex[] _artVertices;
             private Vector2[] _restUV;
             private BoneWeight[] _restWeights;
@@ -399,7 +418,20 @@ namespace SketchLand
                 _container = new GameObject("Curve rendering (generated)")
                     { hideFlags = HideFlags.HideAndDontSave, layer = _source.gameObject.layer };
                 _container.transform.SetParent(_source.transform, false);
-                BuildStrokes(); BuildArtwork(owner._textureSubdivisions); return true;
+                var body = new List<Chain>();
+                var foreground = new List<Chain>();
+                foreach (var chain in Strokes)
+                {
+                    var start = _bones[chain.Bones[0]];
+                    if (owner._foregroundLimb != null && start.IsChildOf(owner._foregroundLimb))
+                        foreground.Add(chain);
+                    else
+                        body.Add(chain);
+                }
+                _bodyStrokes = BuildStrokes(body, "Curved strokes");
+                _foregroundStrokes = BuildStrokes(foreground, "Foreground limb strokes", useSprite: true);
+                BuildArtwork(owner._textureSubdivisions);
+                return true;
             }
             private bool IsMarker(int index) => _metadata[index].length < _sprite.bounds.size.magnitude * 0.01f;
             private void AnalyzeBone(int bone, TextureProbe probe)
@@ -469,20 +501,26 @@ namespace SketchLand
                 return closest != null ? new Anchor { Transform = closest }
                     : new Anchor { Transform = _bones[bone], Offset = Vector3.right * length };
             }
+            private GameObject CreateRenderObject(string name)
+            {
+                var child = new GameObject(name) { hideFlags = HideFlags.HideAndDontSave, layer = _source.gameObject.layer };
+                child.transform.SetParent(_container.transform, false);
+                return child;
+            }
             private MeshRenderer CreateMesh(string name, out Mesh mesh)
             {
                 mesh = new Mesh { name = name, hideFlags = HideFlags.HideAndDontSave, indexFormat = IndexFormat.UInt32 };
                 mesh.MarkDynamic();
-                var child = new GameObject(name) { hideFlags = HideFlags.HideAndDontSave, layer = _source.gameObject.layer };
-                child.transform.SetParent(_container.transform, false); child.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var child = CreateRenderObject(name);
+                child.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var renderer = child.AddComponent<MeshRenderer>(); renderer.sharedMaterial = _source.sharedMaterial;
                 renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false; return renderer;
             }
-            private void BuildStrokes()
+            private StrokeView BuildStrokes(List<Chain> chains, string name, bool useSprite = false)
             {
-                if (Strokes.Count == 0) return;
+                if (chains.Count == 0) return null;
                 var indices = new List<int>(); var uv = new List<Vector2>(); int count = 0;
-                foreach (var chain in Strokes)
+                foreach (var chain in chains)
                 {
                     chain.VertexOffset = count;
                     for (int i = 1; i < chain.Samples.Length; i++)
@@ -500,9 +538,41 @@ namespace SketchLand
                     }
                     while (uv.Count < count) uv.Add(chain.UV);
                 }
-                _strokePositions = new Vector3[count]; _strokes = CreateMesh("Curved strokes", out _strokeMesh);
-                _strokeMesh.vertices = _strokePositions; _strokeMesh.SetUVs(0, uv);
-                _strokeMesh.colors = White(count); _strokeMesh.SetTriangles(indices, 0);
+                var view = new StrokeView { Chains = chains, Positions = new Vector3[count] };
+                if (useSprite)
+                {
+                    // A SpriteRenderer interleaves the curved arm with the armor and item sprites.
+                    var texture = _sprite.texture;
+                    view.Sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                        Vector2.one * 0.5f, _sprite.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+                    view.Sprite.name = name;
+                    view.Sprite.hideFlags = HideFlags.HideAndDontSave;
+                    try
+                    {
+                        view.Sprite.SetVertexCount(count);
+                        using var coordinates = new NativeArray<Vector2>(uv.ToArray(), Allocator.Temp);
+                        var spriteIndices = new ushort[indices.Count];
+                        for (int i = 0; i < indices.Count; i++) spriteIndices[i] = checked((ushort)indices[i]);
+                        using var triangles = new NativeArray<ushort>(spriteIndices, Allocator.Temp);
+                        view.Sprite.SetVertexAttribute(VertexAttribute.TexCoord0, coordinates);
+                        view.Sprite.SetIndices(triangles);
+                        var spriteRenderer = CreateRenderObject(name).AddComponent<SpriteRenderer>();
+                        spriteRenderer.sprite = view.Sprite;
+                        view.Renderer = spriteRenderer;
+                    }
+                    catch
+                    {
+                        DestroyOwned(view.Sprite);
+                        throw;
+                    }
+                }
+                else
+                {
+                    view.Renderer = CreateMesh(name, out view.Mesh);
+                    view.Mesh.vertices = view.Positions; view.Mesh.SetUVs(0, uv);
+                    view.Mesh.colors = White(count); view.Mesh.SetTriangles(indices, 0);
+                }
+                return view;
             }
             private static Color[] White(int count)
             { var colors = new Color[count]; for (int i = 0; i < count; i++) colors[i] = Color.white; return colors; }
@@ -571,11 +641,8 @@ namespace SketchLand
                 for (int i = 0; i < _bones.Length; i++) _matrices[i] = inverse * _bones[i].localToWorldMatrix;
                 foreach (var chain in Strokes) chain.Update(inverse);
                 foreach (var chain in _artChains) chain.Update(inverse);
-                if (_strokeMesh != null)
-                {
-                    foreach (var chain in Strokes) UpdateStroke(chain, owner);
-                    _strokeMesh.vertices = _strokePositions; _strokeMesh.RecalculateBounds(); UpdateRenderer(_strokes);
-                }
+                RenderStrokes(_bodyStrokes, owner, 0);
+                RenderStrokes(_foregroundStrokes, owner, owner._foregroundSortingOffset);
                 if (_artMesh != null)
                 {
                     for (int i = 0; i < _artVertices.Length; i++)
@@ -612,7 +679,27 @@ namespace SketchLand
             }
             private Vector3 ApplyFlip(Vector3 p)
             { if (_source.flipX) p.x = -p.x; if (_source.flipY) p.y = -p.y; return p; }
-            private void UpdateStroke(Chain chain, StickFigureCurveRenderer owner)
+            private void RenderStrokes(StrokeView view, StickFigureCurveRenderer owner, int sortingOffset)
+            {
+                if (view == null) return;
+                foreach (var chain in view.Chains) UpdateStroke(chain, owner, view.Positions);
+                if (view.Sprite != null)
+                {
+                    using var positions = new NativeArray<Vector3>(view.Positions, Allocator.Temp);
+                    view.Sprite.SetVertexAttribute(VertexAttribute.Position, positions);
+                    var bounds = new Bounds(view.Positions[0], Vector3.zero);
+                    foreach (var position in view.Positions) bounds.Encapsulate(position);
+                    view.Renderer.localBounds = bounds;
+                    ((SpriteRenderer)view.Renderer).color = _source.color;
+                }
+                else
+                {
+                    view.Mesh.vertices = view.Positions;
+                    view.Mesh.RecalculateBounds();
+                }
+                UpdateRenderer(view.Renderer, sortingOffset);
+            }
+            private void UpdateStroke(Chain chain, StickFigureCurveRenderer owner, Vector3[] positions)
             {
                 int samples = owner._samplesPerSegment, point = 0;
                 for (int segment = 0; segment < chain.Bones.Count; segment++)
@@ -625,24 +712,24 @@ namespace SketchLand
                 {
                     var direction = chain.Samples[Mathf.Min(i + 1, chain.Samples.Length - 1)] - chain.Samples[Mathf.Max(i - 1, 0)];
                     var normal = new Vector3(-direction.y, direction.x).normalized * (chain.Width * 0.5f);
-                    _strokePositions[offset++] = ApplyFlip(chain.Samples[i] + normal);
-                    _strokePositions[offset++] = ApplyFlip(chain.Samples[i] - normal);
+                    positions[offset++] = ApplyFlip(chain.Samples[i] + normal);
+                    positions[offset++] = ApplyFlip(chain.Samples[i] - normal);
                 }
                 Cap(chain.Samples[0]); Cap(chain.Samples[chain.Samples.Length - 1]);
                 void Cap(Vector3 center)
                 {
-                    _strokePositions[offset++] = ApplyFlip(center);
+                    positions[offset++] = ApplyFlip(center);
                     for (int i = 0; i <= CapSides; i++)
                     {
                         float angle = i * Mathf.PI * 2f / CapSides;
-                        _strokePositions[offset++] = ApplyFlip(center + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * (chain.Width * 0.5f));
+                        positions[offset++] = ApplyFlip(center + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * (chain.Width * 0.5f));
                     }
                 }
             }
-            private void UpdateRenderer(MeshRenderer renderer)
+            private void UpdateRenderer(Renderer renderer, int sortingOffset = 0)
             {
                 renderer.gameObject.layer = _source.gameObject.layer;
-                renderer.sortingLayerID = _source.sortingLayerID; renderer.sortingOrder = _source.sortingOrder;
+                renderer.sortingLayerID = _source.sortingLayerID; renderer.sortingOrder = _source.sortingOrder + sortingOffset;
                 renderer.sharedMaterial = _source.sharedMaterial; _source.GetPropertyBlock(_properties);
                 _properties.SetTexture(MainTex, _sprite.texture); _properties.SetColor(RendererColor, _source.color);
                 _properties.SetVector(Flip, Vector4.one);
@@ -656,8 +743,8 @@ namespace SketchLand
             public void Dispose()
             {
                 RestoreSource(); if (_container != null) _container.SetActive(false);
-                DestroyOwned(_container); DestroyOwned(_strokeMesh); DestroyOwned(_artMesh);
-                _container = null; _strokeMesh = null; _artMesh = null;
+                DestroyOwned(_container); DestroyOwned(_bodyStrokes?.Mesh); DestroyOwned(_foregroundStrokes?.Sprite); DestroyOwned(_artMesh);
+                _container = null; _bodyStrokes = null; _foregroundStrokes = null; _artMesh = null;
             }
         }
 

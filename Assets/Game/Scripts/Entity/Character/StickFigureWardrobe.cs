@@ -1,213 +1,106 @@
 using System.Collections.Generic;
 using UnityEngine;
-#if UNITY_EDITOR
-using UnityEditor;
-#endif
 
 namespace SketchLand
 {
-    [ExecuteAlways]
     [DisallowMultipleComponent]
     public class StickFigureWardrobe : MonoBehaviour
     {
-        [Header("Attachment Points")]
-        [SerializeField] private List<VisualAttachmentPoint> _attachmentPoints = new();
-        [Header("Initial Wearables")]
-        [Tooltip("Later entries win when visual priorities match.")]
-        [SerializeField] private List<WearableItemSO> _initialItems = new();
-        public IReadOnlyList<WearableItemSO> InitialItems => _initialItems;
-        public int EquippedVisualCount => _equippedItems.Count;
-
-        private readonly Dictionary<int, WearableItemSO> _equippedItems = new();
-        private readonly List<int> _initialHandles = new();
-        private readonly List<WearableItemSO> _appliedInitialItems = new();
-        private readonly Dictionary<VisualAttachmentPointId, VisualAttachmentPoint> _points = new();
-        private readonly List<VisualAttachmentPoint> _previousPoints = new();
-        private readonly Dictionary<VisualAttachmentPointId, WinningPiece> _winners = new();
-        private readonly HashSet<VisualAttachmentPointId> _itemPoints = new();
+        private readonly Dictionary<int, EquippedWearable> _equippedItems = new();
+        private readonly Dictionary<WearableVisualChannel, EquippedWearable> _channelWinners = new();
+        private readonly List<(int EntryId, WearableVisualPiece Piece, Transform Bone)> _resolvedPieces = new();
+        private readonly List<SpriteRenderer> _renderers = new();
         private int _nextHandleId;
-        private bool _initialized;
-        private volatile bool _visualDirty;
 
-        private struct WinningPiece
+        private readonly struct EquippedWearable
         {
-            public int EntryId;
-            public int Priority;
-            public Sprite Sprite;
+            public readonly int Id;
+            public readonly WearableItemSO Item;
+            public readonly int SlotOrder;
+
+            public EquippedWearable(int id, WearableItemSO item, int slotOrder)
+            {
+                Id = id;
+                Item = item;
+                SlotOrder = slotOrder;
+            }
+
+            public bool TakesPrecedenceOver(EquippedWearable other)
+            {
+                bool isArmor = Item is ArmorItemSO;
+                if (isArmor != (other.Item is ArmorItemSO))
+                    return !isArmor;
+                if (SlotOrder != other.SlotOrder)
+                    return SlotOrder < other.SlotOrder;
+                return Id > other.Id;
+            }
         }
 
-        private void OnEnable()
-        {
-            ApplyVisuals();
-#if UNITY_EDITOR
-            EditorApplication.update += ApplyEditorVisuals;
-#endif
-        }
-
-        private void OnDisable()
-        {
-#if UNITY_EDITOR
-            EditorApplication.update -= ApplyEditorVisuals;
-#endif
-        }
-
-        private void OnValidate() => _visualDirty = true;
-
-        private void Update()
-        {
-            if (_visualDirty)
-                ApplyVisuals();
-        }
-
-#if UNITY_EDITOR
-        private void ApplyEditorVisuals()
-        {
-            // Asset edits do not invoke OnValidate on the rig using the asset.
-            if (this != null && isActiveAndEnabled)
-                ApplyVisuals();
-        }
-#endif
-
-        public WardrobeHandle EquipVisual(WearableItemSO item)
+        public WardrobeHandle EquipVisual(WearableItemSO item, int slotOrder = 0)
         {
             if (item == null)
                 return default;
 
-            SynchronizeInitialItems();
-            int id = AddEntry(item);
+            int id = ++_nextHandleId;
+            _equippedItems.Add(id, new EquippedWearable(id, item, slotOrder));
             ApplyVisuals();
-            
             return new WardrobeHandle(this, id);
-        }
-
-        public bool IsEquipped(WardrobeHandle handle)
-        {
-            return ReferenceEquals(handle.Owner, this) && _equippedItems.ContainsKey(handle.Id);
         }
 
         public bool UnequipVisual(WardrobeHandle handle)
         {
-            if (!IsEquipped(handle))
+            if (!ReferenceEquals(handle.Owner, this) || !_equippedItems.Remove(handle.Id))
                 return false;
 
-            _equippedItems.Remove(handle.Id);
-            _initialHandles.Remove(handle.Id);
             ApplyVisuals();
-            
             return true;
         }
 
-        public WardrobeHandle[] GetEquippedHandles()
+        private void ApplyVisuals()
         {
-            SynchronizeInitialItems();
-            var handles = new WardrobeHandle[_equippedItems.Count];
-            int index = 0;
-            
-            foreach (int id in _equippedItems.Keys)
-                handles[index++] = new WardrobeHandle(this, id);
-                
-            return handles;
-        }
-
-        public void ClearVisuals()
-        {
-            SynchronizeInitialItems();
-            _equippedItems.Clear();
-            _initialHandles.Clear();
-            ApplyVisuals();
-        }
-
-        private int AddEntry(WearableItemSO item)
-        {
-            int id = ++_nextHandleId;
-            _equippedItems.Add(id, item);
-            return id;
-        }
-
-        private void SynchronizeInitialItems()
-        {
-            bool changed = !_initialized || _initialItems.Count != _appliedInitialItems.Count;
-            if (!changed)
+            // Hide immediately so replaced pieces do not overlap while Destroy is deferred.
+            foreach (SpriteRenderer renderer in _renderers)
             {
-                for (int i = 0; i < _initialItems.Count; i++)
-                    if (_initialItems[i] != _appliedInitialItems[i])
-                    {
-                        changed = true;
-                        break;
-                    }
-            }
-            if (!changed)
-                return;
-
-            // Editing the initial outfit replaces only its entries; runtime entries survive.
-            foreach (int id in _initialHandles)
-                _equippedItems.Remove(id);
-                
-            _initialHandles.Clear();
-            _appliedInitialItems.Clear();
-            
-            foreach (WearableItemSO item in _initialItems)
-            {
-                _appliedInitialItems.Add(item);
-                if (item != null)
-                    _initialHandles.Add(AddEntry(item));
-            }
-            
-            _initialized = true;
-        }
-
-        public void ApplyVisuals()
-        {
-            SynchronizeInitialItems();
-            
-            _previousPoints.Clear();
-            _previousPoints.AddRange(_points.Values);
-            _points.Clear();
-            
-            foreach (VisualAttachmentPoint point in _attachmentPoints)
-            {
-                if (point == null || point.Id == VisualAttachmentPointId.None)
+                if (renderer == null)
                     continue;
-                // First registration owns the identity if it is accidentally duplicated.
-                _points.TryAdd(point.Id, point);
+                renderer.enabled = false;
+                Destroy(renderer.gameObject);
             }
-            
-            foreach (VisualAttachmentPoint previous in _previousPoints)
-                if (previous != null && !_points.ContainsValue(previous))
-                    previous.SetSprite(null);
+            _renderers.Clear();
 
-            _winners.Clear();
-            
-            foreach (var entry in _equippedItems)
+            _channelWinners.Clear();
+            _resolvedPieces.Clear();
+            foreach (EquippedWearable entry in _equippedItems.Values)
             {
-                WearableVisualData visuals = entry.Value != null ? entry.Value.Visuals : null;
-                
-                if (visuals == null)
+                if (entry.Item == null || entry.Item.Visuals == null)
                     continue;
 
-                _itemPoints.Clear();
-                
-                foreach (WearableVisualPiece piece in visuals.Pieces)
+                foreach (WearableVisualPiece piece in entry.Item.Visuals.Pieces)
                 {
-                    if (piece == null || piece.Sprite == null || !_points.ContainsKey(piece.AttachmentPoint) || !_itemPoints.Add(piece.AttachmentPoint))
+                    if (piece == null || piece.Sprite == null)
                         continue;
 
-                    if (!_winners.TryGetValue(piece.AttachmentPoint, out WinningPiece winner)
-                        || visuals.Priority > winner.Priority
-                        || (visuals.Priority == winner.Priority && entry.Key > winner.EntryId))
-                        _winners[piece.AttachmentPoint] = new WinningPiece
-                        {
-                            EntryId = entry.Key,
-                            Priority = visuals.Priority,
-                            Sprite = piece.Sprite
-                        };
+                    Transform bone = piece.FindBone(transform);
+                    if (bone == null)
+                    {
+                        Debug.LogWarning($"Wearable '{entry.Item.name}' has an invalid bone path '{piece.BonePath}'.", this);
+                        continue;
+                    }
+
+                    _resolvedPieces.Add((entry.Id, piece, bone));
+                    if (piece.Channel != WearableVisualChannel.None &&
+                        (!_channelWinners.TryGetValue(piece.Channel, out EquippedWearable winner) ||
+                         entry.TakesPrecedenceOver(winner)))
+                        _channelWinners[piece.Channel] = entry;
                 }
             }
-            
-            foreach (var point in _points)
-                point.Value.SetSprite(_winners.TryGetValue(point.Key, out WinningPiece winner) ? winner.Sprite : null);
-                
-            _visualDirty = false;
+
+            var rigRenderer = GetComponent<SpriteRenderer>();
+            foreach (var (entryId, piece, bone) in _resolvedPieces)
+            {
+                if (piece.Channel == WearableVisualChannel.None || _channelWinners[piece.Channel].Id == entryId)
+                    _renderers.Add(piece.CreateRenderer(bone, rigRenderer));
+            }
         }
     }
 }

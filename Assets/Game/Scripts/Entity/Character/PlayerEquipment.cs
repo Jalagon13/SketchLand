@@ -40,12 +40,12 @@ namespace SketchLand
                 _wardrobe.UnequipVisual(handle);
         }
 
-        private void EquipVisual<T>(Dictionary<T, WardrobeHandle> handles, T slot, WearableItemSO item)
+        private void EquipVisual<T>(Dictionary<T, WardrobeHandle> handles, T slot, WearableItemSO item, int slotOrder)
         {
             UnequipVisual(handles, slot);
             
             if (_wardrobe != null && item != null)
-                handles[slot] = _wardrobe.EquipVisual(item);
+                handles[slot] = _wardrobe.EquipVisual(item, slotOrder);
         }
 
         private void UnequipVisual<T>(Dictionary<T, WardrobeHandle> handles, T slot)
@@ -123,7 +123,7 @@ namespace SketchLand
                 accessorySO.OnEquip(Player.Instance.Character);
             }
             
-            EquipVisual(_accessoryVisualHandles, index, accessorySO);
+            EquipVisual(_accessoryVisualHandles, index, accessorySO, index);
             RefreshEquipment();
         }
         
@@ -196,7 +196,7 @@ namespace SketchLand
                 armorSO.OnEquip(Player.Instance.Character);
             }
             
-            EquipVisual(_armorVisualHandles, type, armorSO);
+            EquipVisual(_armorVisualHandles, type, armorSO, (int)type);
             CheckSetBonus();
             RefreshEquipment();
         }

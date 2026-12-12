@@ -20,14 +20,28 @@ MonoBehaviour:
   <HeldRotation>k__BackingField: 0
   <HeldScale>k__BackingField: {x: 1, y: 1, z: 1}
   <Visuals>k__BackingField:
-    <Priority>k__BackingField: 0
     _pieces:
-    - <AttachmentPoint>k__BackingField: 20
-      <Sprite>k__BackingField: {fileID: -274888901, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
-    - <AttachmentPoint>k__BackingField: 40
-      <Sprite>k__BackingField: {fileID: -1498177833, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
-    - <AttachmentPoint>k__BackingField: 30
-      <Sprite>k__BackingField: {fileID: 172163005, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
+    - <Sprite>k__BackingField: {fileID: 2004898932, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
+      <BonePath>k__BackingField: Base (Hip)/Spine
+      <LocalPosition>k__BackingField: {x: -0.104, y: -0.003, z: 0}
+      <LocalRotation>k__BackingField: {x: 0, y: 0, z: -0.7071068, w: 0.7071068}
+      <LocalScale>k__BackingField: {x: 1, y: 1, z: 1}
+      <SortingOrder>k__BackingField: 2
+      <Channel>k__BackingField: 0
+    - <Sprite>k__BackingField: {fileID: 581957068, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
+      <BonePath>k__BackingField: Base (Hip)/Spine/Right_Upper_Arm
+      <LocalPosition>k__BackingField: {x: 0.134, y: -0.029, z: 0}
+      <LocalRotation>k__BackingField: {x: -0, y: -0, z: 0.80518806, w: 0.5930196}
+      <LocalScale>k__BackingField: {x: 0.94766504, y: 0.94766504, z: 1.1149}
+      <SortingOrder>k__BackingField: 4
+      <Channel>k__BackingField: 0
+    - <Sprite>k__BackingField: {fileID: 806889604, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
+      <BonePath>k__BackingField: Base (Hip)/Spine/Left_Upper_Arm
+      <LocalPosition>k__BackingField: {x: 0.1516, y: 0.0681, z: 0}
+      <LocalRotation>k__BackingField: {x: -0, y: -0, z: 0.5515848, w: 0.8341189}
+      <LocalScale>k__BackingField: {x: 0.96270996, y: 0.96270996, z: 1.1326}
+      <SortingOrder>k__BackingField: 1
+      <Channel>k__BackingField: 0
   <ArmorPieceType>k__BackingField: 1
   <Defense>k__BackingField: 4
   _secondaryStats: []
