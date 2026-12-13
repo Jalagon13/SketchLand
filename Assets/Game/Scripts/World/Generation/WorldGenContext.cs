@@ -28,7 +28,7 @@ namespace SketchLand
             FgGrid = new TileData[width, height];
             BgGrid = new TileData[width, height];
             SurfaceHeightMap = new int[width];
-            Zones = zones ?? new[] { new WorldZone(new WorldZoneAppearance(), 0, height, true) };
+            Zones = zones ?? new[] { new WorldZone(null, 0, height, true) };
             Random = new(Seed);
         }
     }

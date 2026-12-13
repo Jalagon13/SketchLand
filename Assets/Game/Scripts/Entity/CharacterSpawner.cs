@@ -21,7 +21,7 @@ namespace SketchLand
         public ServerCharacter Host => _host;
 
         private readonly HashSet<ServerCharacter> _ownedCharacters = new();
-        public float LocalCurrentCharCount
+        public float LocalSpawnCost
         {
             get
             {
@@ -45,92 +45,82 @@ namespace SketchLand
             _host = host;
         }
 
+        private readonly Dictionary<CharacterSO, (float weight, Vector2 position)> _eligible = new();
+
+        private CharacterSpawnCircumstance GetCircumstance()
+        {
+            var world = WorldManager.Instance;
+            var pos = _host.transform.position;
+            return new CharacterSpawnCircumstance(world.GetZoneAtPosition(pos.x, pos.y).Definition, world.Clock.CurrentPhase);
+        }
+
         public void TickSpawner()
         {
             UpdateAreas();
+            CurrentCircumstance = GetCircumstance();
+            float used = LocalSpawnCost;
+            float limit = CurrentCircumstance.MaxSpawnCost;
+            if (used >= limit) return;
 
-            CurrentCircumstance = CharacterSpawnRules.Instance.GetCircumstances(_host);
+            var manager = CharacterManager.Instance;
+            float chance = CurrentCircumstance.PerSecondSpawnChance * manager.SpawnMultiplier(used / limit);
+            if (Random.value >= ConvertSpawnChancePerSecondToPerTick(chance)) return;
 
-            float newPerSecondSpawnChance = CalculatePerSecondSpawnChance();
-            float tickChance = ConvertSpawnChancePerSecondToPerTick(newPerSecondSpawnChance);
-
-            if (Random.value >= tickChance)
-                return;
-
-            BeginCharacterSpawnAttempt();
-        }
-
-        private void BeginCharacterSpawnAttempt()
-        {
-            if (!CharacterManager.Instance.CanSpawnCharacter())
-                return;
-
-            if (LocalCurrentCharCount >= CurrentCircumstance.MaxCharacterCount)
-                return; // Enforce local cap
-
-            if (!TryToFindSpawnSpot(out CharacterSpawnEntry spawnEntry, out Vector2 spawnSpot))
-                return;
-            
-            if(!CharacterManager.Instance.TrySpawnCharacter(this, spawnEntry.Character.CharacterPrefab, spawnSpot, out _))
-                return;
-                
-            // Debug.Log($"Host's local char count: {LocalCurrentCharCount}/{CurrentCircumstance.MaxCharacterCount}");
-            // Debug.Log($"Global Character count: {CharacterManager.Instance.CurrentCharacterCount}/{CharacterManager.Instance.GlobalMaxCharCap}");
-        }
-
-        private bool TryToFindSpawnSpot(out CharacterSpawnEntry spawnEntry, out Vector2 spawnSpot)
-        {
+            float available = Mathf.Min(limit - used, manager.RemainingSpawnCost);
+            if (available <= 0) return;
             var world = WorldManager.Instance;
-            spawnEntry = default;
-            spawnSpot = default;
-
             for (int attempt = 0; attempt < 50; attempt++)
             {
-                // Find a random position in spawn area
-                int randX = Random.Range(_spawnArea.xMin, _spawnArea.xMax);
-                int randY = Random.Range(_spawnArea.yMin, _spawnArea.yMax);
-                var candidate = new Vector2Int(randX, randY);
-                
-                if (!WorldManager.Instance.FgGrid.IsInBounds(candidate.x, candidate.y))
-                    continue; // If out of bounds try again
-                    
-                var fgTd = WorldManager.Instance.FgGrid.GetTileData(candidate.x, candidate.y);
+                var candidate = new Vector2Int(Random.Range(_spawnArea.xMin, _spawnArea.xMax),
+                    Random.Range(_spawnArea.yMin, _spawnArea.yMax));
+                if (!world.FgGrid.IsInBounds(candidate.x, candidate.y) ||
+                    world.FgGrid.GetTileData(candidate.x, candidate.y).HasTile) continue;
 
-                if (fgTd.HasTile)
-                    continue; // If has tile, try again
-                    
-                bool hasGround = TryFindGround(candidate, out Vector2Int foundGroundSpot);
-                if (!CurrentCircumstance.SpawnPool.TrySelectCharacter(
-                    entry => CanSpawnCharacter(entry.Character)
-                        && TryGetSpawnPosition(entry, candidate, hasGround, foundGroundSpot, out _), out spawnEntry))
-                    continue;
+                _eligible.Clear();
+                if (!_noSpawnArea.Contains(candidate))
+                    CollectAt(candidate, CharacterSpawnLocation.OpenAir, available);
+                if (TryFindGround(candidate, out var ground))
+                    CollectAt(ground, CharacterSpawnLocation.Ground, available);
 
-                if (!TryGetSpawnPosition(spawnEntry, candidate, hasGround, foundGroundSpot, out Vector2 spawnPosition))
-                    continue;
-
-                spawnSpot = spawnPosition;
-                return true;
+                if (_eligible.Count == 0) continue;
+                float total = 0;
+                foreach (var choice in _eligible.Values) total += choice.weight;
+                float roll = Random.value * total;
+                int remaining = _eligible.Count;
+                foreach (var pair in _eligible)
+                {
+                    roll -= pair.Value.weight;
+                    if (roll > 0 && --remaining > 0) continue;
+                    manager.TrySpawnCharacter(this, pair.Key.CharacterPrefab, pair.Value.position, out _);
+                    return;
+                }
             }
-            
-            // If all attempts dont make it return false
-            return false;
         }
 
-        private bool TryGetSpawnPosition(CharacterSpawnEntry entry, Vector2Int candidate, bool hasGround,
-            Vector2Int ground, out Vector2 position)
+        private void CollectAt(Vector2Int tile, CharacterSpawnLocation location, float available)
         {
             var world = WorldManager.Instance;
-            bool flying = entry.SpawnLocation == CharacterSpawnLocation.OpenAir;
-            Vector2Int tile = flying ? candidate : ground;
-            position = (Vector2)tile + Vector2.one * 0.5f;
-            if (flying ? _noSpawnArea.Contains(candidate) : !hasGround) return false;
-            var zone = world.GetZoneAtY(tile.y);
-            bool openBackground = world.BgGrid.GetTileData(tile.x, tile.y).IsAir;
-            if (!entry.CanSpawn(zone, world.Clock.CurrentPhase, openBackground)) return false;
-            if (entry.RequireSkyAccess && !HasOpenSky(world.FgGrid, tile)) return false;
-            if (flying)
-                return CharacterSpawnSpace.IsOpenSurfaceAir(world.FgGrid, world.BgGrid, zone, position, entry.Character.BodyColliderSize);
-            return TestSpotForSpace(entry, ground, out position);
+            var zone = world.GetZoneAtPosition(tile.x, tile.y);
+            var entries = GameDataRegistry.Instance.SpawnPool.GetEntries(zone.Definition, world.Clock.CurrentPhase, location);
+            bool? sky = null;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var character = entries[i].Character;
+                var rule = entries[i].Rule;
+                if (character.SpawnCost > available ||
+                    (_eligible.TryGetValue(character, out var best) && best.weight >= rule.Weight)) continue;
+                if (rule.RequireOpenBackground && !world.BgGrid.GetTileData(tile.x, tile.y).IsAir) continue;
+                if (rule.RequireSkyAccess && !(sky ??= HasOpenSky(world.FgGrid, tile))) continue;
+
+                Vector2 position = (Vector2)tile + Vector2.one * 0.5f;
+                if (location == CharacterSpawnLocation.OpenAir)
+                {
+                    if (!CharacterSpawnSpace.IsOpenAir(world.FgGrid, world.BgGrid, zone, position,
+                        character.BodyColliderSize, rule.RequireOpenBackground)) continue;
+                }
+                else if (!TestSpotForSpace(character, tile, out position)) continue;
+                _eligible[character] = (rule.Weight, position);
+            }
         }
 
         private static bool HasOpenSky(TileGrid grid, Vector2Int spot)
@@ -142,10 +132,10 @@ namespace SketchLand
             return true;
         }
 
-        private bool TestSpotForSpace(CharacterSpawnEntry spawnEntry, Vector2Int foundGroundSpot, out Vector2 spawnPosition)
+        private bool TestSpotForSpace(CharacterSO character, Vector2Int foundGroundSpot, out Vector2 spawnPosition)
         {
             TileGrid grid = WorldManager.Instance.FgGrid;
-            Vector2 size = spawnEntry.Character.BodyColliderSize;
+            Vector2 size = character.BodyColliderSize;
             Vector2 halfSize = size * 0.5f;
             
             spawnPosition = new(foundGroundSpot.x + 0.5f, foundGroundSpot.y + 0.5f + halfSize.y);
@@ -213,10 +203,9 @@ namespace SketchLand
 
         public bool CanSpawnCharacter(CharacterSO character)
         {
-            if (character == null) return false;
-            var circumstance = CharacterSpawnRules.Instance.GetCircumstances(_host);
-            return LocalCurrentCharCount + character.SpawnCost <= circumstance.MaxCharacterCount
-                && CharacterManager.Instance.CanSpawnCharacter(character.SpawnCost);
+            return character != null && character.SpawnCost > 0 &&
+                LocalSpawnCost + character.SpawnCost <= GetCircumstance().MaxSpawnCost &&
+                character.SpawnCost <= CharacterManager.Instance.RemainingSpawnCost;
         }
 
         public void RegisterOwnedCharacter(ServerCharacter character)
@@ -241,27 +230,6 @@ namespace SketchLand
             _noSpawnArea = CreateRectCenteredAt(hostPosInt, _noSpawnAreaDimensions);
             _activeArea = CreateRectCenteredAt(hostPosInt, _activeAreaDimensions);
             _timerSafeArea = CreateRectCenteredAt(hostPosInt, _timerSafeAreaDimensions);
-        }
-
-        private float CalculatePerSecondSpawnChance()
-        {
-            float perSecondChance = CurrentCircumstance.PerSecondSpawnChance;
-            float populationRatio = CurrentCircumstance.MaxCharacterCount > 0 ? LocalCurrentCharCount / CurrentCircumstance.MaxCharacterCount : 1f;
-            float chanceMultiplier;
-
-            // Increase the odds of spawning when this spawner's owned population is low.
-            if (populationRatio < 0.2f)
-                chanceMultiplier = 1.8f;
-            else if (populationRatio < 0.4f)
-                chanceMultiplier = 1.6f;
-            else if (populationRatio < 0.6f)
-                chanceMultiplier = 1.4f;
-            else if (populationRatio < 0.8f)
-                chanceMultiplier = 1.2f;
-            else
-                chanceMultiplier = 1f;
-
-            return Mathf.Clamp01(perSecondChance * chanceMultiplier);
         }
 
         private float ConvertSpawnChancePerSecondToPerTick(float perSecondChance)

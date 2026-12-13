@@ -4,39 +4,27 @@ using UnityEngine;
 namespace SketchLand
 {
     [Serializable]
-    public class WorldZoneAppearance
+    public sealed class WorldZoneLayer
     {
-        public string Name = "Surface";
-        [Tooltip("Repeating terrain fill behind background walls. Empty uses parallax in Surface, or a black backdrop in lower zones.")]
-        public TerrainTileConfigSO BackgroundTerrain;
-    }
-
-    [Serializable]
-    public sealed class WorldZoneLayer : WorldZoneAppearance
-    {
-        [Tooltip("World Y below which this zone begins. It extends to the next lower zone, or the world bottom. Regenerate the world after changing boundaries.")]
+        [Tooltip("World Y below which this layer begins. Regenerate after changing boundaries.")]
         [Min(0)] public int StartsBelowY = 312;
-
-        public WorldZoneLayer()
-        {
-            Name = "Underground";
-        }
+        public WorldZoneSO Zone;
     }
 
-    /// <summary>A generated horizontal band. MinY is inclusive, MaxY is exclusive.</summary>
+    /// <summary>Generated band. MinY is inclusive and MaxY is exclusive.</summary>
     public readonly struct WorldZone
     {
-        public WorldZoneAppearance Appearance { get; }
+        public WorldZoneSO Definition { get; }
         public int MinY { get; }
         public int MaxY { get; }
         public bool AllowsNaturalDaylight { get; }
 
-        public WorldZone(WorldZoneAppearance appearance, int minY, int maxY, bool allowsNaturalDaylight)
+        public WorldZone(WorldZoneSO definition, int minY, int maxY, bool surface)
         {
-            Appearance = appearance;
+            Definition = definition;
             MinY = minY;
             MaxY = maxY;
-            AllowsNaturalDaylight = allowsNaturalDaylight;
+            AllowsNaturalDaylight = definition != null ? definition.AllowsNaturalDaylight : surface;
         }
     }
 }

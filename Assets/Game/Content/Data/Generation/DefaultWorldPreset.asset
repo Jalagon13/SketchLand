@@ -19,13 +19,10 @@ MonoBehaviour:
   Height: 500
   RoughSurfaceHeight: 350
   UndergroundBottomLevel: 275
-  SurfaceZone:
-    Name: Surface
-    BackgroundTerrain: {fileID: 0}
+  SurfaceZone: {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
   LowerZones:
-  - Name: Underground
-    BackgroundTerrain: {fileID: 11400000, guid: de53f42a1a9254889bd3b400b4b4244a, type: 2}
-    StartsBelowY: 325
+  - StartsBelowY: 325
+    Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
   Steps:
   - rid: 2783294373672517730
   - rid: 2783294373672517731

@@ -29,6 +29,17 @@ MonoBehaviour:
   <FallDamageThreshold>k__BackingField: 5
   <DamagePerExtraTile>k__BackingField: 2
   <SpawnCost>k__BackingField: 1
+  EnableNaturalSpawning: 1
+  SpawnRules:
+  - Name: Forest Night
+    Enabled: 1
+    Zones:
+    - {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
+    Phases: 8
+    Weight: 100
+    Location: 0
+    RequireOpenBackground: 1
+    RequireSkyAccess: 0
   <CharacterDamagedSFX>k__BackingField:
     Guid:
       Data1: -1489350017

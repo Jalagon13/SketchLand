@@ -11,8 +11,17 @@ namespace SketchLand
         [SerializeField] private bool _enableSpawning = true;
         
         [SerializeField, Tooltip("Maximum total Spawn Cost across all spawned NPCs.")]
-        private int _globalMaxCharacterCap = 200;
-        public int GlobalMaxCharCap => _globalMaxCharacterCap;
+        [UnityEngine.Serialization.FormerlySerializedAs("_globalMaxCharacterCap"), Min(0)]
+        private float _globalMaxSpawnCost = 200;
+        [SerializeField, Tooltip("X = fraction of local budget used. Y = spawn chance multiplier.")]
+        private AnimationCurve _populationRecovery = new(
+            new Keyframe(0, 1.8f, 0, float.PositiveInfinity),
+            new Keyframe(0.2f, 1.6f, 0, float.PositiveInfinity),
+            new Keyframe(0.4f, 1.4f, 0, float.PositiveInfinity),
+            new Keyframe(0.6f, 1.2f, 0, float.PositiveInfinity),
+            new Keyframe(0.8f, 1));
+        public float SpawnMultiplier(float fraction) => _populationRecovery.Evaluate(fraction);
+        public float RemainingSpawnCost => _enableSpawning ? _globalMaxSpawnCost - CurrentSpawnCost : 0;
         
         [SerializeField] private float _durationTillCharacterDespawns = 20f;
         
@@ -30,7 +39,7 @@ namespace SketchLand
             }
         }
 
-        public float CurrentCharacterCount
+        public float CurrentSpawnCost
         {
             get
             {
@@ -102,7 +111,7 @@ namespace SketchLand
         // Ticks after everything in the entitymanager so it uses up to date positions
         public void TickCharacters() 
         {
-            if(!WorldManager.Instance.IsWorldReady) return;
+            if (!WorldManager.Instance.IsWorldReady || NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) return;
             
             if(_spawners.Count > 0)
             {
@@ -219,7 +228,7 @@ namespace SketchLand
         {
             if (character == null)
             {
-                _characterDespawnTimers.Remove(null);
+                if (!ReferenceEquals(character, null)) _characterDespawnTimers.Remove(character);
                 return;
             }
             
@@ -269,13 +278,6 @@ namespace SketchLand
                     return; // Found and removed, exit early
                 }
             }
-        }
-
-        public bool CanSpawnCharacter(float spawnCost = 0f)
-        { 
-            float current = CurrentCharacterCount;
-            return _enableSpawning && current < _globalMaxCharacterCap
-                && current + spawnCost <= _globalMaxCharacterCap;
         }
 
         private void DrawRectIntGizmo(RectInt rect)

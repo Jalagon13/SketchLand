@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using FMODUnity;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace SketchLand
 {
-    [CreateAssetMenu(fileName = "New Character SO", menuName = "OceanGame/CharacterSO")]
+    [CreateAssetMenu(fileName = "New Character SO", menuName = "SketchLand/Character")]
     public class CharacterSO : ScriptableObject
     {
 
@@ -28,24 +29,33 @@ namespace SketchLand
         [field: Header("Fall Damage")]
         [field: Tooltip("When disabled, this character skips fall tracking and takes no fall damage. Disable for permanently flying NPCs.")]
         [field: SerializeField] public bool CanTakeFallDamage { get; private set; } = true;
-        [field: SerializeField, Min(0f)] public float FallDamageThreshold { get; private set; } = 5f;
-        [field: SerializeField, Min(0f)] public float DamagePerExtraTile { get; private set; } = 2f;
+        [field: SerializeField, MinValue(0f)] public float FallDamageThreshold { get; private set; } = 5f;
+        [field: SerializeField, MinValue(0f)] public float DamagePerExtraTile { get; private set; } = 2f;
 
-        [field: Header("Spawning")]
+        [field: Header("Natural Spawning")]
         [field: Tooltip("Amount this NPC contributes to local and global population limits. Supports fractions, e.g. 0.5 for small creatures or 3 for large monsters.")]
-        [field: SerializeField] public float SpawnCost { get; private set; } = 1f;
+        [field: SerializeField, MinValue(0.01f)] public float SpawnCost { get; private set; } = 1f;
+        public bool EnableNaturalSpawning;
+        [ShowIf(nameof(EnableNaturalSpawning)), ListDrawerSettings(ListElementLabelName = nameof(CharacterSpawnRule.Name))]
+        public List<CharacterSpawnRule> SpawnRules = new();
 
-        [field: Header("Game Feel")]
-        [field: SerializeField] public EventReference CharacterDamagedSFX { get; private set; }
-        [field: SerializeField] public EventReference CharacterDeathSFX { get; private set; }
-        
+#if UNITY_EDITOR
+        // Reindex on the next spawn attempt after live Inspector edits.
+        public static int SpawnRevision { get; private set; }
+        private void OnValidate() => SpawnRevision++;
+#endif
+
         [Header("AI State Machine")]
         [SerializeReference]
         public CharacterRootState RootState;
+        
+        [field: Header("Game Feel")]
+        [field: SerializeField] public EventReference CharacterDamagedSFX { get; private set; }
+        [field: SerializeField] public EventReference CharacterDeathSFX { get; private set; }
 
         [field: Header("Drops")]
-        [SerializeField, Min(0)] private int _minSketchNotes;
-        [SerializeField, Min(0)] private int _maxSketchNotes;
+        [SerializeField, MinValue(0)] private int _minSketchNotes;
+        [SerializeField, MinValue(0)] private int _maxSketchNotes;
         [field: SerializeField] public List<LootDropEntry> LootDrops = new();
 
         public void DropLoot(Vector2 position)

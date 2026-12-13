@@ -20,8 +20,8 @@ namespace SketchLand
         public int UndergroundBottomLevel = 275;
 
         [Header("World Zones")]
-        [Tooltip("Always present above the highest lower-zone boundary. Only Surface generates natural daylight.")]
-        public WorldZoneAppearance SurfaceZone = new();
+        [Tooltip("Zone above the highest lower-layer boundary.")]
+        public WorldZoneSO SurfaceZone;
         [Tooltip("Horizontal layers, resolved from highest Starts Below Y to lowest. Each can use its own repeating terrain background. All lower zones disable natural daylight sources.")]
         public List<WorldZoneLayer> LowerZones = new() { new WorldZoneLayer() };
 
@@ -67,7 +67,7 @@ namespace SketchLand
             // Stable ordering makes duplicate boundaries deterministic: the first entry wins.
             layers = layers.OrderByDescending(layer => layer.StartsBelowY).ToList();
             var zones = new List<WorldZone>();
-            WorldZoneAppearance appearance = SurfaceZone ?? new WorldZoneAppearance();
+            WorldZoneSO definition = SurfaceZone;
             bool surface = true;
             int top = height;
             foreach (WorldZoneLayer layer in layers)
@@ -75,12 +75,12 @@ namespace SketchLand
                 // Keep at least one row of Surface, and ignore empty/duplicate layers.
                 int boundary = Mathf.Clamp(layer.StartsBelowY, 0, height - 1);
                 if (boundary <= 0 || boundary >= top) continue;
-                zones.Add(new WorldZone(appearance, boundary, top, surface));
-                appearance = layer;
+                zones.Add(new WorldZone(definition, boundary, top, surface));
+                definition = layer.Zone;
                 surface = false;
                 top = boundary;
             }
-            zones.Add(new WorldZone(appearance, 0, top, surface));
+            zones.Add(new WorldZone(definition, 0, top, surface));
             return zones.ToArray();
         }
     }

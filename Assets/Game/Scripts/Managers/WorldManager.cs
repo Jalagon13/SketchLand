@@ -39,6 +39,9 @@ namespace SketchLand
         public int SeaLevel { get; private set; }
         public IReadOnlyList<WorldZone> Zones { get; private set; } = Array.Empty<WorldZone>();
 
+        // Today's layers span the full width. Horizontal biomes can be resolved here later.
+        public WorldZone GetZoneAtPosition(float x, float y) => GetZoneAtY(y);
+
         public WorldZone GetZoneAtY(float worldY)
         {
             // Zones are stored from top to bottom, with no gaps between bands.

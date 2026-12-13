@@ -46,11 +46,11 @@ MonoBehaviour:
   _minSketchNotes: 0
   _maxSketchNotes: 0
   _matureTree: {fileID: 11400000, guid: 4f515916d235640d480d2b10b7f502af, type: 2}
+  _minGrowDurationSeconds: 90
+  _maxGrowDurationSeconds: 480
   _allowedSoil:
   - {fileID: 11400000, guid: b63dc996a25c44ec7b9a9572bf76ccca, type: 2}
   - {fileID: 11400000, guid: 351353116e811413bb8b8471749de904, type: 2}
-  _minGrowDurationSeconds: 4
-  _maxGrowDurationSeconds: 10
   references:
     version: 2
     RefIds:

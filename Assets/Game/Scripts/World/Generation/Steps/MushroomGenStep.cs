@@ -27,7 +27,7 @@ namespace SketchLand
             {
                 foreach (var zone in ctx.Zones)
                 {
-                    bool isUnderground = string.Equals(zone.Appearance?.Name, "Underground", StringComparison.OrdinalIgnoreCase);
+                    bool isUnderground = string.Equals(zone.Definition?.name, "Underground", StringComparison.OrdinalIgnoreCase);
                     if (!zone.AllowsNaturalDaylight && !isUnderground) continue;
 
                     double totalChance = mushroomChance + (isUnderground ? undergroundPoopChance : 0d);

@@ -11,6 +11,38 @@ namespace SketchLand
         [SerializeField] private List<ItemSO> _itemDatabase = new();
         [field: SerializeField] public ItemSO SketchNote { get; private set; }
 
+        // Populated by the editor for Play Mode and baked into the scene copy at build time.
+        [SerializeField, HideInInspector] private CharacterSO[] _characters;
+        public IReadOnlyList<CharacterSO> Characters => _characters;
+        private CharacterSpawnPool _spawnPool;
+        public CharacterSpawnPool SpawnPool
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (_spawnRevision != CharacterSO.SpawnRevision)
+                {
+                    _spawnRevision = CharacterSO.SpawnRevision;
+                    _spawnPool = null;
+                }
+#endif
+                return _spawnPool ??= new CharacterSpawnPool(_characters);
+            }
+        }
+
+#if UNITY_EDITOR
+        private int _spawnRevision;
+        public static CharacterSO[] FindCharacters()
+        {
+            var ids = UnityEditor.AssetDatabase.FindAssets("t:CharacterSO", new[] { "Assets" });
+            System.Array.Sort(ids, System.StringComparer.Ordinal);
+            return System.Array.ConvertAll(ids, id => UnityEditor.AssetDatabase.LoadAssetAtPath<CharacterSO>(
+                UnityEditor.AssetDatabase.GUIDToAssetPath(id)));
+        }
+
+        public void BakeCharacters() => _characters = FindCharacters();
+#endif
+
         private Dictionary<TileConfigSO, ushort> _tileToIdMap = new();
         private Dictionary<ItemSO, ushort> _itemToIdMap = new();
 
@@ -18,6 +50,10 @@ namespace SketchLand
         {
             Instance = this;
             InitializeRegistry();
+#if UNITY_EDITOR
+            BakeCharacters();
+#endif
+            _spawnPool = null;
         }
 
         private void InitializeRegistry()

@@ -40,7 +40,7 @@ namespace SketchLand
             int used = 0;
             foreach (WorldZone zone in world.Zones)
             {
-                TerrainTileConfigSO config = zone.Appearance.BackgroundTerrain;
+                TerrainTileConfigSO config = zone.Definition?.BackgroundTerrain;
                 // A missing lower-zone texture stays black, so removing a selection never reveals sky.
                 if (config == null && zone.AllowsNaturalDaylight) continue;
                 float bottom = Mathf.Max(min.y, zone.MinY);
@@ -48,7 +48,7 @@ namespace SketchLand
                 if (max.x <= min.x || top <= bottom) continue;
 
                 View view = GetView(used++, parent);
-                view.Root.name = zone.Appearance.Name + " zone backdrop";
+                view.Root.name = zone.Definition?.name + " zone backdrop";
                 view.Root.layer = gameObjectLayer;
                 view.Renderer.sortingLayerID = sortingLayer;
                 view.Renderer.sortingOrder = sortingOrder;
