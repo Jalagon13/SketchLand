@@ -1,3 +1,4 @@
+using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.Tilemaps;
@@ -20,8 +21,8 @@ namespace SketchLand
         [field: SerializeField] public TileBase DrawTile { get; private set; }
 
         [Header("Sketch Note Drops")]
-        [SerializeField, Min(0)] private int _minSketchNotes;
-        [SerializeField, Min(0)] private int _maxSketchNotes;
+        [SerializeField, MinValue(0)] private int _minSketchNotes;
+        [SerializeField, MinValue(0)] private int _maxSketchNotes;
 
         protected override void DropAdditionalLoot(Vector2 position)
         {
