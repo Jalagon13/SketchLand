@@ -30,6 +30,7 @@ MonoBehaviour:
   - rid: 2783294373672517732
   - rid: 2417915780188864747
   - rid: 2783294373672517734
+  - rid: 5575534644221706716
   - rid: 2783294373672517733
   - rid: 2417915422396383457
   - rid: 2417915575389388911
@@ -159,3 +160,13 @@ MonoBehaviour:
         _surfaceTaperDepth: 24
         _surfaceEntranceSpacing: 240
         _surfaceEntranceMaxDepth: 14
+    - rid: 5575534644221706716
+      type: {class: ForestPoolGenStep, ns: SketchLand, asm: Assembly-CSharp}
+      data:
+        RunStep: 1
+        Forest: {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
+        MinimumSize: 12
+        MaximumSize: 20
+        Frequency: 0.02
+        MinimumSpacing: 90
+        MaximumDepth: 4

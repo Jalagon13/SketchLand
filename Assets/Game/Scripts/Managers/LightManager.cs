@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -24,9 +25,9 @@ namespace SketchLand
 
         [Header("Light Attenuation")]
         [FormerlySerializedAs("_solidFgTransmission")]
-        [SerializeField, Min(0f)] private float _solidForegroundAttenuation = 2f;
+        [SerializeField, MinValue(0f)] private float _solidForegroundAttenuation = 2f;
         [FormerlySerializedAs("_bgTransmission")]
-        [SerializeField, Min(0f)] private float _backgroundOnlyAttenuation = 0.5f;
+        [SerializeField, MinValue(0f)] private float _backgroundOnlyAttenuation = 0.5f;
 
         [Header("Foreground Smoothing")]
         [SerializeField] private bool _enableForegroundBlur = true;

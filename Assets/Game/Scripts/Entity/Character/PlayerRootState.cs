@@ -14,8 +14,11 @@ namespace SketchLand
         public bool IsAirborne => ActiveChild == Airborne;
         public bool IsClimbingLadder => ActiveChild is PlayerLadderClimbingState;
         public override bool CanFollowGround => !IsClimbingLadder;
-        internal bool CanStandOnLadderTop => !IsClimbingLadder || _ladderClimbing.IsMountingTop;
-        internal int? IgnoredPlatformRow { get; private set; }
+        public override bool CanStandOnLadderTop => !IsClimbingLadder || _ladderClimbing.IsMountingTop;
+        public override bool CollidesWithPlatforms => !IsClimbingLadder;
+        public override int? IgnoredPlatformRow => _ignoredPlatformRow;
+        public override bool SuppressFallDamage => IsClimbingLadder || CanSwim;
+        private int? _ignoredPlatformRow;
         internal float GroundHorizontalInput => _mountedHorizontalPressCount == GameInput.Instance.HorizontalMovePressCount
             ? 0f : _ctx.DesiredDirection.x;
 
@@ -30,6 +33,23 @@ namespace SketchLand
                 return MovementSpeed * (1f + bonus * 0.01f);
             }
         }
+
+        private const float SwimDepth = 0.25f;
+        internal bool CanSwim => !IsClimbingLadder && _ctx.WaterDepth >= SwimDepth;
+        internal bool IsDriftingWithCurrent => ActiveChild == Grounded && !_ctx.IsKnockedBack
+            && _ctx.WaterCurrent.x != 0f && Mathf.Abs(GroundHorizontalInput) <= 0.01f;
+
+        internal void MoveHorizontal(float input, float drySpeed, float dt)
+        {
+            float drag = Mathf.Clamp01(_ctx.WaterDepth);
+            float speed = _ctx.IsInWater ? Mathf.Min(drySpeed, _ctx.Data.BaseSpeed) : drySpeed;
+            float target = input * speed * (1f - 0.5f * drag) + _ctx.WaterCurrent.x * 1.1f;
+            _ctx.UpdateHorizontalMovement(target, dt * (1f - 0.65f * drag));
+        }
+
+        internal bool Swimming => CanSwim || (_ctx.IsInWater && _ctx.Velocity.y > 0f);
+        internal float WaterRiseSpeed => 3.2f + _ctx.WaterCurrent.y * 1.2f;
+        internal float WaterSinkSpeed => -2.2f + _ctx.WaterCurrent.y * 1.2f;
 
         private bool _isSprinting;
         private float _sprintIdleSeconds;
@@ -52,6 +72,8 @@ namespace SketchLand
             Grounded = new PlayerGroundedState(null, this, ctx);
             Airborne = new PlayerAirborneState(null, this, ctx);
             _ladderClimbing = new PlayerLadderClimbingState(this, ctx);
+
+            if (ctx.IsOwner) Player.Instance.BindCharacter(ctx);
         }
 
         protected override State GetInitialState() => Grounded;
@@ -86,7 +108,7 @@ namespace SketchLand
 
         internal void KeepStandingAfterMount() => _mountedHorizontalPressCount = GameInput.Instance.HorizontalMovePressCount;
 
-        internal void DropThroughPlatform(int row) => IgnoredPlatformRow = row;
+        internal void DropThroughPlatform(int row) => _ignoredPlatformRow = row;
 
         protected override void OnDamaged()
         {
@@ -106,7 +128,7 @@ namespace SketchLand
         {
             if (IgnoredPlatformRow is int row &&
                 _ctx.transform.position.y - _ctx.ColliderSize.y * 0.5f < row + PlatformTileConfigSO.SurfaceHeight)
-                IgnoredPlatformRow = null;
+                _ignoredPlatformRow = null;
 
             var player = Player.Instance;
             
@@ -120,7 +142,7 @@ namespace SketchLand
                 && (horizontalInput > 0f ? _ctx.CollisionResult.TouchingRight : _ctx.CollisionResult.TouchingLeft);
             _sprintIdleSeconds = _isSprinting && !hasMoveInput ? _sprintIdleSeconds + fixedDeltaTime : 0f;
 
-            bool canSprint = _ctx.IsOwner && !input.IsGameplayInputBlocked && !walkOnly && !pushingWall
+            bool canSprint = !_ctx.IsInWater && _ctx.IsOwner && !input.IsGameplayInputBlocked && !walkOnly && !pushingWall
                 && _ctx.Health.CurrentLifeState.Value != LifeState.Dead && !_ctx.IsKnockedBack && !IsClimbingLadder;
             bool sprintRequested = hasMoveInput && (sprintPressed || input.SprintHeld);
             _isSprinting = canSprint && (_isSprinting || sprintRequested) && _sprintIdleSeconds < SprintStopGraceSeconds;
@@ -129,7 +151,7 @@ namespace SketchLand
             float blend = 1f - Mathf.Exp(-player.SprintTransitionSharpness * fixedDeltaTime);
             
             MovementSpeed = Mathf.Lerp(MovementSpeed, targetSpeed, blend);
-            if (walkOnly)
+            if (walkOnly || _ctx.IsInWater)
                 MovementSpeed = Mathf.Min(MovementSpeed, _ctx.Data.BaseSpeed);
         }
 
@@ -327,7 +349,8 @@ namespace SketchLand
                     : null;
             }
 
-            if(_player.JumpPressed)
+            bool swimUp = ((PlayerRootState)Parent).CanSwim && _ctx.IsOwner && GameInput.Instance.JumpHold;
+            if (_player.JumpPressed || swimUp)
             {
                 _player.JumpPressed = false;
                 var airborne = ((PlayerRootState)Parent).Airborne;
@@ -450,6 +473,22 @@ namespace SketchLand
                 return;
             }
 
+            var root = (PlayerRootState)Parent;
+            if (root.Swimming)
+            {
+                // Replace the land jump arc while submerged. Holding jump also
+                // works after walking off a bank or falling into deep water.
+                _riseSpeed = _coyoteTimer = _jumpBufferTimer = 0f;
+                _coyoteJumpRequested = false;
+                bool rise = _ctx.IsOwner && GameInput.Instance.JumpHold && !_ctx.CollisionResult.TouchingTop;
+                float target = rise ? root.WaterRiseSpeed : root.WaterSinkSpeed;
+                float acceleration = rise ? 14f : ServerCharacter.GravityForce * 0.32f;
+                _ctx.Velocity.y = Mathf.MoveTowards(Mathf.Clamp(_ctx.Velocity.y, -3.5f, 3.2f),
+                    target, acceleration * fixedDeltaTime);
+                root.MoveHorizontal(_ctx.DesiredDirection.x, root.MovementSpeed * _player.AirborneMoveSpeedMultiplier, fixedDeltaTime);
+                return;
+            }
+
             if (_coyoteTimer > 0f)
             {
                 _coyoteTimer -= fixedDeltaTime;
@@ -490,11 +529,19 @@ namespace SketchLand
 
             // Allow horizontal movement while airborne
             var currentSpeed = ((PlayerRootState)Parent).MovementSpeed * _player.AirborneMoveSpeedMultiplier;
-            _ctx.UpdateHorizontalMovement(_ctx.DesiredDirection.x * currentSpeed, fixedDeltaTime);
+            root.MoveHorizontal(_ctx.DesiredDirection.x, currentSpeed, fixedDeltaTime);
         }
 
         internal void BeginJump()
         {
+            var root = (PlayerRootState)Parent;
+            if (root.CanSwim)
+            {
+                _riseSpeed = 0f;
+                _ctx.Velocity.y = root.WaterRiseSpeed;
+                return;
+            }
+
             var player = Player.Instance;
             float bonus = player.Food?.BonusJumpHeightTiles ?? 0;
             float tap = Mathf.Max(0.01f, player.TapJumpHeight) + bonus;
@@ -589,7 +636,7 @@ namespace SketchLand
                 return;
 
             var root = (PlayerRootState)Parent.Parent;
-            _ctx.UpdateHorizontalMovement(root.GroundHorizontalInput * root.GroundMovementSpeed, fixedDeltaTime);
+            root.MoveHorizontal(root.GroundHorizontalInput, root.GroundMovementSpeed, fixedDeltaTime);
 
         }
     }
@@ -628,7 +675,7 @@ namespace SketchLand
                 return;
 
             var root = (PlayerRootState)Parent.Parent;
-            _ctx.UpdateHorizontalMovement(root.GroundHorizontalInput * root.GroundMovementSpeed, fixedDeltaTime);
+            root.MoveHorizontal(root.GroundHorizontalInput, root.GroundMovementSpeed, fixedDeltaTime);
         }
     }
 

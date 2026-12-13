@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SketchLand
@@ -14,6 +15,8 @@ namespace SketchLand
 
         public TileData[,] FgGrid { get; set; }
         public TileData[,] BgGrid { get; set; }
+        public List<Vector2Int> WaterCells { get; } = new();
+        public HashSet<int> PoolColumns { get; } = new();
         public int[] SurfaceHeightMap { get; }
         public WorldZone[] Zones { get; }
 

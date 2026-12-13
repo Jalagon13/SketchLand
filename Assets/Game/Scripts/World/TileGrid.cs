@@ -354,7 +354,7 @@ namespace SketchLand
             if (tileChanged && TileBreakProgress.Remove(new Vector2Int(x - previous.OffsetX, y - previous.OffsetY)))
                 OnBreakProgressChanged?.Invoke();
 
-            bool visualChanged = tileChanged || previous.State != value.State;
+            bool visualChanged = tileChanged || previous.State != value.State || previous.IsSolid != value.IsSolid;
 
             if (visualChanged)
             {

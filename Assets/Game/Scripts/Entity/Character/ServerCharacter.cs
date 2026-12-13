@@ -26,10 +26,16 @@ namespace SketchLand
         public CharacterStats Stats { get; private set; }
         public DamageReceiver DamageReceiver { get; private set; }
         public CharacterRootState RootState { get; private set; }
-        protected override bool CollidesWithLadderTops => RootState is PlayerRootState { CanStandOnLadderTop: true };
-        protected override bool CollidesWithPlatforms =>
-            RootState is PlayerRootState { IsClimbingLadder: false } or RabbitRootStateAI;
-        protected override int? IgnoredPlatformRow => (RootState as PlayerRootState)?.IgnoredPlatformRow;
+
+        // Sampled once before the state machine runs each physics tick.
+        // Depth is the immersed area divided by collider width, in tiles.
+        public float WaterDepth { get; private set; }
+        public Vector2 WaterCurrent { get; private set; }
+        public bool IsInWater => WaterDepth > 0f;
+
+        protected override bool CollidesWithLadderTops => RootState?.CanStandOnLadderTop == true;
+        protected override bool CollidesWithPlatforms => RootState?.CollidesWithPlatforms == true;
+        protected override int? IgnoredPlatformRow => RootState?.IgnoredPlatformRow;
         protected override bool FollowsGround => RootState?.CanFollowGround == true;
         public Animator Animator => _animator;
         public float FacingDirection { get; private set; } = 1f;
@@ -81,9 +87,6 @@ namespace SketchLand
 
         public override void OnNetworkSpawn()
         {
-            if (IsOwner && TryGetComponent<PlayerFood>(out _))
-                Player.Instance.BindCharacter(this);
-
             ClearKnockback();
             ResetFallTracking();
             RootState?.Dispose();
@@ -93,6 +96,7 @@ namespace SketchLand
             if (RootState == null) return;
 
             RootState.Initialize(this);
+            SampleWater(WorldManager.Instance);
             Machine = new StateMachineBuilder(RootState).Build(_debugStateOn);
             Machine.Start();
         }
@@ -102,6 +106,7 @@ namespace SketchLand
             ClearKnockback();
             ResetFallTracking();
             RootState?.Dispose();
+            (WaterDepth, WaterCurrent) = (0f, Vector2.zero);
             RootState = null;
             Machine = null;
             base.OnNetworkDespawn();
@@ -117,6 +122,7 @@ namespace SketchLand
 
         private void OnDisable()
         {
+            (WaterDepth, WaterCurrent) = (0f, Vector2.zero);
             ResetFallTracking();
             if (EntityManager.Instance != null)
             {
@@ -132,10 +138,17 @@ namespace SketchLand
             Machine.UpdateTick(Time.deltaTime);
         }
 
+        private void SampleWater(WorldManager world)
+        {
+            (WaterDepth, WaterCurrent) = world != null && world.IsWorldReady && world.Water != null
+                ? world.Water.Sample(transform.position, ColliderSize) : default;
+        }
+
         public override void FixedTick(float fixedDeltaTime)
         {
-            if (!WorldManager.Instance.IsWorldReady) return;
-            if (Machine == null) return;
+            var world = WorldManager.Instance;
+            SampleWater(world);
+            if (world == null || !world.IsWorldReady || Machine == null) return;
 
             if (!IsKnockedBack)
                 SetFacing(DesiredDirection.x);
@@ -164,7 +177,7 @@ namespace SketchLand
         {
             // Disabled characters never allocate a tracker or perform fall detection.
             if (!Data.CanTakeFallDamage || !IsServer || Health.CurrentLifeState.Value == LifeState.Dead ||
-                RootState is PlayerRootState { IsClimbingLadder: true })
+                RootState?.SuppressFallDamage == true)
             {
                 ResetFallTracking();
                 return;

@@ -15,6 +15,7 @@ namespace SketchLand
         [SerializeField] private SpriteTileRenderer _backgroundObjects;
         [SerializeField] private DamageOverlayRenderer _backgroundDamage;
 
+        private LiquidRenderer _water;
         private TileGrid _foreground;
         private TileGrid _background;
         private PlayerCamera _view;
@@ -77,6 +78,8 @@ namespace SketchLand
             // Terrain checks its visible chunks each frame.
             // Only dirty chunks rebuild their meshes.
             _terrain.Render(world);
+            _water ??= new LiquidRenderer(transform);
+            _water.Render(world.Water, view.CurrentVisibleTileBounds);
 
             if (!_refreshRequested && !_refreshDamageRequested)
                 return;
@@ -138,8 +141,11 @@ namespace SketchLand
             _view = null;
         }
 
+        private void OnDestroy() => _water?.Dispose();
+
         private void ClearViews()
         {
+            _water?.Clear();
             if (_terrain != null)
                 _terrain.Clear();
 

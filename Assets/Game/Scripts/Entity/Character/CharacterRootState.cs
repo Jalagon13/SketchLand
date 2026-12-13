@@ -8,6 +8,10 @@ namespace SketchLand
         protected ServerCharacter _ctx;
 
         public virtual bool CanFollowGround => true;
+        public virtual bool CanStandOnLadderTop => false;
+        public virtual bool CollidesWithPlatforms => false;
+        public virtual int? IgnoredPlatformRow => null;
+        public virtual bool SuppressFallDamage => false;
         
         // Parameterless constructor so Unity can instantiate it in the inspector
         public CharacterRootState() : base(null, null) { }

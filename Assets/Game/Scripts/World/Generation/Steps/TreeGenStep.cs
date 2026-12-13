@@ -23,7 +23,7 @@ namespace SketchLand
             for (int x = 1; x < ctx.Width - 1; x++)
             {
                 int y = ctx.SurfaceHeightMap[x];
-                if (y >= minimumSurfaceY && y < ctx.Height - 1 &&
+                if (!ctx.PoolColumns.Contains(x) && y >= minimumSurfaceY && y < ctx.Height - 1 &&
                     ctx.SurfaceHeightMap[x - 1] == y && ctx.SurfaceHeightMap[x + 1] == y &&
                     ctx.FgGrid[x - 1, y].TileId == grassId &&
                     ctx.FgGrid[x, y].TileId == grassId &&

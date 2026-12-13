@@ -113,15 +113,22 @@ namespace SketchLand
             _hasInitialSpawn = true;
         }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal bool TryDebugTeleport(Vector2Int cell)
         {
             if (Character == null || Character.Health.CurrentLifeState.Value != LifeState.Alive)
                 return false;
 
             // Put the player's feet in the selected cell so the first open tile above a floor is usable.
-            Vector3 destination = new(cell.x + 0.5f, cell.y + Character.ColliderSize.y * 0.5f,
-                Character.transform.position.z);
+            return TryDebugTeleport(new Vector2(cell.x + 0.5f, cell.y + Character.ColliderSize.y * 0.5f));
+        }
+
+        internal bool TryDebugTeleport(Vector2 point)
+        {
+            if (Character == null || Character.Health.CurrentLifeState.Value != LifeState.Alive)
+                return false;
+
+            Vector3 destination = new(point.x, point.y, Character.transform.position.z);
             if (!WorldManager.Instance.IsSpawnAreaClear(destination, Character.ColliderSize)) return false;
 
             Character.Velocity = Vector2.zero;

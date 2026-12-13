@@ -6,6 +6,8 @@ namespace SketchLand
     [Serializable]
     public class RabbitRootStateAI : CharacterRootState
     {
+        public override bool CollidesWithPlatforms => true;
+
         [Header("Hop Settings")]
         [SerializeField] private float _minIdleTime = 1f;
         [SerializeField, Min(0f)] private float _maxIdleTime = 4f;
