@@ -209,7 +209,7 @@ namespace SketchLand
             if (Player.Instance.JumpPressed)
             {
                 _root.BlockGrabUntilUpReleased();
-                _ctx.Velocity.y = Player.Instance.GetJumpLaunchSpeed();
+                _root.Airborne.BeginJump();
                 return _root.Airborne;
             }
 
@@ -330,9 +330,9 @@ namespace SketchLand
             if(_player.JumpPressed)
             {
                 _player.JumpPressed = false;
-                _ctx.Velocity.y = _player.GetJumpLaunchSpeed();
-                
-                return (Parent as PlayerRootState).Airborne;
+                var airborne = ((PlayerRootState)Parent).Airborne;
+                airborne.BeginJump();
+                return airborne;
             }
 
             if (_ctx.IsOwner && _ctx.CollisionResult.PlatformRow is int row && GameInput.Instance.MoveInput.y < -0.01f)
@@ -382,8 +382,12 @@ namespace SketchLand
     {
         private readonly ServerCharacter _ctx;
         private Player _player;
-        private float _jumpHoldTimer; // Used for keeping track of how long jump has been held.
-        private bool _jumpHoldEnded;
+        private float _riseSpeed;
+        private float _sharedGravity;
+        private float _heldGravity;
+        private float _releasedGravity;
+        private float _tapTimeLeft;
+        private bool _released;
         private float _jumpBufferTimer; // Used for keeping track of how long the player can buffer a jump after pressing jump while airborne
         private float _coyoteTimer;
         private bool _coyoteJumpRequested;
@@ -419,19 +423,12 @@ namespace SketchLand
             _coyoteJumpRequested = false;
             _topTouchedFlag = false;
 
-            // On Jump Animation set here
-            if (!_ctx.IsKnockedBack && GameInput.Instance.JumpHold && _ctx.Velocity.y > 0)
-            {
-                _jumpHoldTimer = _player.MaxJumpHoldDuration;
-                _jumpHoldEnded = false;
-            }
-            
             GameInput.Instance.OnJumpPressed += OnJumpPressed;
         }
 
         protected override void OnExit()
         {
-            _jumpHoldTimer = 0;
+            _riseSpeed = 0f;
             _jumpBufferTimer = 0;
             _coyoteTimer = 0;
             _coyoteJumpRequested = false;
@@ -445,8 +442,7 @@ namespace SketchLand
             if (_ctx.IsKnockedBack)
             {
                 // A hit cancels jump assistance; holding jump must not extend the launch.
-                _jumpHoldTimer = 0f;
-                _jumpHoldEnded = true;
+                _riseSpeed = 0f;
                 _coyoteTimer = 0f;
                 _coyoteJumpRequested = false;
                 _jumpBufferTimer = 0f;
@@ -462,9 +458,7 @@ namespace SketchLand
             if (_coyoteJumpRequested)
             {
                 _coyoteJumpRequested = false;
-                _ctx.Velocity.y = _player.GetJumpLaunchSpeed();
-                _jumpHoldTimer = GameInput.Instance.JumpHold ? _player.MaxJumpHoldDuration : 0f;
-                _jumpHoldEnded = !GameInput.Instance.JumpHold;
+                BeginJump();
             }
 
             if (_jumpBufferTimer > 0)
@@ -474,27 +468,66 @@ namespace SketchLand
 
             if (_ctx.CollisionResult.TouchingTop && !_topTouchedFlag) // Player bangs his head during jump, set velocity to -0.1 once
             {
-                _jumpHoldEnded = true;
+                _riseSpeed = 0f;
                 _topTouchedFlag = true;
                 _ctx.Velocity.y = -0.1f;
             }
 
-            if (GameInput.Instance.JumpHold && _ctx.Velocity.y > 0 && _jumpHoldTimer > 0 && !_jumpHoldEnded)
+            if (_riseSpeed > 0f && _ctx.Velocity.y > 0f)
             {
-                // Apply gravity for the part of the final tick left after the hold expires.
-                float heldTime = Mathf.Min(_jumpHoldTimer, fixedDeltaTime);
-                _jumpHoldTimer -= heldTime;
-                _ctx.ApplyGravity(fixedDeltaTime - heldTime);
+                _released |= !GameInput.Instance.JumpHold;
+                float shared = Mathf.Min(_tapTimeLeft, fixedDeltaTime);
+                _tapTimeLeft -= shared;
+                float rise = RiseDistance(shared, _sharedGravity);
+                rise += RiseDistance(fixedDeltaTime - shared, _released ? _releasedGravity : _heldGravity);
+                _ctx.Velocity.y = rise / fixedDeltaTime;
             }
             else
             {
-                _jumpHoldEnded = true;
+                _riseSpeed = 0f;
                 _ctx.ApplyGravity(fixedDeltaTime);
             }
-        
+
             // Allow horizontal movement while airborne
             var currentSpeed = ((PlayerRootState)Parent).MovementSpeed * _player.AirborneMoveSpeedMultiplier;
             _ctx.UpdateHorizontalMovement(_ctx.DesiredDirection.x * currentSpeed, fixedDeltaTime);
+        }
+
+        internal void BeginJump()
+        {
+            var player = Player.Instance;
+            float bonus = player.Food?.BonusJumpHeightTiles ?? 0;
+            float tap = Mathf.Max(0.01f, player.TapJumpHeight) + bonus;
+            float held = Mathf.Max(tap, player.HeldJumpHeight + bonus);
+            float duration = Mathf.Max(0.01f, player.MaxJumpHoldDuration);
+            _riseSpeed = 2f * held / duration;
+            _heldGravity = _riseSpeed / duration;
+
+            // A steep held arc can pass the tap height before the tap window ends.
+            // In that case coast through the window, then decelerate to the chosen apex.
+            _tapTimeLeft = Mathf.Clamp(player.JumpTapWindow, 0f, 0.99f * duration * tap / (2f * held - tap));
+            _sharedGravity = _heldGravity;
+            if (_tapTimeLeft * (_riseSpeed - 0.5f * _heldGravity * _tapTimeLeft) >= tap)
+            {
+                _sharedGravity = 0f;
+                _riseSpeed = 2f * held / (duration + _tapTimeLeft);
+                _heldGravity = _riseSpeed / (duration - _tapTimeLeft);
+            }
+            float sharedRise = _tapTimeLeft * (_riseSpeed - 0.5f * _sharedGravity * _tapTimeLeft);
+            float speed = _riseSpeed - _sharedGravity * _tapTimeLeft;
+            _releasedGravity = speed * speed / (2f * (tap - sharedRise));
+            _released = !GameInput.Instance.JumpHold;
+            _ctx.Velocity.y = _riseSpeed;
+        }
+
+        // Integrate only to the apex, including when it falls between physics ticks.
+        private float RiseDistance(float seconds, float gravity)
+        {
+            if (gravity == 0f) return _riseSpeed * seconds;
+            float time = Mathf.Min(seconds, _riseSpeed / gravity);
+            float distance = time * (_riseSpeed - 0.5f * gravity * time);
+            _riseSpeed = Mathf.Max(0f, _riseSpeed - gravity * time);
+            return distance;
         }
 
         private void OnJumpPressed()

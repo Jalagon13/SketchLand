@@ -68,40 +68,67 @@ namespace SketchLand
 
             float available = Mathf.Min(limit - used, manager.RemainingSpawnCost);
             if (available <= 0) return;
+            if (TrySelectSpawn(available, out var character, out var position))
+                manager.TrySpawnCharacter(this, character.CharacterPrefab, position, out _);
+        }
+
+        private bool TrySelectSpawn(float available, out CharacterSO character, out Vector2 position)
+        {
+            // The first valid site sets the zone. Give both placement types a chance
+            // to compete there so plentiful air tiles don't override the authored weights.
             var world = WorldManager.Instance;
-            for (int attempt = 0; attempt < 50; attempt++)
+            _eligible.Clear();
+            WorldZoneSO zone = null;
+            bool needAir = true, needGround = true;
+            for (int attempt = 0; attempt < 50 && (needAir || needGround); attempt++)
             {
                 var candidate = new Vector2Int(Random.Range(_spawnArea.xMin, _spawnArea.xMax),
                     Random.Range(_spawnArea.yMin, _spawnArea.yMax));
                 if (!world.FgGrid.IsInBounds(candidate.x, candidate.y) ||
                     world.FgGrid.GetTileData(candidate.x, candidate.y).HasTile) continue;
 
-                _eligible.Clear();
-                if (!_noSpawnArea.Contains(candidate))
-                    CollectAt(candidate, CharacterSpawnLocation.OpenAir, available);
-                if (TryFindGround(candidate, out var ground))
-                    CollectAt(ground, CharacterSpawnLocation.Ground, available);
+                if (needAir && !_noSpawnArea.Contains(candidate))
+                    CheckSite(candidate, CharacterSpawnLocation.OpenAir, ref needAir);
+                if (needGround && TryFindGround(candidate, out var ground))
+                    CheckSite(ground, CharacterSpawnLocation.Ground, ref needGround);
+            }
 
-                if (_eligible.Count == 0) continue;
-                float total = 0;
-                foreach (var choice in _eligible.Values) total += choice.weight;
-                float roll = Random.value * total;
-                int remaining = _eligible.Count;
-                foreach (var pair in _eligible)
-                {
-                    roll -= pair.Value.weight;
-                    if (roll > 0 && --remaining > 0) continue;
-                    manager.TrySpawnCharacter(this, pair.Key.CharacterPrefab, pair.Value.position, out _);
-                    return;
-                }
+            float total = 0;
+            foreach (var choice in _eligible.Values) total += choice.weight;
+            float roll = Random.value * total;
+            int remaining = _eligible.Count;
+            foreach (var pair in _eligible)
+            {
+                roll -= pair.Value.weight;
+                if (roll > 0 && --remaining > 0) continue;
+                character = pair.Key;
+                position = pair.Value.position;
+                return true;
+            }
+            character = null;
+            position = default;
+            return false;
+
+            void CheckSite(Vector2Int tile, CharacterSpawnLocation location, ref bool needed)
+            {
+                var band = world.GetZoneAtPosition(tile.x, tile.y);
+                if (zone && band.Definition != zone) return;
+                if (!CollectAt(tile, band, location, available)) return;
+                needed = false;
+                if (zone) return;
+                zone = band.Definition;
+                var pool = GameDataRegistry.Instance.SpawnPool;
+                var phase = world.Clock.CurrentPhase;
+                needAir &= pool.GetEntries(zone, phase, CharacterSpawnLocation.OpenAir).Count > 0;
+                needGround &= pool.GetEntries(zone, phase, CharacterSpawnLocation.Ground).Count > 0;
             }
         }
 
-        private void CollectAt(Vector2Int tile, CharacterSpawnLocation location, float available)
+        private bool CollectAt(Vector2Int tile, WorldZone zone, CharacterSpawnLocation location, float available)
         {
             var world = WorldManager.Instance;
-            var zone = world.GetZoneAtPosition(tile.x, tile.y);
             var entries = GameDataRegistry.Instance.SpawnPool.GetEntries(zone.Definition, world.Clock.CurrentPhase, location);
+            bool found = false;
             bool? sky = null;
             for (int i = 0; i < entries.Count; i++)
             {
@@ -120,7 +147,9 @@ namespace SketchLand
                 }
                 else if (!TestSpotForSpace(character, tile, out position)) continue;
                 _eligible[character] = (rule.Weight, position);
+                found = true;
             }
+            return found;
         }
 
         private static bool HasOpenSky(TileGrid grid, Vector2Int spot)

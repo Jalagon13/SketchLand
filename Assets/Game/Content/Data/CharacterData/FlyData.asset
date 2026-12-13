@@ -28,7 +28,7 @@ MonoBehaviour:
   <CanTakeFallDamage>k__BackingField: 0
   <FallDamageThreshold>k__BackingField: 5
   <DamagePerExtraTile>k__BackingField: 2
-  <SpawnCost>k__BackingField: 1
+  <SpawnCost>k__BackingField: 0.5
   EnableNaturalSpawning: 1
   SpawnRules:
   - Name: Underground All
@@ -40,6 +40,8 @@ MonoBehaviour:
     Location: 1
     RequireOpenBackground: 0
     RequireSkyAccess: 0
+  RootState:
+    rid: 5575534508880167005
   <CharacterDamagedSFX>k__BackingField:
     Guid:
       Data1: 0
@@ -54,8 +56,6 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
-  RootState:
-    rid: 5575534508880167005
   _minSketchNotes: 1
   _maxSketchNotes: 2
   LootDrops: []

@@ -24,13 +24,18 @@ namespace SketchLand
             if (!isActiveAndEnabled || Vector2.Distance(player.Character.transform.position, aimPoint) > player.InteractRange)
                 return false;
 
-            var grid = WorldManager.Instance.GetGrid(layer);
+            var world = WorldManager.Instance;
+            var grid = world.GetGrid(layer);
             bool background = layer == WorldManager.LayerType.Background;
             if (!MiningTargetResolver.TryResolve(grid, aimPoint, background, out cell)) return false;
 
             tile = grid.GetTileData(cell.x, cell.y);
-            return tool.CanHarvest(tile.TileConfig)
-                && (!background || tile.IsPlayerPlaced || HasAdjacentAir(grid, cell));
+            if (!tool.CanHarvest(tile.TileConfig)) return false;
+            if (!background || tile.IsPlayerPlaced || HasAdjacentAir(grid, cell)) return true;
+
+            // A pickaxe can start an opening behind a foreground tile. Check the
+            // resolved wall cell, since its rendered edge can extend into a neighbor.
+            return tool.HarvestType == HarvestType.Pickaxe && world.FgGrid.GetTileData(cell.x, cell.y).HasTile;
         }
 
         public void PlayBreakingSound(TileConfigSO tile, Vector2Int cell)

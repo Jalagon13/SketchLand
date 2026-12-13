@@ -28,14 +28,14 @@ MonoBehaviour:
   <CanTakeFallDamage>k__BackingField: 1
   <FallDamageThreshold>k__BackingField: 7
   <DamagePerExtraTile>k__BackingField: 1
-  <SpawnCost>k__BackingField: 1
+  <SpawnCost>k__BackingField: 1.5
   EnableNaturalSpawning: 1
   SpawnRules:
-  - Name: Forest Day
+  - Name: Forest Daytime
     Enabled: 1
     Zones:
     - {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
-    Phases: 2
+    Phases: 7
     Weight: 100
     Location: 0
     RequireOpenBackground: 1
@@ -70,7 +70,9 @@ MonoBehaviour:
       type: {class: RabbitRootStateAI, ns: SketchLand, asm: Assembly-CSharp}
       data:
         _minIdleTime: 1
-        _maxIdleTime: 3
-        _wanderRange: 18
+        _maxIdleTime: 4
+        _maxHopsPerRun: 3
+        _turnChance: 0.15
+        _pauseBetweenHops: 0.12
         _minJumpSpeed: 8
         _maxJumpSpeed: 14

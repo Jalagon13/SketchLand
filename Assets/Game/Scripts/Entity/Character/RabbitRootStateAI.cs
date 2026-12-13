@@ -8,9 +8,11 @@ namespace SketchLand
     {
         [Header("Hop Settings")]
         [SerializeField] private float _minIdleTime = 1f;
-        [SerializeField, Min(0f)] private float _maxIdleTime = 3f;
-        [SerializeField, Min(0f), Tooltip("Within this distance in tiles, the rabbit picks a random hop direction.")]
-        private float _wanderRange = 18f;
+        [SerializeField, Min(0f)] private float _maxIdleTime = 4f;
+        [SerializeField, Min(1)] private int _maxHopsPerRun = 3;
+        [SerializeField, Range(0f, 1f), Tooltip("Chance to reverse between hops in the same run.")]
+        private float _turnChance = 0.15f;
+        [SerializeField, Min(0f)] private float _pauseBetweenHops = 0.12f;
         [SerializeField, Min(0f)] private float _minJumpSpeed = 8f;
         [SerializeField, Min(0f)] private float _maxJumpSpeed = 14f;
 
@@ -18,6 +20,8 @@ namespace SketchLand
         private float _idleTimeRemaining;
         private float _hopHorizontalSpeed;
         private bool _isAirborne;
+        private int _hopsRemaining;
+        private float _direction;
 
         public override CharacterRootState CreateInstance()
         {
@@ -25,7 +29,9 @@ namespace SketchLand
             {
                 _minIdleTime = _minIdleTime,
                 _maxIdleTime = _maxIdleTime,
-                _wanderRange = _wanderRange,
+                _maxHopsPerRun = _maxHopsPerRun,
+                _turnChance = _turnChance,
+                _pauseBetweenHops = _pauseBetweenHops,
                 _minJumpSpeed = _minJumpSpeed,
                 _maxJumpSpeed = _maxJumpSpeed
             };
@@ -48,6 +54,7 @@ namespace SketchLand
 
             if (_ctx.IsKnockedBack)
             {
+                _hopsRemaining = 0;
                 _hopHorizontalSpeed = 0f;
             }
             else if (_ctx.CollisionResult.TouchingBottom && _ctx.Velocity.y <= 0f)
@@ -56,11 +63,21 @@ namespace SketchLand
                 _idleTimeRemaining -= fixedDeltaTime;
                 if (_idleTimeRemaining <= 0f)
                 {
-                    float direction = ChooseHopDirection();
-                    _hopHorizontalSpeed = direction * _ctx.Data.BaseSpeed;
+                    if (_hopsRemaining == 0)
+                    {
+                        _hopsRemaining = UnityEngine.Random.Range(1, Mathf.Max(1, _maxHopsPerRun) + 1);
+                        _direction = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+                    }
+                    else if (UnityEngine.Random.value < _turnChance)
+                    {
+                        _direction = -_direction;
+                    }
+
+                    _hopsRemaining--;
+                    _hopHorizontalSpeed = _direction * _ctx.Data.BaseSpeed;
                     float jumpSpeed = UnityEngine.Random.Range(_minJumpSpeed, _maxJumpSpeed);
                     _ctx.Velocity = new Vector2(_hopHorizontalSpeed, jumpSpeed);
-                    _visuals?.Face(direction);
+                    _visuals?.Face(_direction);
                     return;
                 }
             }
@@ -85,37 +102,11 @@ namespace SketchLand
             if (isAirborne) return;
 
             _hopHorizontalSpeed = 0f;
-            _idleTimeRemaining = UnityEngine.Random.Range(_minIdleTime, _maxIdleTime);
+            _idleTimeRemaining = _hopsRemaining > 0
+                ? _pauseBetweenHops
+                : UnityEngine.Random.Range(_minIdleTime, _maxIdleTime);
             if (!_ctx.IsKnockedBack)
                 _ctx.Velocity.x = 0f;
-        }
-
-        private float ChooseHopDirection()
-        {
-            Vector2 position = _ctx.transform.position;
-            Vector2 nearestOffset = Vector2.zero;
-            float nearestDistanceSquared = float.PositiveInfinity;
-
-            foreach (var client in _ctx.NetworkManager.ConnectedClientsList)
-            {
-                var playerObject = client.PlayerObject;
-                if (playerObject == null || !playerObject.gameObject.activeInHierarchy
-                    || !playerObject.TryGetComponent<CharacterHealth>(out var health)
-                    || health.CurrentLifeState.Value == LifeState.Dead)
-                    continue;
-
-                Vector2 offset = (Vector2)playerObject.transform.position - position;
-                float distanceSquared = offset.sqrMagnitude;
-                if (distanceSquared >= nearestDistanceSquared) continue;
-
-                nearestDistanceSquared = distanceSquared;
-                nearestOffset = offset;
-            }
-
-            if (nearestDistanceSquared > _wanderRange * _wanderRange && nearestOffset.x != 0f)
-                return Mathf.Sign(nearestOffset.x);
-
-            return UnityEngine.Random.value < 0.5f ? -1f : 1f;
         }
     }
 }

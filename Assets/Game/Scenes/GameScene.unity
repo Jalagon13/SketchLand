@@ -6047,8 +6047,10 @@ MonoBehaviour:
   <InteractRange>k__BackingField: 3
   <SprintSpeed>k__BackingField: 4.25
   <SprintTransitionSharpness>k__BackingField: 16
-  <MinJumpSpeed>k__BackingField: 7.323
-  <MaxJumpHoldDuration>k__BackingField: 0.06848
+  <TapJumpHeight>k__BackingField: 1.1
+  <HeldJumpHeight>k__BackingField: 2.1
+  <MaxJumpHoldDuration>k__BackingField: 0.5
+  <JumpTapWindow>k__BackingField: 0.12
   <AirborneMoveSpeedMultiplier>k__BackingField: 0.65
   <JumpBufferDuration>k__BackingField: 0.125
   <CoyoteTimeBufferDuration>k__BackingField: 0.125

@@ -16,8 +16,13 @@ namespace SketchLand
         [field: SerializeField, Min(0f)] public float SprintTransitionSharpness { get; private set; } = 5f;
 
         [field: Header("Jump Settings")]
-        [field: SerializeField] public float MinJumpSpeed { get; private set; }
-        [field: SerializeField] public float MaxJumpHoldDuration { get; private set; }
+        [field: SerializeField, Tooltip("Unbuffed height in tiles for a quick press.")]
+        public float TapJumpHeight { get; private set; } = 1.1f;
+        [field: SerializeField, Tooltip("Unbuffed height in tiles when held through the apex.")]
+        public float HeldJumpHeight { get; private set; } = 1.5f;
+        [field: SerializeField, Min(0.01f)] public float MaxJumpHoldDuration { get; private set; } = 0.5f;
+        [field: SerializeField, Min(0), Tooltip("Presses up to this many seconds share the same tap height.")]
+        public float JumpTapWindow { get; private set; } = 0.12f;
         [field: SerializeField] public float AirborneMoveSpeedMultiplier { get; private set; }
         [field: SerializeField] public float JumpBufferDuration { get; private set; }
         [field: SerializeField] public float CoyoteTimeBufferDuration { get; private set; }
@@ -229,19 +234,6 @@ namespace SketchLand
                 placing.QuickPlaceTorch(torch, slot, Character.transform.position, InteractRange);
                 return;
             }
-        }
-
-        internal float GetJumpLaunchSpeed()
-        {
-            int extraTiles = Food != null ? Food.BonusJumpHeightTiles : 0;
-            if (extraTiles <= 0) return MinJumpSpeed;
-
-            // A full jump rises at launch speed during the hold, then slows under gravity.
-            // Solve height = speed * hold + speed squared / (2 * gravity).
-            float gravity = ServerCharacter.GravityForce;
-            float holdTerm = gravity * MaxJumpHoldDuration;
-            float baseTerm = MinJumpSpeed + holdTerm;
-            return Mathf.Sqrt(baseTerm * baseTerm + 2f * gravity * extraTiles) - holdTerm;
         }
 
         private void OnJumpPressed()
