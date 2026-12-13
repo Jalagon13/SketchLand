@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -10,9 +11,10 @@ namespace SketchLand
     {
         [SerializeField] private SpriteTileConfigSO _mushroom;
         [SerializeField] private SpriteTileConfigSO _poop;
-        [SerializeField, Range(0f, 1f), FormerlySerializedAs("_placementChance")]
-        private float _mushroomPlacementChance = 0.15f;
-        [SerializeField, Range(0f, 1f)] private float _poopPlacementChance = 0.15f;
+        [SerializeField, Range(0f, 1f), FormerlySerializedAs("_placementChance"), FormerlySerializedAs("_mushroomPlacementChance")]
+        [Tooltip("Target fraction of cave floor covered by mushrooms, grouped into patches of 1–3.")]
+        private float _mushroomDensity = 0.075f;
+        [SerializeField, Range(0f, 1f)] private float _poopPlacementChance = 0.075f;
 
         public override IEnumerator Execute(WorldGenContext ctx)
         {
@@ -20,8 +22,8 @@ namespace SketchLand
 
             ushort mushroomId = _mushroom != null ? _mushroom.GetId() : TileData.AIR_ID;
             ushort poopId = _poop != null ? _poop.GetId() : TileData.AIR_ID;
-            double mushroomChance = mushroomId != TileData.AIR_ID ? _mushroomPlacementChance : 0d;
-            double undergroundPoopChance = poopId != TileData.AIR_ID ? _poopPlacementChance : 0d;
+            var sites = new List<Vector2Int>();
+            int floorCount = 0;
             int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
             for (int x = 0; x < ctx.Width; x++)
             {
@@ -30,25 +32,54 @@ namespace SketchLand
                     bool isUnderground = string.Equals(zone.Definition?.name, "Underground", StringComparison.OrdinalIgnoreCase);
                     if (!zone.AllowsNaturalDaylight && !isUnderground) continue;
 
-                    double totalChance = mushroomChance + (isUnderground ? undergroundPoopChance : 0d);
-                    if (totalChance <= 0d) continue;
-                    double rollRange = Math.Max(1d, totalChance);
-
-                    // Empty cells below the original terrain surface are natural caves.
                     int top = Mathf.Min(ctx.Height, zone.MaxY, ctx.SurfaceHeightMap[x]);
                     for (int y = Mathf.Max(1, zone.MinY); y < top; y++)
                     {
                         if (!ctx.FgGrid[x, y].IsAir || !ctx.FgGrid[x, y - 1].IsSolid) continue;
 
-                        double roll = ctx.Random.NextDouble() * rollRange;
-                        if (roll < mushroomChance)
-                            ctx.FgGrid[x, y] = new TileData(mushroomId);
-                        else if (roll < totalChance)
+                        floorCount++;
+                        if (isUnderground && poopId != TileData.AIR_ID && ctx.Random.NextDouble() < _poopPlacementChance)
                             ctx.FgGrid[x, y] = new TileData(poopId);
+                        else if (mushroomId != TileData.AIR_ID && _mushroomDensity > 0f)
+                            sites.Add(new Vector2Int(x, y));
                     }
                 }
 
                 if ((x + 1) % columnsPerFrame == 0) yield return null;
+            }
+
+            // Count individual mushrooms, not patches. Sample starts without replacement.
+            int remaining = Mathf.RoundToInt(floorCount * _mushroomDensity);
+            var available = new HashSet<Vector2Int>(sites);
+            for (int i = sites.Count - 1; i >= 0 && remaining > 0; i--)
+            {
+                int index = ctx.Random.Next(i + 1);
+                var start = sites[index];
+                sites[index] = sites[i];
+                if (!available.Contains(start)) continue;
+
+                int size = ctx.Random.Next(1, Math.Min(3, remaining) + 1);
+                var left = start;
+                var right = start;
+                while (right.x - left.x + 1 < size)
+                {
+                    bool canLeft = available.Contains(left + Vector2Int.left);
+                    bool canRight = available.Contains(right + Vector2Int.right);
+                    if (canLeft && (!canRight || ctx.Random.Next(2) == 0)) left.x--;
+                    else if (canRight) right.x++;
+                    else break;
+                }
+
+                for (int x = left.x; x <= right.x; x++)
+                {
+                    ctx.FgGrid[x, start.y] = new TileData(mushroomId);
+                    remaining--;
+                }
+
+                // Leave a gap even where the cave floor steps up or down.
+                for (int x = left.x - 2; x <= right.x + 2; x++)
+                for (int y = start.y - 1; y <= start.y + 1; y++)
+                    available.Remove(new Vector2Int(x, y));
             }
         }
     }

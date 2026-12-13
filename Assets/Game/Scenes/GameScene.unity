@@ -4999,7 +4999,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5c0ad3ffdc23441c197e3a50fa7728e8, type: 2}
   - {fileID: 11400000, guid: 059ba539db54e4b3cb41a886549a2ca0, type: 2}
   <SketchNote>k__BackingField: {fileID: 11400000, guid: 87aa951f862d34e86b9faf23ce3c3086, type: 2}
-  _characters: []
+  _characters:
+  - {fileID: 11400000, guid: 76fcdb0a11cdc4208923ac60fc98c916, type: 2}
+  - {fileID: 11400000, guid: ba552acffae6b427b9ceaea56ab211f0, type: 2}
+  - {fileID: 11400000, guid: d2612cd7c6d00436188c7b1a8b45c63e, type: 2}
+  - {fileID: 11400000, guid: e0524bfc9bbc8440991875cb8dab0a36, type: 2}
+  - {fileID: 11400000, guid: e8ced5de931fd400da6f4da2853b1d16, type: 2}
 --- !u!114 &970924661
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -52,7 +52,7 @@ MonoBehaviour:
     _minAmount: 0
     _maxAmount: 2
     _dropChance: 1
-  <BreakOnAttackHit>k__BackingField: 1
+  <BreakOnAttackHit>k__BackingField: 0
   <RequiresSolidTileBelow>k__BackingField: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 215d05589af004235b74389bf4deaa77, type: 2}
   _minSketchNotes: 1
