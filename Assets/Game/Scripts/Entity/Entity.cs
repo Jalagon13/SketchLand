@@ -24,9 +24,11 @@ namespace SketchLand
         protected virtual bool StopsOnTileImpact => false;
 
         // Updating and moving the entity
-        public virtual void FixedTick(float fixedDeltaTime) 
+        public virtual void FixedTick(float fixedDeltaTime) => Move(Velocity, fixedDeltaTime);
+
+        protected void Move(Vector2 velocity, float fixedDeltaTime)
         {
-            CollisionResult = GridPhysics.MoveAndResolve(transform.position, Velocity, ColliderSize, fixedDeltaTime,
+            CollisionResult = GridPhysics.MoveAndResolve(transform.position, velocity, ColliderSize, fixedDeltaTime,
                 _ignoreCollision, CollidesWithLadderTops, CollidesWithPlatforms, IgnoredPlatformRow,
                 FollowsGround && CollisionResult.TouchingBottom, StopsOnTileImpact);
             transform.position = CollisionResult.NewPosition;

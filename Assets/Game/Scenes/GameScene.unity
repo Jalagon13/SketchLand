@@ -9890,12 +9890,17 @@ MonoBehaviour:
   - {fileID: 656673143}
   - {fileID: 2037069669}
   <Clock>k__BackingField:
-    _runTimeOfDay: 1
+    _runTimeOfDay: 0
     _sunriseMinutes: 1.5
     _dayMinutes: 10
     _sunsetMinutes: 1.5
     _nightMinutes: 7
   _tileRepairDelay: 15
+  _water:
+    TickInterval: 0.06
+    UpdatesPerTick: 512
+    MapColor: {r: 0.078431375, g: 0.36862746, b: 0.95686275, a: 1}
+    Tint: {r: 0.08, g: 0.48, b: 1, a: 0.62}
 --- !u!114 &2043979316
 MonoBehaviour:
   m_ObjectHideFlags: 0

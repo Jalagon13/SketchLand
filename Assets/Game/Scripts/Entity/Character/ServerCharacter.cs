@@ -32,6 +32,8 @@ namespace SketchLand
         public float WaterDepth { get; private set; }
         public Vector2 WaterCurrent { get; private set; }
         public bool IsInWater => WaterDepth > 0f;
+        public bool IsSlowedByWater => ColliderSize.y > 0f && WaterDepth >= ColliderSize.y * 0.25f;
+        internal const float WaterMovementMultiplier = 0.5f;
 
         protected override bool CollidesWithLadderTops => RootState?.CanStandOnLadderTop == true;
         protected override bool CollidesWithPlatforms => RootState?.CollidesWithPlatforms == true;
@@ -154,9 +156,26 @@ namespace SketchLand
                 SetFacing(DesiredDirection.x);
 
             Machine.FixedTick(fixedDeltaTime);
+            // Apply resistance to this step only. AI steering and hop velocities
+            // must not be multiplied again on each subsequent physics tick.
             Vector2 incomingVelocity = Velocity;
+            if (IsInWater && RootState.UseDefaultWaterMovement)
+            {
+                if (IsSlowedByWater)
+                {
+                    // Discard excess fall momentum so it cannot return on leaving water.
+                    Velocity.y = Mathf.Max(Velocity.y, -2.2f / WaterMovementMultiplier);
+                    incomingVelocity = Velocity * WaterMovementMultiplier;
+                }
+                incomingVelocity.x += WaterCurrent.x * 1.1f;
+                if (!CollisionResult.TouchingBottom)
+                    incomingVelocity.y += WaterCurrent.y * 1.2f;
+            }
             float previousY = transform.position.y;
-            base.FixedTick(fixedDeltaTime);
+            Move(incomingVelocity, fixedDeltaTime);
+            // A fast fall can enter shallow water and land in the same step.
+            if (!IsInWater && CollisionResult.TouchingBottom && transform.position.y < previousY)
+                SampleWater(world);
             UpdateFallDamage(previousY, incomingVelocity.y);
             RootState?.OnTileCollision(CollisionResult, incomingVelocity);
 
@@ -177,7 +196,7 @@ namespace SketchLand
         {
             // Disabled characters never allocate a tracker or perform fall detection.
             if (!Data.CanTakeFallDamage || !IsServer || Health.CurrentLifeState.Value == LifeState.Dead ||
-                RootState?.SuppressFallDamage == true)
+                IsInWater || RootState?.SuppressFallDamage == true)
             {
                 ResetFallTracking();
                 return;

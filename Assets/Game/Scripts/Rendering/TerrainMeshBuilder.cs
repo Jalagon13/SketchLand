@@ -35,6 +35,9 @@ namespace SketchLand
         private readonly Dictionary<Material, int> _materialIndices = new();
 
         private readonly List<int> _inkTriangles = new();
+        // Only the opaque core should write the foreground water stencil.
+        private readonly List<int> _inkFeather = new();
+        private List<int> _featherTriangles;
         private readonly List<int> _tileTriangles = new();
         private readonly List<Vector2> _polygon = new();
 
@@ -101,6 +104,8 @@ namespace SketchLand
             _triangles.Clear();
             _materialIndices.Clear();
             _inkTriangles.Clear();
+            _inkFeather.Clear();
+            _featherTriangles = background ? _inkTriangles : _inkFeather;
             _inkJoints.Clear();
 
             _origin = new Vector2(region.xMin, region.yMin);
@@ -149,8 +154,9 @@ namespace SketchLand
                 inkMesh.SetVertices(_vertices);
                 inkMesh.SetUVs(0, _uvs);
                 inkMesh.SetColors(_colors);
-                inkMesh.subMeshCount = 1;
+                inkMesh.subMeshCount = background ? 1 : 2;
                 inkMesh.SetTriangles(_inkTriangles, 0, false);
+                if (!background) inkMesh.SetTriangles(_inkFeather, 1, false);
                 inkMesh.RecalculateBounds();
             }
 
@@ -626,13 +632,14 @@ namespace SketchLand
             {
                 int k = first + i * 2;
 
-                _inkTriangles.Add(k);
-                _inkTriangles.Add(k + 1);
-                _inkTriangles.Add(k + 2);
+                var triangles = i == 1 ? _inkTriangles : _featherTriangles;
+                triangles.Add(k);
+                triangles.Add(k + 1);
+                triangles.Add(k + 2);
 
-                _inkTriangles.Add(k + 1);
-                _inkTriangles.Add(k + 3);
-                _inkTriangles.Add(k + 2);
+                triangles.Add(k + 1);
+                triangles.Add(k + 3);
+                triangles.Add(k + 2);
             }
             
             AddInkJoint(a, width, color);
@@ -664,12 +671,12 @@ namespace SketchLand
                 _inkTriangles.Add(center);
                 _inkTriangles.Add(a);
                 _inkTriangles.Add(a + 2);
-                _inkTriangles.Add(a);
-                _inkTriangles.Add(a + 1);
-                _inkTriangles.Add(a + 2);
-                _inkTriangles.Add(a + 1);
-                _inkTriangles.Add(a + 3);
-                _inkTriangles.Add(a + 2);
+                _featherTriangles.Add(a);
+                _featherTriangles.Add(a + 1);
+                _featherTriangles.Add(a + 2);
+                _featherTriangles.Add(a + 1);
+                _featherTriangles.Add(a + 3);
+                _featherTriangles.Add(a + 2);
             }
         }
     }

@@ -29,6 +29,11 @@ namespace SketchLand
         [FormerlySerializedAs("_bgTransmission")]
         [SerializeField, MinValue(0f)] private float _backgroundOnlyAttenuation = 0.5f;
 
+        [Tooltip("Light lost per full tile of water. Higher values darken lakes faster. Zero disables water attenuation.")]
+        [SerializeField, MinValue(0f)] private float _waterAttenuation = 0.65f;
+
+        private LiquidGrid _water;
+
         [Header("Foreground Smoothing")]
         [SerializeField] private bool _enableForegroundBlur = true;
         [Tooltip("Blur radius in world tiles. Only solid foreground terrain samples are blended.")]
@@ -90,7 +95,26 @@ namespace SketchLand
             return Mathf.RoundToInt(255f * Mathf.Lerp(_nightBrightness, _dayBrightness, clock.Daylight01));
         }
 
-        private void OnDisable() => Shader.SetGlobalFloat(LightingEnabledId, 0f);
+        private void OnDisable()
+        {
+            TrackWater(null);
+            Shader.SetGlobalFloat(LightingEnabledId, 0f);
+        }
+
+        private void TrackWater(LiquidGrid water)
+        {
+            if (_water == water) return;
+            if (_water != null) _water.Changed -= OnWaterChanged;
+            _water = water;
+            if (_water != null) _water.Changed += OnWaterChanged;
+            _lastDaylightLevel = -1;
+        }
+
+        private void OnWaterChanged(Vector2Int cell)
+        {
+            // Coalesce all transfers in the frame into one lightmap refresh.
+            if (_waterAttenuation > 0 && _lmBounds.Contains(cell)) _lastDaylightLevel = -1;
+        }
 
         private void OnValidate() => _lastDaylightLevel = -1;
 
@@ -98,6 +122,7 @@ namespace SketchLand
         {
             ApplyLightmapVisibility();
             var world = WorldManager.Instance;
+            TrackWater(world != null && world.IsWorldReady ? world.Water : null);
             if (world == null || !world.IsWorldReady || GetDaylightLevel(world.Clock) == _lastDaylightLevel) return;
 
             RectInt bounds = PlayerCamera.Instance.CurrentVisibleTileBounds;
@@ -108,7 +133,8 @@ namespace SketchLand
         {
             var world = WorldManager.Instance;
 
-            if (world == null || !world.IsWorldReady) return;
+            if (!isActiveAndEnabled || world == null || !world.IsWorldReady) return;
+            TrackWater(world.Water);
 
             // Initializations
             int xMin = newBounds.xMin - _extraLightmapPadding;
@@ -183,7 +209,9 @@ namespace SketchLand
                     var bgTd = world.BgGrid.GetTileData(worldPosX, worldPosY);
 
                     float sourceStrength = Mathf.Max(fgTd.LightLevel, bgTd.LightLevel) / 100f;
-                    if (world.GetZoneAtY(worldPosY).AllowsNaturalDaylight &&
+                    // Submerged cells receive propagated daylight, never fresh sky light.
+                    if ((_waterAttenuation <= 0 || _water.Amount(worldPosX, worldPosY) == 0) &&
+                        world.GetZoneAtY(worldPosY).AllowsNaturalDaylight &&
                         (!fgTd.HasTile || !fgTd.IsSolid) && !bgTd.HasTile)
                         sourceStrength = Mathf.Max(sourceStrength, daylight);
 
@@ -337,10 +365,20 @@ namespace SketchLand
                     if (!world.FgGrid.IsInBounds(worldX, worldY)) continue;
 
                     var foreground = world.FgGrid.GetTileData(worldX, worldY);
-                    // Non-solid foreground tiles transmit like open/background cells.
-                    float attenuation = (foreground.HasTile && foreground.IsSolid
-                        ? _solidForegroundAttenuation
-                        : _backgroundOnlyAttenuation) * cellSize;
+                    float attenuation = _backgroundOnlyAttenuation;
+                    if (foreground.HasTile && foreground.IsSolid)
+                        attenuation = _solidForegroundAttenuation;
+                    else if (_waterAttenuation > 0)
+                    {
+                        float fill = _water.Fill(worldX, worldY);
+                        if (fill > 0)
+                        {
+                            float dryLoss = world.BgGrid.GetTileData(worldX, worldY).HasTile
+                                ? _backgroundOnlyAttenuation : 0f;
+                            attenuation = Mathf.Lerp(dryLoss, _waterAttenuation, fill);
+                        }
+                    }
+                    attenuation *= cellSize;
 
                     float nextLight = currentLight - attenuation;
                     if (nextLight > _lightGrid[x, y])

@@ -65,6 +65,8 @@ namespace SketchLand
                 _view = view;
 
                 _foreground.OnTileDataChanged += OnTileChanged;
+                _water ??= new LiquidRenderer(transform);
+                _foreground.OnTileDataChanged += _water.MarkDirty;
                 _background.OnTileDataChanged += OnTileChanged;
 
                 _foreground.OnBreakProgressChanged += RequestDamageRefresh;
@@ -78,7 +80,6 @@ namespace SketchLand
             // Terrain checks its visible chunks each frame.
             // Only dirty chunks rebuild their meshes.
             _terrain.Render(world);
-            _water ??= new LiquidRenderer(transform);
             _water.Render(world.Water, view.CurrentVisibleTileBounds);
 
             if (!_refreshRequested && !_refreshDamageRequested)
@@ -122,6 +123,7 @@ namespace SketchLand
             if (_foreground != null)
             {
                 _foreground.OnTileDataChanged -= OnTileChanged;
+                _foreground.OnTileDataChanged -= _water.MarkDirty;
                 _foreground.OnBreakProgressChanged -= RequestDamageRefresh;
             }
 

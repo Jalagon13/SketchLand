@@ -5,6 +5,7 @@ Shader "SketchLand/TerrainTexture"
         _MainTex ("Repeating Texture", 2D) = "white" {}
         _LayerTint ("Layer Tint", Color) = (1,1,1,1)
         [HideInInspector] _TerrainSurface ("Foreground Terrain", Float) = 1
+        [HideInInspector] _WaterMask ("Solid foreground", Float) = 0
     }
 
     SubShader
@@ -18,6 +19,12 @@ Shader "SketchLand/TerrainTexture"
         Blend SrcAlpha OneMinusSrcAlpha
         Cull Off
         ZWrite Off
+        Stencil
+        {
+            Ref 1
+            WriteMask [_WaterMask]
+            Pass Replace
+        }
 
         Pass
         {

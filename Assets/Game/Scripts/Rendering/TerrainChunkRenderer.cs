@@ -45,8 +45,7 @@ namespace SketchLand
         private readonly TerrainMeshBuilder _builder = new();
         private readonly WorldZoneBackdropRenderer _zoneBackdrops = new();
 
-        private readonly Dictionary<TerrainTileConfigSO, Material>
-        _fillMaterials = new();
+        private readonly Dictionary<(TerrainTileConfigSO tile, bool solid), Material> _materials = new();
 
         private readonly List<Vector2Int> _removeKeys = new();
         private readonly List<BuildRequest> _pending = new();
@@ -69,7 +68,6 @@ namespace SketchLand
         private MaterialPropertyBlock _properties;
 
         private TerrainDestructionEffect _destruction;
-        private Material _inkMaterial;
         private Layer _foreground;
         private Layer _background;
 
@@ -159,7 +157,7 @@ namespace SketchLand
             _zoneBackdrops.Render(world, _camera, transform, _paddingCells,
                 _backgroundSettings.GameObjectLayer, SortingLayer.NameToID(_backgroundSettings.SortingLayerName),
                 _backgroundSettings.SortingOrder - 1, _backgroundSettings.Z, _backgroundSettings.Tint,
-                GetFillMaterial, GetInkMaterial());
+                GetFillMaterial, GetMaterial(null, false));
 
             RectInt visibleChunks = GetVisibleChunkRange(world.FgGrid.Width,world.FgGrid.Height);
 
@@ -213,7 +211,7 @@ namespace SketchLand
             if (_destruction == null) _destruction = gameObject.AddComponent<TerrainDestructionEffect>();
             LayerSettings settings = layer == _background ? _backgroundSettings : _foregroundSettings;
             _destruction.Emit(_builder.CaptureTileOutline(layer.Grid, position), config,
-                GetFillMaterial(config), GetInkMaterial(), WorldManager.Instance.FgGrid,
+                GetFillMaterial(config), GetMaterial(null, false), WorldManager.Instance.FgGrid,
                 SortingLayer.NameToID(settings.SortingLayerName), settings.SortingOrder + 2,
                 settings.GameObjectLayer, settings.Z, settings.Tint, layer == _background);
         }
@@ -343,7 +341,7 @@ namespace SketchLand
             chunk.Renderer.SetPropertyBlock(_properties);
             chunk.InkRenderer.SetPropertyBlock(_properties);
             chunk.Renderer.sharedMaterials = _builder.Build(layer.Grid, region, chunk.Mesh, chunk.InkMesh,
-                GetFillMaterial, layer == _background);
+                layer == _foreground ? GetSolidMaterial : GetFillMaterial, layer == _background);
             chunk.Renderer.enabled = chunk.Mesh.subMeshCount > 0;
             chunk.InkRenderer.enabled = chunk.InkMesh.vertexCount > 0;
             chunk.Dirty = false;
@@ -378,7 +376,10 @@ namespace SketchLand
             inkRoot.AddComponent<MeshFilter>().sharedMesh = inkMesh;
             
             var inkRenderer = inkRoot.AddComponent<MeshRenderer>();
-            inkRenderer.sharedMaterial = GetInkMaterial();
+            if (layer == _foreground)
+                inkRenderer.sharedMaterials = new[] { GetMaterial(null, true), GetMaterial(null, false) };
+            else
+                inkRenderer.sharedMaterial = GetMaterial(null, false);
             inkRenderer.shadowCastingMode = ShadowCastingMode.Off;
             inkRenderer.receiveShadows = false;
 
@@ -392,36 +393,25 @@ namespace SketchLand
             };
         }
 
-        private Material GetFillMaterial(TerrainTileConfigSO config)
+        private Material GetFillMaterial(TerrainTileConfigSO config) => GetMaterial(config, false);
+        private Material GetSolidMaterial(TerrainTileConfigSO config) => GetMaterial(config, true);
+
+        // Stencil state belongs to the material. Only solid foreground chunks
+        // mask water. A null tile selects the matching outline ink.
+        private Material GetMaterial(TerrainTileConfigSO config, bool solid)
         {
-            if (_fillMaterials.TryGetValue(config, out Material material))
+            if (_materials.TryGetValue((config, solid), out Material material))
                 return material;
 
             material = new Material(_terrainShader)
             {
-                name = config.name + " illustrated fill"
+                name = config == null ? "Terrain outline ink" : config.name + " illustrated fill"
             };
-
-            material.SetTexture("_MainTex", config.FillTexture != null ? config.FillTexture : Texture2D.whiteTexture);
-
-            _fillMaterials.Add(config, material);
-
+            material.SetTexture("_MainTex", config != null && config.FillTexture != null
+                ? config.FillTexture : Texture2D.whiteTexture);
+            material.SetInt("_WaterMask", solid ? 1 : 0);
+            _materials.Add((config, solid), material);
             return material;
-        }
-
-        private Material GetInkMaterial()
-        {
-            if (_inkMaterial != null)
-                return _inkMaterial;
-
-            _inkMaterial = new Material(_terrainShader)
-            {
-                name = "Terrain outline ink"
-            };
-
-            _inkMaterial.SetTexture("_MainTex", Texture2D.whiteTexture);
-
-            return _inkMaterial;
         }
 
         private void MarkDirty(Layer layer, Vector2Int position)
@@ -501,18 +491,13 @@ namespace SketchLand
         private void ReleaseMaterials()
         {
             if (_destruction != null) _destruction.Clear();
-            foreach (Material material in _fillMaterials.Values)
+            foreach (Material material in _materials.Values)
             {
                 if (material != null)
                     Destroy(material);
             }
 
-            _fillMaterials.Clear();
-
-            if (_inkMaterial != null)
-                Destroy(_inkMaterial);
-
-            _inkMaterial = null;
+            _materials.Clear();
         }
     }
 }

@@ -69,9 +69,9 @@ namespace SketchLand
             _clips.SetFloat("VerticalVelocity", _character.Velocity.y);
             _clips.SetBool("IsAirborne", airborne);
             _clips.SetBool("IsSprinting", sprinting);
-            // Locomotion keeps its authored cadence, matching the Animation window preview.
-            _clips.SetFloat("LocomotionPlayback", _actions.IsAiming
-                && locomotionX * _character.FacingDirection < -0.05f ? -1f : 1f);
+            float cadence = _character.IsSlowedByWater ? ServerCharacter.WaterMovementMultiplier : 1f;
+            bool movingBackward = _actions.IsAiming && locomotionX * _character.FacingDirection < -0.05f;
+            _clips.SetFloat("LocomotionPlayback", movingBackward ? -cadence : cadence);
             if (airborne != _wasAirborne) _cues.Enqueue(airborne ? "Airborne" : "Landed");
             _wasAirborne = airborne;
             _clips.Tick(Time.deltaTime);

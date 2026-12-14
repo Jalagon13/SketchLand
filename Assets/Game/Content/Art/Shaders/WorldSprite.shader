@@ -17,6 +17,12 @@ Shader "SketchLand/WorldSprite"
         Lighting Off
         ZWrite Off
         Blend One OneMinusSrcAlpha
+        // Visible sprites drawn over solid terrain can still be submerged.
+        Stencil
+        {
+            WriteMask 1
+            Pass Zero
+        }
         Pass
         {
             CGPROGRAM
@@ -53,6 +59,8 @@ Shader "SketchLand/WorldSprite"
             fixed4 Frag(WorldVaryings input) : SV_Target
             {
                 fixed4 color = SampleSpriteTexture(input.texcoord) * input.color;
+                // Transparent atlas padding must leave the terrain mask intact.
+                clip(color.a - 0.01);
                 color.rgb *= color.a;
                 color.rgb *= SampleWorldLight(input.worldPosition);
                 return color;
