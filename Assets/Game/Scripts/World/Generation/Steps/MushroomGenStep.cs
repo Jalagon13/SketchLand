@@ -23,6 +23,7 @@ namespace SketchLand
             ushort mushroomId = _mushroom != null ? _mushroom.GetId() : TileData.AIR_ID;
             ushort poopId = _poop != null ? _poop.GetId() : TileData.AIR_ID;
             var sites = new List<Vector2Int>();
+            var water = new HashSet<Vector2Int>(ctx.WaterCells);
             int floorCount = 0;
             int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
             for (int x = 0; x < ctx.Width; x++)
@@ -35,7 +36,8 @@ namespace SketchLand
                     int top = Mathf.Min(ctx.Height, zone.MaxY, ctx.SurfaceHeightMap[x]);
                     for (int y = Mathf.Max(1, zone.MinY); y < top; y++)
                     {
-                        if (!ctx.FgGrid[x, y].IsAir || !ctx.FgGrid[x, y - 1].IsSolid) continue;
+                        if (!ctx.FgGrid[x, y].IsAir || !ctx.FgGrid[x, y - 1].IsSolid ||
+                            water.Contains(new Vector2Int(x, y))) continue;
 
                         floorCount++;
                         if (isUnderground && poopId != TileData.AIR_ID && ctx.Random.NextDouble() < _poopPlacementChance)
