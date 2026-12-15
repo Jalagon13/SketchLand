@@ -23,21 +23,19 @@ namespace SketchLand
             ushort mushroomId = _mushroom != null ? _mushroom.GetId() : TileData.AIR_ID;
             ushort poopId = _poop != null ? _poop.GetId() : TileData.AIR_ID;
             var sites = new List<Vector2Int>();
-            var water = new HashSet<Vector2Int>(ctx.LiquidCells);
             int floorCount = 0;
             int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
             for (int x = 0; x < ctx.Width; x++)
             {
                 foreach (var zone in ctx.Zones)
                 {
-                    bool isUnderground = string.Equals(zone.Definition?.name, "Underground", StringComparison.OrdinalIgnoreCase);
-                    if (!zone.AllowsNaturalDaylight && !isUnderground) continue;
+                    bool isUnderground = !zone.AllowsNaturalDaylight;
 
                     int top = Mathf.Min(ctx.Height, zone.MaxY, ctx.SurfaceHeightMap[x]);
                     for (int y = Mathf.Max(1, zone.MinY); y < top; y++)
                     {
                         if (!ctx.FgGrid[x, y].IsAir || !ctx.FgGrid[x, y - 1].IsSolid ||
-                            water.Contains(new Vector2Int(x, y))) continue;
+                            ctx.LiquidCells.ContainsKey(new Vector2Int(x, y))) continue;
 
                         floorCount++;
                         if (isUnderground && poopId != TileData.AIR_ID && ctx.Random.NextDouble() < _poopPlacementChance)

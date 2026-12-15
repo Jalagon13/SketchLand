@@ -16,13 +16,15 @@ MonoBehaviour:
   Seed: 0
   GenColumnsPerFrame: 50
   Width: 1600
-  Height: 500
-  RoughSurfaceHeight: 350
-  UndergroundBottomLevel: 275
+  Height: 600
+  RoughSurfaceHeight: 450
+  UndergroundBottomLevel: 375
   SurfaceZone: {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
   LowerZones:
-  - StartsBelowY: 325
+  - StartsBelowY: 425
     Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
+  - StartsBelowY: 212
+    Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
   Steps:
   - rid: 2783294373672517730
   - rid: 2783294373672517731
@@ -32,6 +34,7 @@ MonoBehaviour:
   - rid: 2783294373672517734
   - rid: 5575534644221706716
   - rid: 5575534722910519500
+  - rid: 5575534722910519530
   - rid: 2783294373672517733
   - rid: 2417915422396383457
   - rid: 2417915575389388911
@@ -178,9 +181,23 @@ MonoBehaviour:
       type: {class: CaveWaterGenStep, ns: SketchLand, asm: Assembly-CSharp}
       data:
         RunStep: 1
+        Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
         BasinChance: 0.25
         MinimumCover: 15
         MinimumSpacing: 30
         Depth: {x: 2, y: 10}
         Width: {x: 4, y: 40}
         Volume: {x: 10, y: 250}
+    - rid: 5575534722910519530
+      type: {class: CaveLavaGenStep, ns: SketchLand, asm: Assembly-CSharp}
+      data:
+        RunStep: 1
+        Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
+        BasinChance: 0.25
+        MinimumCover: 15
+        MinimumSpacing: 30
+        Depth: {x: 2, y: 10}
+        Width: {x: 4, y: 40}
+        Volume: {x: 10, y: 250}
+        LavaChance: 0.8
+        MixedBasinChance: 0.05

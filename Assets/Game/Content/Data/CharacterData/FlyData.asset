@@ -35,6 +35,7 @@ MonoBehaviour:
     Enabled: 1
     Zones:
     - {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
+    - {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
     Phases: 15
     Weight: 100
     Location: 1

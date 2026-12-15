@@ -143,7 +143,7 @@ namespace SketchLand
 
             Liquids = new LiquidGrid(FgGrid, _liquidSettings);
             foreach (var cell in context.LiquidCells)
-                Liquids.SetAmount(LiquidType.Water, cell.x, cell.y, LiquidGrid.Capacity);
+                Liquids.SetAmount(cell.Value, cell.Key.x, cell.Key.y, LiquidGrid.Capacity);
 
             _tileSupport = new TileSupportTracker(FgGrid, BgGrid);
             _saplingGrowth = new SaplingGrowthTracker(FgGrid);
