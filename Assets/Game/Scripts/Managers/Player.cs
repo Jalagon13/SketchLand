@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace SketchLand
@@ -29,6 +30,15 @@ namespace SketchLand
 
         [field: Header("Health Settings")]
         [field: SerializeField] public float BaseHealthRegen { get; private set; } = 1f;
+
+        [field: Header("Breathing and Drowning")]
+        [field: SerializeField, MinValue(0.01f), Tooltip("Seconds of air when fully recovered.")]
+        public float MaxBreath { get; private set; } = 20f;
+        [field: SerializeField, MinValue(0f), Tooltip("Seconds to recover from empty to full above water.")]
+        public float BreathRecoveryDuration { get; private set; } = 3f;
+        [field: SerializeField, MinValue(0)] public int DrowningDamage { get; private set; } = 5;
+        [field: SerializeField, MinValue(0.01f), Tooltip("Seconds between hits after breath runs out.")]
+        public float DamageInterval { get; private set; } = 1f;
 
         public PlayerFood Food { get; private set; }
 
