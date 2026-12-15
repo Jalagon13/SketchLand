@@ -36,7 +36,6 @@ namespace SketchLand
         private InputAction _horizontalMoveButtons;
         private int _analogHorizontalDirection;
 
-#if UNITY_EDITOR
         internal void SetGameplayInputBlocked(bool blocked)
         {
             if (IsGameplayInputBlocked == blocked) return;
@@ -56,7 +55,6 @@ namespace SketchLand
                 _horizontalMoveButtons.Enable();
             }
         }
-#endif
 
         private void Awake()
         {

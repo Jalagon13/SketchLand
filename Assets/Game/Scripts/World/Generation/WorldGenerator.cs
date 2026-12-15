@@ -23,7 +23,7 @@ namespace SketchLand
 
             int? seedOverride = null;
 #if UNITY_EDITOR
-            seedOverride = WorldGenerationDebugMap.ConsumeReloadSeed();
+            seedOverride = WorldMapUI.ConsumeReloadSeed();
 #endif
             _isGenerating = true;
             StartCoroutine(CurrentWorldGenPreset.RunGenPipelineRoutine(OnWorldGenComplete, OnWorldGenProgress, seedOverride));

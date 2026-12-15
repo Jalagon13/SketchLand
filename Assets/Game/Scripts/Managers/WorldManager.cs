@@ -36,9 +36,6 @@ namespace SketchLand
         public bool MouseOverUI { get; private set; }
         public bool IsWorldReady { get; private set; } = false;
         public int Seed { get; private set; }
-#if UNITY_EDITOR
-        internal IReadOnlyList<int> DebugSurfaceHeights { get; private set; }
-#endif
         public int SeaLevel { get; private set; }
         public IReadOnlyList<WorldZone> Zones { get; private set; } = Array.Empty<WorldZone>();
 
@@ -60,9 +57,6 @@ namespace SketchLand
         private void Awake()
         {
             Instance = this;
-#if UNITY_EDITOR
-            gameObject.AddComponent<WorldGenerationDebugMap>();
-#endif
         }
         
         private void OnDestroy() 
@@ -117,9 +111,6 @@ namespace SketchLand
             var width = context.Width;
             var height = context.Height;
             Seed = context.Seed;
-#if UNITY_EDITOR
-            DebugSurfaceHeights = context.SurfaceHeightMap;
-#endif
             SeaLevel = context.RoughSurfaceHeight;
             Zones = Array.AsReadOnly((WorldZone[])context.Zones.Clone());
 
@@ -153,6 +144,7 @@ namespace SketchLand
                 background.Initialize();
 
             Clock.StartNewWorld();
+            GetComponent<MapManager>()?.Initialize(this, context.SurfaceHeightMap);
             IsWorldReady = true;
             OnWorldReady?.Invoke();
 

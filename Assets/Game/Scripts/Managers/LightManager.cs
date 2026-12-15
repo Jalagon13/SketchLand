@@ -62,6 +62,29 @@ namespace SketchLand
         public float FullBrightness => _fullBrightness;
         public bool LightmapVisible => _showLight;
 
+        internal int LightmapRevision { get; private set; }
+
+        // Read the same post-contrast buffers as the shaders, independent of the HUD lighting toggle.
+        internal float GetTileBrightness(int x, int y)
+        {
+            if (!_lmBounds.Contains(new Vector2Int(x, y))) return 0f;
+            int n = _lightCellsPerTile;
+            int stride = _lmBounds.width * n;
+            int start = ((y - _lmBounds.yMin) * stride + x - _lmBounds.xMin) * n;
+            int total = 0;
+            for (int row = 0; row < n; row++)
+            {
+                for (int col = 0; col < n; col++)
+                {
+                    int index = start + row * stride + col;
+                    Color32 light = _foregroundColorBuffer[index];
+                    if (light.a == 0) light = _backgroundColorBuffer[index];
+                    total += Mathf.Max(light.r, Mathf.Max(light.g, light.b));
+                }
+            }
+            return total / (255f * n * n);
+        }
+
         public void SetLightmapVisible(bool visible)
         {
             _showLight = visible;
@@ -259,6 +282,7 @@ namespace SketchLand
             _foregroundLightmapTexture.Apply(false);
             _backgroundLightmapTexture.SetPixels32(_backgroundColorBuffer);
             _backgroundLightmapTexture.Apply(false);
+            LightmapRevision++;
 
             // Materials sample in world space before alpha blending. Scenery and UI
             // never receive the local light field, including through transparent sprites.

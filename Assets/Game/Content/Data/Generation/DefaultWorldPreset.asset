@@ -193,7 +193,7 @@ MonoBehaviour:
       data:
         RunStep: 1
         Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
-        BasinChance: 0.25
+        BasinChance: 0.4
         MinimumCover: 15
         MinimumSpacing: 30
         Depth: {x: 2, y: 10}

@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Globalization;
@@ -13,7 +12,7 @@ using UnityEngine.UI;
 
 namespace SketchLand
 {
-    internal sealed class WorldGenerationDebugMap : MonoBehaviour
+    public sealed class WorldMapUI : MonoBehaviour
     {
         private const float PanelWidth = 272f;
         private const float Padding = 18f;
@@ -34,7 +33,9 @@ namespace SketchLand
         private TMP_Text _coordinates;
         private TMP_Text _status;
         private CanvasGroup _controls;
-        private Texture2D _texture;
+        private MapManager _source;
+        private Texture2D _texture => _source.Texture;
+        private TMP_Text _fogLabel;
 
         private bool _openAfterReload;
         private bool _open;
@@ -59,6 +60,7 @@ namespace SketchLand
         private void Awake()
         {
             _world = GetComponent<WorldManager>();
+            _source = GetComponent<MapManager>();
             // Awake runs before MultiplayerManager starts the host and consumes the seed.
             _openAfterReload = _reloadSeed.HasValue;
         }
@@ -85,7 +87,7 @@ namespace SketchLand
 
             if (!_openAfterReload && !toggle) return;
             if (!_world.IsWorldReady || Player.Instance == null || Player.Instance.Character == null) return;
-            if (!IsLocalHost() || Time.timeScale <= 0f || FindFirstObjectByType<PauseMenuUI>()?.IsPauseMenuOpen == true)
+            if (_texture == null || Time.timeScale <= 0f || FindFirstObjectByType<PauseMenuUI>()?.IsPauseMenuOpen == true)
                 return;
 
             _openAfterReload = false;
@@ -108,15 +110,19 @@ namespace SketchLand
             _open = true;
             _input.SetGameplayInputBlocked(true);
             Player.Instance.JumpPressed = false;
-            Time.timeScale = 0f;
+            if (IsLocalHost()) Time.timeScale = 0f;
 
             EventSystem.current?.SetSelectedGameObject(null);
             _overlay.SetActive(true);
-            _seedInput.SetTextWithoutNotify(_world.Seed.ToString(CultureInfo.InvariantCulture));
-            _seedDisplay.text = $"Current seed  {_seedInput.text}";
+#if UNITY_EDITOR
+            if (_fogLabel != null) _fogLabel.text = _source.ShowAll ? "Discovery fog: Off" : "Discovery fog: On";
+            if (_seedInput != null)
+                _seedInput.SetTextWithoutNotify(_world.Seed.ToString(CultureInfo.InvariantCulture));
+            _seedDisplay.text = $"Current seed  {_world.Seed}";
+#endif
             _coordinates.text = "Tile  —";
             Canvas.ForceUpdateCanvases();
-            RefreshMap();
+            _map.texture = _texture;
             FitWorld();
             UpdatePlayerMarker();
         }
@@ -137,40 +143,12 @@ namespace SketchLand
 
             _open = false;
             _dragging = false;
-            Time.timeScale = _previousTimeScale;
+            if (IsLocalHost()) Time.timeScale = _previousTimeScale;
             if (!_regenerating && _input != null) _input.SetGameplayInputBlocked(false);
-            ReleaseTexture();
+
         }
 
         private void OnDisable() => Close();
-
-        private void RefreshMap()
-        {
-            ReleaseTexture();
-            int maxSize = SystemInfo.maxTextureSize;
-            if (_world.FgGrid.Width > maxSize || _world.FgGrid.Height > maxSize)
-            {
-                _playerMarker.gameObject.SetActive(false);
-                _status.text = $"World exceeds the {maxSize}px texture limit.";
-                return;
-            }
-
-            _texture = WorldDebugMapTexture.Create(_world);
-            _map.texture = _texture;
-            _map.enabled = true;
-            _status.text = "";
-        }
-
-        private void ReleaseTexture()
-        {
-            if (_map != null)
-            {
-                _map.texture = null;
-                _map.enabled = false;
-            }
-            if (_texture != null) Destroy(_texture);
-            _texture = null;
-        }
 
         private Vector2 WorldSize => new(_texture.width, _texture.height);
 
@@ -239,12 +217,14 @@ namespace SketchLand
             Vector2Int cell = Vector2Int.FloorToInt((pointer - _origin) / _zoom);
             bool overWorld = overViewport && _world.FgGrid.IsInBounds(cell.x, cell.y);
             _coordinates.text = overWorld ? $"Tile  {cell.x}, {cell.y}" : "Tile  —";
-            if (overWorld && mouse.rightButton.wasPressedThisFrame)
+#if UNITY_EDITOR
+            if (IsLocalHost() && overWorld && mouse.rightButton.wasPressedThisFrame)
             {
                 _status.text = Player.Instance.TryDebugTeleport(cell)
                     ? $"Teleported to {cell.x}, {cell.y}."
                     : "Teleport needs a living player and a clear destination.";
             }
+#endif
         }
 
         private void UpdatePlayerMarker()
@@ -256,6 +236,7 @@ namespace SketchLand
             _playerMarker.gameObject.SetActive(player != null && _viewport.rect.Contains(_playerMarker.anchoredPosition));
         }
 
+#if UNITY_EDITOR
         private void GenerateFromSeed()
         {
             if (int.TryParse(_seedInput.text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int seed))
@@ -294,9 +275,10 @@ namespace SketchLand
             SceneManager.LoadSceneAsync(sceneIndex, LoadSceneMode.Single);
         }
 
+#endif
         private void BuildOverlay()
         {
-            _overlay = new GameObject("WorldGenerationDebugMapCanvas", typeof(RectTransform));
+            _overlay = new GameObject("WorldMapUICanvas", typeof(RectTransform));
             _overlay.SetActive(false);
             _overlay.transform.SetParent(transform, false);
             var canvas = _overlay.AddComponent<Canvas>();
@@ -333,24 +315,34 @@ namespace SketchLand
             panel.gameObject.AddComponent<UnityEngine.UI.Image>().color = PanelColor;
             _controls = panel.gameObject.AddComponent<CanvasGroup>();
 
-            MakeLabel(Row(panel, "Title", 16f, 32f), "World Generation", 24f, Color.white);
-            _seedDisplay = MakeLabel(Row(panel, "CurrentSeed", 52f, 26f), "", 17f, SecondaryText);
-            MakeLabel(Row(panel, "SeedLabel", 92f, 22f), "Seed", 16f, Color.white);
-            _seedInput = MakeSeedInput(Row(panel, "SeedInput", 118f, 34f));
-            MakeButton(panel, "Generate Random World", 162f,
-                () => BeginRegeneration(UnityEngine.Random.Range(0, int.MaxValue)));
-            MakeButton(panel, "Generate From Seed", 202f, GenerateFromSeed);
-            MakeButton(panel, "Fit World to Screen", 262f, FitWorld);
-            MakeButton(panel, "Center on Player", 302f, CenterOnPlayer);
-            MakeButton(panel, "Refresh Map", 342f, RefreshMap);
-            _coordinates = MakeLabel(Row(panel, "Coordinates", 402f, 28f), "", 18f, Color.white);
-            _status = MakeLabel(Row(panel, "Status", 440f, 58f), "", 16f, SecondaryText);
-            _status.textWrappingMode = TextWrappingModes.Normal;
-            _status.alignment = TextAlignmentOptions.TopLeft;
-
+            MakeLabel(Row(panel, "Title", 16f, 32f), "World Map", 24f, Color.white);
+            MakeButton(panel, "Fit World to Screen", 58f, FitWorld);
+            MakeButton(panel, "Center on Player", 98f, CenterOnPlayer);
+            _coordinates = MakeLabel(Row(panel, "Coordinates", 144f, 28f), "", 18f, Color.white);
+            string shortcuts = "Drag to pan\nScroll to zoom\nM to close";
+#if UNITY_EDITOR
+            MakeLabel(Row(panel, "Debug", 198f, 26f), "DEVELOPER TOOLS", 17f, new Color32(255, 223, 94, 255));
+            _fogLabel = MakeButton(panel, "Discovery fog: On", 234f, () =>
+            {
+                _source.ToggleFog();
+                _fogLabel.text = _source.ShowAll ? "Discovery fog: Off" : "Discovery fog: On";
+            });
+            _seedDisplay = MakeLabel(Row(panel, "CurrentSeed", 280f, 26f), "", 17f, SecondaryText);
+            if (IsLocalHost())
+            {
+                _seedInput = MakeSeedInput(Row(panel, "SeedInput", 314f, 34f));
+                MakeButton(panel, "Generate From Seed", 358f, GenerateFromSeed);
+                MakeButton(panel, "Generate Random World", 398f,
+                    () => BeginRegeneration(UnityEngine.Random.Range(0, int.MaxValue)));
+                MakeLabel(Row(panel, "Teleport", 452f, 26f), "Right-click to teleport", 16f, Color.white);
+                _status = MakeLabel(Row(panel, "Status", 486f, 58f), "", 16f, SecondaryText);
+                _status.textWrappingMode = TextWrappingModes.Normal;
+                _status.alignment = TextAlignmentOptions.TopLeft;
+            }
+#endif
             var help = MakeRect(panel, "MapShortcuts");
             Stretch(help, Vector2.zero, Vector2.right, new Vector2(Padding, 16f), new Vector2(-Padding, 92f));
-            var helpText = MakeLabel(help, "Drag to pan\nScroll to zoom\nRight-click to teleport\nM to close", 16f, SecondaryText);
+            var helpText = MakeLabel(help, shortcuts, 16f, SecondaryText);
             helpText.alignment = TextAlignmentOptions.BottomLeft;
         }
 
@@ -374,7 +366,7 @@ namespace SketchLand
             return input;
         }
 
-        private static void MakeButton(RectTransform panel, string label, float top, UnityEngine.Events.UnityAction action)
+        private static TMP_Text MakeButton(RectTransform panel, string label, float top, UnityEngine.Events.UnityAction action)
         {
             var rect = Row(panel, label.Replace(" ", ""), top, 34f);
             var background = rect.gameObject.AddComponent<UnityEngine.UI.Image>();
@@ -392,6 +384,7 @@ namespace SketchLand
 
             TMP_Text text = MakeLabel(rect, label, 16f, Color.white);
             text.alignment = TextAlignmentOptions.Center;
+            return text;
         }
 
         private static TMP_Text MakeLabel(RectTransform parent, string text, float fontSize, Color color)
@@ -431,4 +424,3 @@ namespace SketchLand
         }
     }
 }
-#endif
