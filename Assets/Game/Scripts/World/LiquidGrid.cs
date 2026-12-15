@@ -10,19 +10,169 @@ namespace SketchLand
     {
         [FormerlySerializedAs("FiniteTickSeconds"), Min(0.01f)] public float TickInterval = 0.06f;
         [Min(1)] public int UpdatesPerTick = 512;
-        [ColorUsage(false)] public Color MapColor = new Color32(20, 94, 244, 255);
-        public Color Tint = new(0.08f, 0.48f, 1f, 0.62f);
+        public LiquidDefinitionSO Water;
+        public LiquidDefinitionSO Lava;
+        public TerrainTileConfigSO Stone;
     }
 
-    /// <summary>Finite volume over the foreground grid. Only active cells are simulated.</summary>
+    // Each occupied cell has one type and one finite amount. Layers schedule
+    // the same flow rules independently without duplicating terrain or volume.
     public sealed class LiquidGrid : IDisposable
     {
-        // Power-of-two fractions keep fill heights exact. All transfers use integer units.
         public const int Capacity = 128;
+        private readonly TileGrid _terrain;
+        private readonly LiquidType[] _types;
+        private readonly byte[] _levels;
+        private readonly TerrainTileConfigSO _stone;
+        private readonly Queue<Vector2Int> _contacts = new();
+        internal LiquidLayer Water { get; }
+        internal LiquidLayer Lava { get; }
+        public event Action<Vector2Int> Changed;
+        public int Pending => Water.Pending + Lava.Pending + _contacts.Count;
+
+        public LiquidGrid(TileGrid terrain, LiquidSettings settings)
+        {
+            _terrain = terrain;
+            _stone = settings.Stone;
+            _levels = new byte[terrain.Width * terrain.Height];
+            _types = new LiquidType[_levels.Length];
+            Water = new LiquidLayer(this, terrain, settings, LiquidType.Water, settings.Water);
+            Lava = new LiquidLayer(this, terrain, settings, LiquidType.Lava, settings.Lava);
+        }
+
+        public void Dispose()
+        {
+            Water.Dispose();
+            Lava.Dispose();
+        }
+
+        private int Index(int x, int y) => y * _terrain.Width + x;
+        public LiquidType TypeAt(int x, int y) => _terrain.IsInBounds(x, y) ? _types[Index(x, y)] : LiquidType.None;
+        public int Amount(int x, int y) => _terrain.IsInBounds(x, y) ? _levels[Index(x, y)] : 0;
+        public float Fill(int x, int y) => Amount(x, y) / (float)Capacity;
+        private LiquidLayer Layer(LiquidType type) => type == LiquidType.Lava ? Lava : Water;
+        public LiquidDefinitionSO DefinitionAt(int x, int y)
+        {
+            var type = TypeAt(x, y);
+            return type == LiquidType.None ? null : Layer(type).Definition;
+        }
+
+        public void SetAmount(LiquidType type, int x, int y, int amount)
+        {
+            if (type == LiquidType.None) return;
+            var existing = TypeAt(x, y);
+            if (existing != LiquidType.None && existing != type)
+            {
+                if (amount > 0) Solidify(x, y);
+                return;
+            }
+            Layer(type).SetAmount(x, y, amount);
+        }
+
+        internal void Write(LiquidType type, int x, int y, int amount)
+        {
+            int index = Index(x, y);
+            _levels[index] = checked((byte)amount);
+            _types[index] = amount > 0 ? type : LiquidType.None;
+            var cell = new Vector2Int(x, y);
+            if (amount > 0 && TouchesOther(x, y, type)) _contacts.Enqueue(cell);
+            Changed?.Invoke(cell);
+        }
+
+        private static readonly Vector2Int[] Directions =
+            { Vector2Int.down, Vector2Int.left, Vector2Int.right, Vector2Int.up };
+
+        private bool TouchesOther(int x, int y, LiquidType type)
+        {
+            foreach (var d in Directions)
+            {
+                var neighbor = TypeAt(x + d.x, y + d.y);
+                if (neighbor != LiquidType.None && neighbor != type) return true;
+            }
+            return false;
+        }
+
+        // Resolve outside transfers so stone placement cannot displace a half-written packet.
+        internal void ResolveContacts()
+        {
+            while (_contacts.Count > 0)
+            {
+                var p = _contacts.Dequeue();
+                var type = TypeAt(p.x, p.y);
+                if (type == LiquidType.None) continue;
+                foreach (var d in Directions)
+                {
+                    var q = p + d;
+                    var other = TypeAt(q.x, q.y);
+                    if (other == LiquidType.None || other == type) continue;
+                    var lava = type == LiquidType.Lava ? p : q;
+                    var water = type == LiquidType.Water ? p : q;
+                    int remaining = Mathf.Max(0, Amount(water.x, water.y) - Amount(lava.x, lava.y));
+                    Solidify(lava.x, lava.y);
+                    Water.SetAmount(water.x, water.y, remaining);
+                    break;
+                }
+            }
+        }
+
+        private void Solidify(int x, int y)
+        {
+            // Never overwrite furniture or a multi-tile object.
+            if (_terrain.GetTileData(x, y).HasTile)
+            {
+                Layer(TypeAt(x, y)).SetAmount(x, y, 0);
+                return;
+            }
+            Layer(TypeAt(x, y)).SetAmount(x, y, 0);
+            _terrain.SetTileData(x, y, new TileData(_stone.GetId()), refreshCurrentBounds: PlayerCamera.Instance != null);
+        }
+
+        public void Advance(float seconds)
+        {
+            ResolveContacts();
+            Water.Advance(seconds);
+            Lava.Advance(seconds);
+        }
+
+        // Depth is submerged area divided by collider width. Current is weighted
+        // by wet area and fades out as the last fraction of a tile clears the body.
+        public (float depth, Vector2 current, LiquidType type, LiquidDefinitionSO definition) Sample(Vector2 center, Vector2 size)
+        {
+            if (size.x <= 0f || size.y <= 0f) return default;
+            Vector2 min = center - size * 0.5f;
+            Vector2 max = min + size;
+            float depth = 0f;
+            LiquidType type = LiquidType.None;
+            Vector2 current = Vector2.zero;
+            for (int y = Mathf.FloorToInt(min.y); y < max.y; y++)
+            for (int x = Mathf.FloorToInt(min.x); x < max.x; x++)
+            {
+                float fill = Fill(x, y);
+                if (fill <= 0f) continue;
+                float height = Mathf.Min(y + fill, max.y) - Mathf.Max(y, min.y);
+                if (height <= 0f) continue;
+                float width = Mathf.Min(x + 1, max.x) - Mathf.Max(x, min.x);
+                float overlap = height * width / size.x;
+                depth += overlap;
+                var contact = TypeAt(x, y);
+                if (contact == LiquidType.Lava || type == LiquidType.None) type = contact;
+                var layer = Layer(contact);
+                current += layer.Current(x, y) * (overlap * layer.Definition.CurrentStrength);
+            }
+            return (depth, current / Mathf.Max(0.75f, depth), type, type == LiquidType.None ? null : Layer(type).Definition);
+        }
+
+    }
+
+    internal sealed class LiquidLayer : IDisposable
+    {
+        private const int Capacity = LiquidGrid.Capacity;
+        internal readonly LiquidGrid Grid;
+        internal readonly LiquidDefinitionSO Definition;
+        private readonly LiquidType _type;
         private const int SurfaceLookahead = 12;
         private readonly TileGrid _terrain;
         private readonly LiquidSettings _settings;
-        private readonly byte[] _levels;
         private readonly Queue<int> _active = new();
         private readonly HashSet<int> _queued = new();
         private readonly Dictionary<int, Vector2> _flow = new();
@@ -31,14 +181,15 @@ namespace SketchLand
 
         public event Action<Vector2Int> Changed;
         public int Pending => _active.Count + _displacement.Pending;
-        public Color MapColor => _settings.MapColor;
-        public Color Tint => _settings.Tint;
 
-        public LiquidGrid(TileGrid terrain, LiquidSettings settings)
+
+        public LiquidLayer(LiquidGrid grid, TileGrid terrain, LiquidSettings settings, LiquidType type, LiquidDefinitionSO definition)
         {
             _terrain = terrain;
             _settings = settings;
-            _levels = new byte[terrain.Width * terrain.Height];
+            Grid = grid;
+            Definition = definition;
+            _type = type;
             _displacement = new LiquidDisplacement(this);
             terrain.OnTileDataChanged += TerrainChanged;
         }
@@ -46,8 +197,9 @@ namespace SketchLand
         public void Dispose() => _terrain.OnTileDataChanged -= TerrainChanged;
 
         private int Index(int x, int y) => y * _terrain.Width + x;
-        internal bool Open(int x, int y) => _terrain.IsInBounds(x, y) && !_terrain.GetTileData(x, y).IsSolid;
-        public int Amount(int x, int y) => _terrain.IsInBounds(x, y) ? _levels[Index(x, y)] : 0;
+        internal bool Open(int x, int y) => _terrain.IsInBounds(x, y) && !_terrain.GetTileData(x, y).IsSolid &&
+            (Grid.TypeAt(x, y) == LiquidType.None || Grid.TypeAt(x, y) == _type);
+        public int Amount(int x, int y) => Grid.TypeAt(x, y) == _type ? Grid.Amount(x, y) : 0;
         public float Fill(int x, int y) => Amount(x, y) / (float)Capacity;
 
         // World generation and developer tools explicitly add or remove volume.
@@ -63,33 +215,9 @@ namespace SketchLand
             return Vector2.ClampMagnitude(flux / (Capacity * 0.25f), 1f);
         }
 
-        // Depth is submerged area divided by collider width. Current is weighted
-        // by wet area and fades out as the last fraction of a tile clears the body.
-        public (float depth, Vector2 current) Sample(Vector2 center, Vector2 size)
-        {
-            if (size.x <= 0f || size.y <= 0f) return default;
-            Vector2 min = center - size * 0.5f;
-            Vector2 max = min + size;
-            float depth = 0f;
-            Vector2 current = Vector2.zero;
-            for (int y = Mathf.FloorToInt(min.y); y < max.y; y++)
-            for (int x = Mathf.FloorToInt(min.x); x < max.x; x++)
-            {
-                float fill = Fill(x, y);
-                if (fill <= 0f) continue;
-                float height = Mathf.Min(y + fill, max.y) - Mathf.Max(y, min.y);
-                if (height <= 0f) continue;
-                float width = Mathf.Min(x + 1, max.x) - Mathf.Max(x, min.x);
-                float overlap = height * width / size.x;
-                depth += overlap;
-                current += Current(x, y) * overlap;
-            }
-            return (depth, current / Mathf.Max(0.75f, depth));
-        }
-
         public void Advance(float seconds)
         {
-            _elapsed += seconds;
+            _elapsed += seconds * Definition.SimulationSpeed;
             float interval = Mathf.Max(0.01f, _settings.TickInterval);
             while (_elapsed >= interval)
             {
@@ -99,12 +227,14 @@ namespace SketchLand
                 // Share the budget with placement work, leaving time for normal flow.
                 int visits = _active.Count == 0 ? budget : Mathf.Max(1, budget / 2);
                 budget -= _displacement.Advance(visits);
+                Grid.ResolveContacts();
                 int count = Mathf.Min(_active.Count, budget);
                 while (count-- > 0)
                 {
                     int index = _active.Dequeue();
                     _queued.Remove(index);
                     Evaluate(index % _terrain.Width, index / _terrain.Width);
+                    Grid.ResolveContacts();
                 }
             }
         }
@@ -125,9 +255,8 @@ namespace SketchLand
 
         private void Write(int x, int y, int amount)
         {
-            int index = Index(x, y);
-            if (_levels[index] == amount) return;
-            _levels[index] = checked((byte)amount);
+            if (Amount(x, y) == amount) return;
+            Grid.Write(_type, x, y, amount);
             WakeNeighbors(x, y);
             Changed?.Invoke(new Vector2Int(x, y));
         }

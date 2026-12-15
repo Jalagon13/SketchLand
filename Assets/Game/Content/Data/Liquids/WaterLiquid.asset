@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 447a80144c83e4d89b3afe23c5c0907b, type: 3}
+  m_Name: WaterLiquid
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.LiquidDefinitionSO
+  SimulationSpeed: 1
+  HorizontalSpeed: 1
+  AscentSpeed: 1
+  SinkSpeed: 1
+  CurrentStrength: 1
+  ContactDamage: 0
+  DamageInterval: 1
+  Tint: {r: 0.063, g: 0.61, b: 0.82, a: 1}
+  DeepColor: {r: 0.0304, g: 0.2352, b: 0.51, a: 1}
+  SurfaceColor: {r: 0.82, g: 0.97, b: 1, a: 1}
+  Opacity: 0.62
+  MapColor: {r: 0.078431375, g: 0.36862746, b: 0.95686275, a: 1}
+  LightIntensity: 0
+  LightColor: {r: 1, g: 1, b: 1, a: 1}

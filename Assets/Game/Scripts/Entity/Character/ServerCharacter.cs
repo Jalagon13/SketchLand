@@ -29,11 +29,17 @@ namespace SketchLand
 
         // Sampled once before the state machine runs each physics tick.
         // Depth is the immersed area divided by collider width, in tiles.
-        public float WaterDepth { get; private set; }
-        public Vector2 WaterCurrent { get; private set; }
-        public bool IsInWater => WaterDepth > 0f;
-        public bool IsSlowedByWater => ColliderSize.y > 0f && WaterDepth >= ColliderSize.y * 0.25f;
-        internal const float WaterMovementMultiplier = 0.5f;
+        public float LiquidDepth { get; private set; }
+        public Vector2 LiquidCurrent { get; private set; }
+        public bool IsInLiquid => LiquidDepth > 0f;
+        public bool IsSlowedByLiquid => ColliderSize.y > 0f && LiquidDepth >= ColliderSize.y * 0.25f;
+        public LiquidType ContactLiquid { get; private set; }
+        public LiquidDefinitionSO Liquid { get; private set; }
+        internal float LiquidMovementMultiplier => 0.5f * (Liquid != null ? Liquid.HorizontalSpeed : 1f);
+
+        [SerializeField, Tooltip("Disable for characters immune to lava contact damage.")]
+        private bool _takesLavaDamage = true;
+        private float _nextLiquidDamage;
 
         protected override bool CollidesWithLadderTops => RootState?.CanStandOnLadderTop == true;
         protected override bool CollidesWithPlatforms => RootState?.CollidesWithPlatforms == true;
@@ -98,7 +104,7 @@ namespace SketchLand
             if (RootState == null) return;
 
             RootState.Initialize(this);
-            SampleWater(WorldManager.Instance);
+            SampleLiquid(WorldManager.Instance);
             Machine = new StateMachineBuilder(RootState).Build(_debugStateOn);
             Machine.Start();
         }
@@ -108,7 +114,8 @@ namespace SketchLand
             ClearKnockback();
             ResetFallTracking();
             RootState?.Dispose();
-            (WaterDepth, WaterCurrent) = (0f, Vector2.zero);
+            (LiquidDepth, LiquidCurrent, ContactLiquid, Liquid) = (0f, Vector2.zero, LiquidType.None, null);
+            _nextLiquidDamage = 0f;
             RootState = null;
             Machine = null;
             base.OnNetworkDespawn();
@@ -124,7 +131,8 @@ namespace SketchLand
 
         private void OnDisable()
         {
-            (WaterDepth, WaterCurrent) = (0f, Vector2.zero);
+            (LiquidDepth, LiquidCurrent, ContactLiquid, Liquid) = (0f, Vector2.zero, LiquidType.None, null);
+            _nextLiquidDamage = 0f;
             ResetFallTracking();
             if (EntityManager.Instance != null)
             {
@@ -140,17 +148,26 @@ namespace SketchLand
             Machine.UpdateTick(Time.deltaTime);
         }
 
-        private void SampleWater(WorldManager world)
+        private void SampleLiquid(WorldManager world)
         {
-            (WaterDepth, WaterCurrent) = world != null && world.IsWorldReady && world.Water != null
-                ? world.Water.Sample(transform.position, ColliderSize) : default;
+            (LiquidDepth, LiquidCurrent, ContactLiquid, Liquid) = world != null && world.IsWorldReady && world.Liquids != null
+                ? world.Liquids.Sample(transform.position, ColliderSize) : default;
         }
 
         public override void FixedTick(float fixedDeltaTime)
         {
             var world = WorldManager.Instance;
-            SampleWater(world);
-            if (world == null || !world.IsWorldReady || Machine == null) return;
+            SampleLiquid(world);
+            if (world == null || !world.IsWorldReady) return;
+            if (IsServer && IsSpawned && Liquid != null && Liquid.ContactDamage > 0 &&
+                (ContactLiquid != LiquidType.Lava || _takesLavaDamage) &&
+                Health.CurrentLifeState.Value != LifeState.Dead && Time.fixedTime >= _nextLiquidDamage)
+            {
+                _nextLiquidDamage = Time.fixedTime + Liquid.DamageInterval;
+                Health.TakeEnvironmentalDamage(Liquid.ContactDamage);
+                if (Health.CurrentLifeState.Value == LifeState.Dead) return;
+            }
+            if (Machine == null) return;
 
             if (!IsKnockedBack)
                 SetFacing(DesiredDirection.x);
@@ -159,23 +176,23 @@ namespace SketchLand
             // Apply resistance to this step only. AI steering and hop velocities
             // must not be multiplied again on each subsequent physics tick.
             Vector2 incomingVelocity = Velocity;
-            if (IsInWater && RootState.UseDefaultWaterMovement)
+            if (IsInLiquid && RootState.UseDefaultLiquidMovement)
             {
-                if (IsSlowedByWater)
+                if (IsSlowedByLiquid)
                 {
                     // Discard excess fall momentum so it cannot return on leaving water.
-                    Velocity.y = Mathf.Max(Velocity.y, -2.2f / WaterMovementMultiplier);
-                    incomingVelocity = Velocity * WaterMovementMultiplier;
+                    Velocity.y = Mathf.Max(Velocity.y, -2.2f * Liquid.SinkSpeed / LiquidMovementMultiplier);
+                    incomingVelocity = Velocity * LiquidMovementMultiplier;
                 }
-                incomingVelocity.x += WaterCurrent.x * 1.1f;
+                incomingVelocity.x += LiquidCurrent.x * 1.1f;
                 if (!CollisionResult.TouchingBottom)
-                    incomingVelocity.y += WaterCurrent.y * 1.2f;
+                    incomingVelocity.y += LiquidCurrent.y * 1.2f;
             }
             float previousY = transform.position.y;
             Move(incomingVelocity, fixedDeltaTime);
             // A fast fall can enter shallow water and land in the same step.
-            if (!IsInWater && CollisionResult.TouchingBottom && transform.position.y < previousY)
-                SampleWater(world);
+            if (!IsInLiquid && CollisionResult.TouchingBottom && transform.position.y < previousY)
+                SampleLiquid(world);
             UpdateFallDamage(previousY, incomingVelocity.y);
             RootState?.OnTileCollision(CollisionResult, incomingVelocity);
 
@@ -196,7 +213,7 @@ namespace SketchLand
         {
             // Disabled characters never allocate a tracker or perform fall detection.
             if (!Data.CanTakeFallDamage || !IsServer || Health.CurrentLifeState.Value == LifeState.Dead ||
-                IsInWater || RootState?.SuppressFallDamage == true)
+                IsInLiquid || RootState?.SuppressFallDamage == true)
             {
                 ResetFallTracking();
                 return;

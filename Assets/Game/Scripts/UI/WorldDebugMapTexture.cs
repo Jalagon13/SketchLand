@@ -14,9 +14,7 @@ namespace SketchLand
         {
             TileGrid foreground = world.FgGrid;
             TileGrid background = world.BgGrid;
-            LiquidGrid water = world.Water;
-            Color32 waterColor = water.MapColor;
-            waterColor.a = 255;
+            var liquids = world.Liquids;
             var surfaceHeights = world.DebugSurfaceHeights;
             int width = foreground.Width;
             int height = foreground.Height;
@@ -35,9 +33,10 @@ namespace SketchLand
                 {
                     TileData tile = foreground.GetTileData(x, y);
                     Color32 color;
-                    if (!tile.IsSolid && water.Fill(x, y) > 0f)
+                    if (!tile.IsSolid && liquids.Fill(x, y) > 0f)
                     {
-                        color = waterColor;
+                        color = liquids.DefinitionAt(x, y).MapColor;
+                        color.a = 255;
                     }
                     else if (tile.HasTile)
                     {

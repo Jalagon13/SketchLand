@@ -15,7 +15,7 @@ namespace SketchLand
 
         public TileData[,] FgGrid { get; set; }
         public TileData[,] BgGrid { get; set; }
-        public List<Vector2Int> WaterCells { get; } = new();
+        public List<Vector2Int> LiquidCells { get; } = new();
         public HashSet<int> PoolColumns { get; } = new();
         public int[] SurfaceHeightMap { get; }
         public WorldZone[] Zones { get; }

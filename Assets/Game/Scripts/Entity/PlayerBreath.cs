@@ -44,7 +44,7 @@ namespace SketchLand
         {
             if (!IsSpawned || !IsServer) return;
             var world = WorldManager.Instance;
-            if (world == null || !world.IsWorldReady || world.Water == null) return;
+            if (world == null || !world.IsWorldReady || world.Liquids == null) return;
             if (_health.CurrentLifeState.Value == LifeState.Dead)
             {
                 ResetBreath();
@@ -53,7 +53,7 @@ namespace SketchLand
 
             Vector2 point = _submergePoint.position;
             var cell = Vector2Int.FloorToInt(point);
-            bool submerged = point.y - cell.y < world.Water.Fill(cell.x, cell.y);
+            bool submerged = point.y - cell.y < world.Liquids.Fill(cell.x, cell.y);
             Tick(submerged, Time.fixedDeltaTime);
         }
 
@@ -77,17 +77,8 @@ namespace SketchLand
             _untilDamage -= dt;
             if (_untilDamage > 0f) return;
             _untilDamage = Mathf.Max(dt, settings.DamageInterval);
-            int before = _health.CurrentHealth.Value;
-            _health.TakeDamage(settings.DrowningDamage, triggerIFrame: false);
-            int lost = before - _health.CurrentHealth.Value;
-            if (lost > 0) ShowDrowningDamageRpc(transform.position, lost);
+            _health.TakeEnvironmentalDamage(settings.DrowningDamage);
             if (_health.CurrentLifeState.Value == LifeState.Dead) ResetBreath();
-        }
-
-        [Rpc(SendTo.Owner)]
-        private void ShowDrowningDamageRpc(Vector3 position, int damage)
-        {
-            WorldTextPopupManager.Instance.SpawnPlayerDamageNumbers(position, damage);
         }
     }
 }

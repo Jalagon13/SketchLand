@@ -2,7 +2,9 @@ Shader "SketchLand/Water"
 {
     Properties
     {
-        _Color ("Water tint", Color) = (0.08, 0.48, 1, 0.62)
+        _DeepColor ("Deep color", Color) = (0.0304, 0.2352, 0.51, 1)
+        _SurfaceColor ("Surface color", Color) = (0.82, 0.97, 1, 1)
+        _Color ("Liquid tint", Color) = (0.08, 0.48, 1, 0.62)
     }
     SubShader
     {
@@ -27,7 +29,7 @@ Shader "SketchLand/Water"
             #include "UnityCG.cginc"
             #include "Assets/Game/Content/Art/Shaders/WorldLighting.cginc"
 
-            float4 _Color;
+            float4 _Color, _DeepColor, _SurfaceColor;
             int _SplashCount;
             float4 _Splashes[12]; // world x, surface y, start time, strength
 
@@ -156,8 +158,8 @@ Shader "SketchLand/Water"
 
                 float d = max(0, surface);
                 float deep = smoothstep(0.0, 4.4, i.shading.x);
-                float3 shallowColor = _Color.rgb * float3(0.6, 1.0, 0.81) + float3(0.015, 0.13, 0.01);
-                float3 deepColor = _Color.rgb * float3(0.38, 0.49, 0.51);
+                float3 shallowColor = _Color.rgb;
+                float3 deepColor = _DeepColor.rgb;
                 float3 body = lerp(shallowColor, deepColor, deep);
                 // One pale crest with a slight variation in brush pressure.
                 float width = max(pixel, 0.099 + 0.004 * sin(3.1 * p.x + t) + 0.002 * sin(5.8 * p.x - t));
@@ -170,7 +172,7 @@ Shader "SketchLand/Water"
                 float2 bevel = max(side - inset, (side * gradient - joinHeight) * rsqrt(1 + gradient * gradient));
                 float sideDistance = min(bevel.x, bevel.y);
                 rim = max(rim, strength * (1 - smoothstep(width - pixel, width + pixel, sideDistance)));
-                body = lerp(body, float3(0.82, 0.97, 1.0), rim);
+                body = lerp(body, _SurfaceColor.rgb, rim);
 
                 // Small ink rings in sparse, staggered pairs, fading at the surface.
                 float lane = floor(p.x / 3.6);
@@ -183,9 +185,9 @@ Shader "SketchLand/Water"
                                  abs(length(bubble + float2(0.21 * (seed - 0.5), 0.18 + 0.07 * seed)) - 0.044));
                 float bubbles = (1 - smoothstep(0.006, 0.012 + pixel, ring))
                               * smoothstep(0.12, 0.45, d) * saturate(0.023 / pixel);
-                body = lerp(body, float3(0.84, 0.97, 1.0), bubbles * 0.68);
+                body = lerp(body, _SurfaceColor.rgb, bubbles * 0.68);
                 float opacity = lerp(saturate(_Color.a * (1.18 + 0.22 * deep)), saturate(_Color.a * 1.58), rim);
-                return float4(body * SampleWorldLight(p), alpha * opacity);
+                return float4(body * SampleWorldLight(p), _Color.a >= 1.0 ? 1.0 : alpha * opacity);
             }
             ENDCG
         }

@@ -12,7 +12,7 @@ namespace SketchLand
         public virtual bool CollidesWithPlatforms => false;
         public virtual int? IgnoredPlatformRow => null;
         // Override when a state supplies its own swimming or aquatic locomotion.
-        public virtual bool UseDefaultWaterMovement => true;
+        public virtual bool UseDefaultLiquidMovement => true;
         public virtual bool SuppressFallDamage => false;
         
         // Parameterless constructor so Unity can instantiate it in the inspector

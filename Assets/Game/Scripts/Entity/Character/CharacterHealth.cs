@@ -82,6 +82,24 @@ namespace SketchLand
             }
         }
 
+        public void TakeEnvironmentalDamage(int damage)
+        {
+            if (!IsServer || CurrentLifeState.Value == LifeState.Dead) return;
+            int before = CurrentHealth.Value;
+            TakeDamage(damage, triggerIFrame: false);
+            int lost = before - CurrentHealth.Value;
+            if (lost > 0) ShowEnvironmentalDamageRpc(transform.position, lost);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void ShowEnvironmentalDamageRpc(Vector3 position, int damage)
+        {
+            var popups = WorldTextPopupManager.Instance;
+            if (popups == null) return;
+            if (_character == Player.Instance?.Character) popups.SpawnPlayerDamageNumbers(position, damage);
+            else popups.SpawnCharacterDamageNumbers(position, damage);
+        }
+
         public void TakeDamage(int netDamage, bool triggerIFrame = true, Vector2? deathVelocity = null)
         {
             if (!IsServer || netDamage <= 0) return;

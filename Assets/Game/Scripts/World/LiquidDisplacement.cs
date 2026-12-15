@@ -7,7 +7,7 @@ namespace SketchLand
     // pool at a time, resuming on later ticks instead of blocking tile placement.
     internal sealed class LiquidDisplacement
     {
-        private readonly LiquidGrid _grid;
+        private readonly LiquidLayer _grid;
         private readonly Dictionary<Vector2Int, int> _stored = new();
         private readonly Queue<Vector2Int> _origins = new();
         private readonly Queue<Vector2Int> _frontier = new();
@@ -15,7 +15,7 @@ namespace SketchLand
 
         public int Pending => _origins.Count;
 
-        public LiquidDisplacement(LiquidGrid grid) => _grid = grid;
+        public LiquidDisplacement(LiquidLayer grid) => _grid = grid;
 
         public void TerrainChanged(Vector2Int cell, bool blocked, int amount)
         {

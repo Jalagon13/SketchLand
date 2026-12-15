@@ -53,7 +53,7 @@ namespace SketchLand
                     {
                         ctx.FgGrid[i, y] = TileData.Air;
                         ctx.BgGrid[i, y] = TileData.Air;
-                        if (y <= line) ctx.WaterCells.Add(new Vector2Int(i, y));
+                        if (y <= line) ctx.LiquidCells.Add(new Vector2Int(i, y));
                     }
                     ctx.SurfaceHeightMap[i] = floor;
                     ctx.PoolColumns.Add(i);

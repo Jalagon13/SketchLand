@@ -18,7 +18,7 @@ namespace SketchLand
         public override IEnumerator Execute(WorldGenContext ctx)
         {
             var random = new System.Random(ctx.Seed ^ 0x43415645);
-            var water = new HashSet<Vector2Int>(ctx.WaterCells);
+            var water = new HashSet<Vector2Int>(ctx.LiquidCells);
             var pools = new List<RectInt>();
             var cells = new List<Vector2Int>();
             var visited = new HashSet<Vector2Int>();
@@ -42,7 +42,7 @@ namespace SketchLand
                         if (!TryFill(new Vector2Int(x, y), y + depth - 1, out var bounds)) continue;
                         pools.Add(bounds);
                         water.UnionWith(cells);
-                        ctx.WaterCells.AddRange(cells);
+                        ctx.LiquidCells.AddRange(cells);
                         break;
                     }
                 }

@@ -24,8 +24,9 @@ namespace SketchLand
 
         public enum LayerType { Foreground, Background }
         public ChestManager Chests { get; } = new();
-        [SerializeField] private LiquidSettings _water = new();
-        public LiquidGrid Water { get; private set; }
+        [UnityEngine.Serialization.FormerlySerializedAs("_water")]
+        [SerializeField] private LiquidSettings _liquidSettings = new();
+        public LiquidGrid Liquids { get; private set; }
         public TileGrid FgGrid { get; private set; }
         public TileGrid BgGrid { get; private set; }
         public TileGrid GetGrid(LayerType layer) => layer == LayerType.Foreground ? FgGrid : BgGrid;
@@ -66,7 +67,7 @@ namespace SketchLand
         
         private void OnDestroy() 
         {
-            Water?.Dispose();
+            Liquids?.Dispose();
             _tileSupport?.Dispose();
             _saplingGrowth?.Dispose();
         }
@@ -76,7 +77,7 @@ namespace SketchLand
             if(!IsWorldReady) return;
         
             Clock.Advance(Time.deltaTime);
-            Water.Advance(Time.deltaTime);
+            Liquids.Advance(Time.deltaTime);
             _saplingGrowth.Advance(Time.deltaTime);
             FgGrid.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
             BgGrid.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
@@ -98,7 +99,8 @@ namespace SketchLand
                 bool add = keyboard.tKey.wasPressedThisFrame || keyboard.tKey.isPressed;
                 bool remove = keyboard.yKey.wasPressedThisFrame || keyboard.yKey.isPressed;
                 if (add || remove)
-                    Water.SetAmount(MouseWorldTilePosition.x, MouseWorldTilePosition.y, add ? LiquidGrid.Capacity : 0);
+                    Liquids.SetAmount(keyboard.shiftKey.isPressed ? LiquidType.Water : LiquidType.Lava,
+                        MouseWorldTilePosition.x, MouseWorldTilePosition.y, add ? LiquidGrid.Capacity : 0);
 
                 if (keyboard.hKey.wasPressedThisFrame && Player.Instance != null &&
                     !Player.Instance.TryDebugTeleport(MouseWorldPosition))
@@ -121,7 +123,7 @@ namespace SketchLand
             SeaLevel = context.RoughSurfaceHeight;
             Zones = Array.AsReadOnly((WorldZone[])context.Zones.Clone());
 
-            Water?.Dispose();
+            Liquids?.Dispose();
             _tileSupport?.Dispose();
             _saplingGrowth?.Dispose();
 
@@ -139,9 +141,9 @@ namespace SketchLand
                 }
             }
 
-            Water = new LiquidGrid(FgGrid, _water);
-            foreach (var cell in context.WaterCells)
-                Water.SetAmount(cell.x, cell.y, LiquidGrid.Capacity);
+            Liquids = new LiquidGrid(FgGrid, _liquidSettings);
+            foreach (var cell in context.LiquidCells)
+                Liquids.SetAmount(LiquidType.Water, cell.x, cell.y, LiquidGrid.Capacity);
 
             _tileSupport = new TileSupportTracker(FgGrid, BgGrid);
             _saplingGrowth = new SaplingGrowthTracker(FgGrid);

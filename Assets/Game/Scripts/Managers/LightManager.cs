@@ -29,10 +29,11 @@ namespace SketchLand
         [FormerlySerializedAs("_bgTransmission")]
         [SerializeField, MinValue(0f)] private float _backgroundOnlyAttenuation = 0.5f;
 
-        [Tooltip("Light lost per full tile of water. Higher values darken lakes faster. Zero disables water attenuation.")]
-        [SerializeField, MinValue(0f)] private float _waterAttenuation = 0.65f;
+        [FormerlySerializedAs("_waterAttenuation")]
+        [Tooltip("Light lost per full tile of liquid. Higher values darken lakes faster. Zero disables liquid attenuation.")]
+        [SerializeField, MinValue(0f)] private float _liquidAttenuation = 0.65f;
 
-        private LiquidGrid _water;
+        private LiquidGrid _liquids;
 
         [Header("Foreground Smoothing")]
         [SerializeField] private bool _enableForegroundBlur = true;
@@ -50,6 +51,7 @@ namespace SketchLand
         private Color32[] _foregroundColorBuffer;
         private Color32[] _backgroundColorBuffer;
         private float[,] _lightGrid;
+        private Color[,] _lightTint;
         private float[,] _foregroundLightGrid;
         private float[,] _blurGrid;
         private bool[,] _foregroundMask;
@@ -97,23 +99,23 @@ namespace SketchLand
 
         private void OnDisable()
         {
-            TrackWater(null);
+            TrackLiquids(null);
             Shader.SetGlobalFloat(LightingEnabledId, 0f);
         }
 
-        private void TrackWater(LiquidGrid water)
+        private void TrackLiquids(LiquidGrid liquid)
         {
-            if (_water == water) return;
-            if (_water != null) _water.Changed -= OnWaterChanged;
-            _water = water;
-            if (_water != null) _water.Changed += OnWaterChanged;
+            if (_liquids == liquid) return;
+            if (_liquids != null) _liquids.Changed -= OnLiquidChanged;
+            _liquids = liquid;
+            if (_liquids != null) _liquids.Changed += OnLiquidChanged;
             _lastDaylightLevel = -1;
         }
 
-        private void OnWaterChanged(Vector2Int cell)
+        private void OnLiquidChanged(Vector2Int cell)
         {
             // Coalesce all transfers in the frame into one lightmap refresh.
-            if (_waterAttenuation > 0 && _lmBounds.Contains(cell)) _lastDaylightLevel = -1;
+            if (_lmBounds.Contains(cell)) _lastDaylightLevel = -1;
         }
 
         private void OnValidate() => _lastDaylightLevel = -1;
@@ -122,7 +124,7 @@ namespace SketchLand
         {
             ApplyLightmapVisibility();
             var world = WorldManager.Instance;
-            TrackWater(world != null && world.IsWorldReady ? world.Water : null);
+            TrackLiquids(world != null && world.IsWorldReady ? world.Liquids : null);
             if (world == null || !world.IsWorldReady || GetDaylightLevel(world.Clock) == _lastDaylightLevel) return;
 
             RectInt bounds = PlayerCamera.Instance.CurrentVisibleTileBounds;
@@ -134,7 +136,7 @@ namespace SketchLand
             var world = WorldManager.Instance;
 
             if (!isActiveAndEnabled || world == null || !world.IsWorldReady) return;
-            TrackWater(world.Water);
+            TrackLiquids(world.Liquids);
 
             // Initializations
             int xMin = newBounds.xMin - _extraLightmapPadding;
@@ -179,6 +181,7 @@ namespace SketchLand
             if (_lightGrid == null || _lightGrid.GetLength(0) != lightmapWidth || _lightGrid.GetLength(1) != lightmapHeight)
             {
                 _lightGrid = new float[lightmapWidth, lightmapHeight];
+                _lightTint = new Color[lightmapWidth, lightmapHeight];
                 _foregroundLightGrid = new float[lightmapWidth, lightmapHeight];
                 _blurGrid = new float[lightmapWidth, lightmapHeight];
                 _foregroundMask = new bool[lightmapWidth, lightmapHeight];
@@ -210,13 +213,20 @@ namespace SketchLand
 
                     float sourceStrength = Mathf.Max(fgTd.LightLevel, bgTd.LightLevel) / 100f;
                     // Submerged cells receive propagated daylight, never fresh sky light.
-                    if ((_waterAttenuation <= 0 || _water.Amount(worldPosX, worldPosY) == 0) &&
+                    if ((_liquidAttenuation <= 0 || _liquids.Amount(worldPosX, worldPosY) == 0) &&
                         world.GetZoneAtY(worldPosY).AllowsNaturalDaylight &&
                         (!fgTd.HasTile || !fgTd.IsSolid) && !bgTd.HasTile)
                         sourceStrength = Mathf.Max(sourceStrength, daylight);
 
+                    var liquid = _liquids.DefinitionAt(worldPosX, worldPosY);
+                    Color tint = Color.white;
+                    if (liquid != null && liquid.LightIntensity > sourceStrength)
+                    {
+                        sourceStrength = liquid.LightIntensity;
+                        tint = liquid.LightColor;
+                    }
                     if (sourceStrength > 0f)
-                        SeedTile(localX, localY, _fullBrightness * Mathf.Clamp01(sourceStrength));
+                        SeedTile(localX, localY, _fullBrightness * Mathf.Clamp01(sourceStrength), tint);
                 }
             }
 
@@ -237,10 +247,11 @@ namespace SketchLand
                     int bufferIndex = localY * lightmapWidth + localX;
                     byte foregroundGrey = ToGrayscale(_foregroundLightGrid[localX, localY] * fullBrightnessInv);
                     byte terrainGrey = (byte)(foregroundGrey * backgroundGrey / 255);
+                    Color tint = _lightTint[localX, localY];
                     _foregroundColorBuffer[bufferIndex] = _foregroundMask[localX, localY]
-                        ? new Color32(terrainGrey, terrainGrey, terrainGrey, 255)
+                        ? TintLight(terrainGrey, tint)
                         : new Color32(0, 0, 0, 0);
-                    _backgroundColorBuffer[bufferIndex] = new Color32(backgroundGrey, backgroundGrey, backgroundGrey, 255);
+                    _backgroundColorBuffer[bufferIndex] = TintLight(backgroundGrey, tint);
                 }
             }
 
@@ -257,6 +268,9 @@ namespace SketchLand
                 new Vector4(_lmBounds.xMin, _lmBounds.yMin, _lmBounds.width, _lmBounds.height));
             ApplyLightmapVisibility();
         }
+
+        private static Color32 TintLight(byte value, Color tint) =>
+            new((byte)(value * tint.r), (byte)(value * tint.g), (byte)(value * tint.b), 255);
 
         private void ApplyLightmapVisibility()
         {
@@ -329,7 +343,7 @@ namespace SketchLand
             }
         }
 
-        private void SeedTile(int localTileX, int localTileY, float lightValue)
+        private void SeedTile(int localTileX, int localTileY, float lightValue, Color tint)
         {
             int lightX = localTileX * _lightCellsPerTile;
             int lightY = localTileY * _lightCellsPerTile;
@@ -340,6 +354,7 @@ namespace SketchLand
                 {
                     Vector2Int lightPosition = new(lightX + x, lightY + y);
                     _lightGrid[lightPosition.x, lightPosition.y] = lightValue;
+                    _lightTint[lightPosition.x, lightPosition.y] = tint;
                     _lightQueue.Enqueue(lightPosition);
                 }
             }
@@ -368,14 +383,14 @@ namespace SketchLand
                     float attenuation = _backgroundOnlyAttenuation;
                     if (foreground.HasTile && foreground.IsSolid)
                         attenuation = _solidForegroundAttenuation;
-                    else if (_waterAttenuation > 0)
+                    else if (_liquidAttenuation > 0)
                     {
-                        float fill = _water.Fill(worldX, worldY);
+                        float fill = _liquids.Fill(worldX, worldY);
                         if (fill > 0)
                         {
                             float dryLoss = world.BgGrid.GetTileData(worldX, worldY).HasTile
                                 ? _backgroundOnlyAttenuation : 0f;
-                            attenuation = Mathf.Lerp(dryLoss, _waterAttenuation, fill);
+                            attenuation = Mathf.Lerp(dryLoss, _liquidAttenuation, fill);
                         }
                     }
                     attenuation *= cellSize;
@@ -384,6 +399,7 @@ namespace SketchLand
                     if (nextLight > _lightGrid[x, y])
                     {
                         _lightGrid[x, y] = nextLight;
+                        _lightTint[x, y] = _lightTint[current.x, current.y];
                         _lightQueue.Enqueue(new Vector2Int(x, y));
                     }
                 }

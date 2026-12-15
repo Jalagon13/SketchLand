@@ -12,8 +12,9 @@ namespace SketchLand
         {
             nameof(LiquidSettings.TickInterval),
             nameof(LiquidSettings.UpdatesPerTick),
-            nameof(LiquidSettings.MapColor),
-            nameof(LiquidSettings.Tint)
+            nameof(LiquidSettings.Water),
+            nameof(LiquidSettings.Lava),
+            nameof(LiquidSettings.Stone)
         };
 
         private static float RowHeight => EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;

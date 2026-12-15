@@ -20,21 +20,21 @@ namespace SketchLand
         private Dictionary<Vector2Int, float> _previousFalls = new();
         private Dictionary<Vector2Int, float> _falls = new();
         private readonly List<int> _indices = new();
-        private readonly WaterSurfaceEffects _effects = new();
+        private readonly LiquidSurfaceEffects _effects = new();
         private readonly Mesh _mesh;
         private readonly Material _material;
         private readonly GameObject _root;
-        private LiquidGrid _grid;
+        private LiquidLayer _grid;
         private RectInt _bounds;
         private RectInt _sampleBounds;
         private bool _dirty;
         private Vector2Int? _movingCell;
 
-        public LiquidRenderer(Transform owner)
+        public LiquidRenderer(Transform owner, LiquidType type)
         {
-            _root = new GameObject("Water", typeof(MeshFilter), typeof(MeshRenderer));
+            _root = new GameObject(type.ToString(), typeof(MeshFilter), typeof(MeshRenderer));
             _root.transform.SetParent(owner, worldPositionStays: true);
-            _mesh = new Mesh { name = "Visible water", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            _mesh = new Mesh { name = $"Visible {type}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             _mesh.MarkDynamic();
             _root.GetComponent<MeshFilter>().sharedMesh = _mesh;
             _material = new Material(Resources.Load<Shader>("SketchLandWater"));
@@ -48,7 +48,7 @@ namespace SketchLand
             if (_sampleBounds.Contains(position)) _dirty = true;
         }
 
-        public void Render(LiquidGrid grid, RectInt bounds)
+        public void Render(LiquidLayer grid, RectInt bounds)
         {
             if (_grid != grid)
             {
@@ -57,7 +57,12 @@ namespace SketchLand
                 grid.Changed += MarkDirty;
                 _dirty = true;
             }
-            if (_material.color != grid.Tint) _material.color = grid.Tint;
+            var definition = grid.Definition;
+            Color tint = definition.Tint;
+            tint.a = definition.Opacity;
+            _material.color = tint;
+            _material.SetColor("_DeepColor", definition.DeepColor);
+            _material.SetColor("_SurfaceColor", definition.SurfaceColor);
             _effects.Update(grid, bounds, _material);
             // The first quiet tick clears the last current without changing fill.
             if (!_dirty && bounds == _bounds &&

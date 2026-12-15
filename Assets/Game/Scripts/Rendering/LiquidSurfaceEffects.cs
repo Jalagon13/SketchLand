@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SketchLand
 {
     // Local visual feedback from rendered positions, including interpolated network entities.
-    internal sealed class WaterSurfaceEffects
+    internal sealed class LiquidSurfaceEffects
     {
         private struct Track
         {
@@ -29,7 +29,7 @@ namespace SketchLand
             material.SetInt(SplashCount, 0);
         }
 
-        public void Update(LiquidGrid water, RectInt bounds, Material material)
+        public void Update(LiquidLayer liquid, RectInt bounds, Material material)
         {
             float now = Time.time;
             int expired = 0;
@@ -57,7 +57,7 @@ namespace SketchLand
                         track = new Track { Position = position, LastSplash = -1 };
                     Vector2 travel = position - track.Position;
                     if (travel.sqrMagnitude > 0.000001f && travel.sqrMagnitude < 16f && Time.deltaTime > 0)
-                        Trace(water, ref track, travel, size, now);
+                        Trace(liquid, ref track, travel, size, now);
                     track.Position = position;
                     _current[entity] = track;
                 }
@@ -70,12 +70,12 @@ namespace SketchLand
             if (_count > 0) material.SetVectorArray(Splashes, _splashes);
         }
 
-        private void Trace(LiquidGrid water, ref Track track, Vector2 travel, Vector2 size, float now)
+        private void Trace(LiquidLayer liquid, ref Track track, Vector2 travel, Vector2 size, float now)
         {
             // Only an initially dry collider can enter. This also excludes
-            // upward crossings from below and movement along the waterline.
+            // upward crossings from below and movement along the liquidline.
             if (_count == _splashes.Length || now - track.LastSplash < 0.09f ||
-                water.Sample(track.Position, size).depth > 0f) return;
+                liquid.Grid.Sample(track.Position, size).depth > 0f) return;
 
             // Sweep in short steps so a fast projectile cannot skip the surface.
             float distance = travel.magnitude;
@@ -89,8 +89,8 @@ namespace SketchLand
                 for (int x = Mathf.FloorToInt(center.x - half.x); x <= Mathf.FloorToInt(center.x + half.x); x++)
                 for (int y = Mathf.FloorToInt(bottom) - 1; y <= Mathf.FloorToInt(top); y++)
                 {
-                    float fill = water.Fill(x, y);
-                    if (fill <= 0 || water.Amount(x, y + 1) > 0 || (fill >= 0.99f && !water.Open(x, y + 1))) continue;
+                    float fill = liquid.Fill(x, y);
+                    if (fill <= 0 || liquid.Amount(x, y + 1) > 0 || (fill >= 0.99f && !liquid.Open(x, y + 1))) continue;
                     float surface = y + fill;
                     if (bottom >= surface || top <= surface) continue;
                     float speed = distance / Mathf.Max(Time.deltaTime, Time.fixedDeltaTime);
@@ -98,7 +98,7 @@ namespace SketchLand
                     float strength = scale * Mathf.Clamp(speed * 0.11f, 0.22f, 1f);
                     // Center the impact on the body when it spans two wet tiles.
                     int middle = Mathf.FloorToInt(center.x);
-                    float impactX = water.Amount(middle, y) > 0 ? center.x : Mathf.Clamp(center.x, x, x + 1);
+                    float impactX = liquid.Amount(middle, y) > 0 ? center.x : Mathf.Clamp(center.x, x, x + 1);
                     _splashes[_count++] = new Vector4(impactX, surface, now, strength);
                     track.LastSplash = now;
                     return;

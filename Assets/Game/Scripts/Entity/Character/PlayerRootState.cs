@@ -17,7 +17,7 @@ namespace SketchLand
         public override bool CanStandOnLadderTop => !IsClimbingLadder || _ladderClimbing.IsMountingTop;
         public override bool CollidesWithPlatforms => !IsClimbingLadder;
         public override int? IgnoredPlatformRow => _ignoredPlatformRow;
-        public override bool UseDefaultWaterMovement => false;
+        public override bool UseDefaultLiquidMovement => false;
         public override bool SuppressFallDamage => IsClimbingLadder;
         private int? _ignoredPlatformRow;
         internal float GroundHorizontalInput => _mountedHorizontalPressCount == GameInput.Instance.HorizontalMovePressCount
@@ -36,24 +36,24 @@ namespace SketchLand
         }
 
         private const float SwimDepth = 0.25f;
-        internal bool CanSwim => !IsClimbingLadder && _ctx.WaterDepth >= SwimDepth;
+        internal bool CanSwim => !IsClimbingLadder && _ctx.LiquidDepth >= SwimDepth;
         internal bool IsDriftingWithCurrent => ActiveChild == Grounded && !_ctx.IsKnockedBack
-            && _ctx.WaterCurrent.x != 0f && Mathf.Abs(GroundHorizontalInput) <= 0.01f;
+            && _ctx.LiquidCurrent.x != 0f && Mathf.Abs(GroundHorizontalInput) <= 0.01f;
 
         internal void MoveHorizontal(float input, float dt)
         {
-            bool slowed = _ctx.IsSlowedByWater;
-            float drag = slowed ? Mathf.Clamp01(_ctx.WaterDepth) : 0f;
+            bool slowed = _ctx.IsSlowedByLiquid;
+            float drag = slowed ? Mathf.Clamp01(_ctx.LiquidDepth) : 0f;
             // Swimming uses the same walk/sprint bonuses as wading, without stacking the air penalty.
-            float speed = slowed ? GroundMovementSpeed * ServerCharacter.WaterMovementMultiplier
+            float speed = slowed ? GroundMovementSpeed * _ctx.LiquidMovementMultiplier
                 : IsAirborne ? MovementSpeed * Player.Instance.AirborneMoveSpeedMultiplier : GroundMovementSpeed;
-            float target = input * speed + _ctx.WaterCurrent.x * 1.1f;
+            float target = input * speed + _ctx.LiquidCurrent.x * 1.1f;
             _ctx.UpdateHorizontalMovement(target, dt * (1f - 0.65f * drag));
         }
 
-        internal bool Swimming => CanSwim || (_ctx.IsInWater && _ctx.Velocity.y > 0f);
-        internal float WaterRiseSpeed => 3.2f + _ctx.WaterCurrent.y * 1.2f;
-        internal float WaterSinkSpeed => -2.2f + _ctx.WaterCurrent.y * 1.2f;
+        internal bool Swimming => CanSwim || (_ctx.IsInLiquid && _ctx.Velocity.y > 0f);
+        internal float LiquidRiseSpeed => 3.2f * _ctx.Liquid.AscentSpeed + _ctx.LiquidCurrent.y * 1.2f;
+        internal float LiquidSinkSpeed => -2.2f * _ctx.Liquid.SinkSpeed + _ctx.LiquidCurrent.y * 1.2f;
 
         private bool _isSprinting;
         private float _sprintIdleSeconds;
@@ -486,13 +486,13 @@ namespace SketchLand
                 _riseSpeed = _coyoteTimer = _jumpBufferTimer = 0f;
                 _coyoteJumpRequested = false;
                 bool rise = _ctx.IsOwner && GameInput.Instance.JumpHold && !_ctx.CollisionResult.TouchingTop;
-                float target = rise ? root.WaterRiseSpeed : root.WaterSinkSpeed;
+                float target = rise ? root.LiquidRiseSpeed : root.LiquidSinkSpeed;
                 float acceleration = rise ? 14f : ServerCharacter.GravityForce * 0.32f;
                 _ctx.Velocity.y = Mathf.MoveTowards(Mathf.Clamp(_ctx.Velocity.y, -3.5f, 3.2f),
                     target, acceleration * fixedDeltaTime);
                 // On the last swim tick, subtract the distance the feet will
                 // already be above the surface before the airborne arc starts.
-                float clearance = _ctx.Velocity.y * fixedDeltaTime - _ctx.WaterDepth;
+                float clearance = _ctx.Velocity.y * fixedDeltaTime - _ctx.LiquidDepth;
                 if (rise && clearance >= 0f)
                 {
                     _tapTimeLeft = 0f;
@@ -551,7 +551,7 @@ namespace SketchLand
             if (root.CanSwim)
             {
                 _riseSpeed = 0f;
-                _ctx.Velocity.y = root.WaterRiseSpeed;
+                _ctx.Velocity.y = root.LiquidRiseSpeed;
                 return;
             }
 

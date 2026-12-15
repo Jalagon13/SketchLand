@@ -10158,11 +10158,12 @@ MonoBehaviour:
     _sunsetMinutes: 1.5
     _nightMinutes: 7
   _tileRepairDelay: 15
-  _water:
+  _liquidSettings:
     TickInterval: 0.06
     UpdatesPerTick: 512
-    MapColor: {r: 0.078431375, g: 0.36862746, b: 0.95686275, a: 1}
-    Tint: {r: 0.08, g: 0.48, b: 1, a: 0.62}
+    Water: {fileID: 11400000, guid: fceddf0c7ee9949df98ee65cca4dd026, type: 2}
+    Lava: {fileID: 11400000, guid: 21b33a18459494e49a6973fd68d83046, type: 2}
+    Stone: {fileID: 11400000, guid: de53f42a1a9254889bd3b400b4b4244a, type: 2}
 --- !u!114 &2043979316
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10197,7 +10198,7 @@ MonoBehaviour:
   _nightBrightness: 0.125
   _solidForegroundAttenuation: 1.5
   _backgroundOnlyAttenuation: 0.75
-  _waterAttenuation: 0.65
+  _liquidAttenuation: 0.65
   _enableForegroundBlur: 1
   _foregroundBlurRadius: 1
   _foregroundBlurPasses: 1

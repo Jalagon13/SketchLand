@@ -15,7 +15,7 @@ namespace SketchLand
         [SerializeField] private SpriteTileRenderer _backgroundObjects;
         [SerializeField] private DamageOverlayRenderer _backgroundDamage;
 
-        private LiquidRenderer _water;
+        private LiquidRenderer _water, _lava;
         private TileGrid _foreground;
         private TileGrid _background;
         private PlayerCamera _view;
@@ -65,8 +65,10 @@ namespace SketchLand
                 _view = view;
 
                 _foreground.OnTileDataChanged += OnTileChanged;
-                _water ??= new LiquidRenderer(transform);
+                _water ??= new LiquidRenderer(transform, LiquidType.Water);
+                _lava ??= new LiquidRenderer(transform, LiquidType.Lava);
                 _foreground.OnTileDataChanged += _water.MarkDirty;
+                _foreground.OnTileDataChanged += _lava.MarkDirty;
                 _background.OnTileDataChanged += OnTileChanged;
 
                 _foreground.OnBreakProgressChanged += RequestDamageRefresh;
@@ -80,7 +82,8 @@ namespace SketchLand
             // Terrain checks its visible chunks each frame.
             // Only dirty chunks rebuild their meshes.
             _terrain.Render(world);
-            _water.Render(world.Water, view.CurrentVisibleTileBounds);
+            _lava.Render(world.Liquids.Lava, view.CurrentVisibleTileBounds);
+            _water.Render(world.Liquids.Water, view.CurrentVisibleTileBounds);
 
             if (!_refreshRequested && !_refreshDamageRequested)
                 return;
@@ -124,6 +127,7 @@ namespace SketchLand
             {
                 _foreground.OnTileDataChanged -= OnTileChanged;
                 _foreground.OnTileDataChanged -= _water.MarkDirty;
+                _foreground.OnTileDataChanged -= _lava.MarkDirty;
                 _foreground.OnBreakProgressChanged -= RequestDamageRefresh;
             }
 
@@ -143,11 +147,16 @@ namespace SketchLand
             _view = null;
         }
 
-        private void OnDestroy() => _water?.Dispose();
+        private void OnDestroy()
+        {
+            _water?.Dispose();
+            _lava?.Dispose();
+        }
 
         private void ClearViews()
         {
             _water?.Clear();
+            _lava?.Clear();
             if (_terrain != null)
                 _terrain.Clear();
 

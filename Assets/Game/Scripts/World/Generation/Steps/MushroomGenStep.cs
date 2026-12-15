@@ -23,7 +23,7 @@ namespace SketchLand
             ushort mushroomId = _mushroom != null ? _mushroom.GetId() : TileData.AIR_ID;
             ushort poopId = _poop != null ? _poop.GetId() : TileData.AIR_ID;
             var sites = new List<Vector2Int>();
-            var water = new HashSet<Vector2Int>(ctx.WaterCells);
+            var water = new HashSet<Vector2Int>(ctx.LiquidCells);
             int floorCount = 0;
             int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
             for (int x = 0; x < ctx.Width; x++)
