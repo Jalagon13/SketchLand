@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: FlyData
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.CharacterSO
   <BodyColliderSize>k__BackingField: {x: 0.55, y: 0.55}
-  <BaseMaxHealth>k__BackingField: 6
+  <BaseMaxHealth>k__BackingField: 12
   <BaseDefense>k__BackingField: 0
-  <BaseDamage>k__BackingField: 3
+  <BaseDamage>k__BackingField: 8
   <KnockbackForce>k__BackingField: 0.1
   <BaseKbResist>k__BackingField: 0
-  <BaseSpeed>k__BackingField: 2
+  <BaseSpeed>k__BackingField: 3
   <BaseIFrameDuration>k__BackingField: 0
   <BaseTurnSharpness>k__BackingField: 3
   <CanBeKnockedBacked>k__BackingField: 1
@@ -28,7 +28,7 @@ MonoBehaviour:
   <CanTakeFallDamage>k__BackingField: 0
   <FallDamageThreshold>k__BackingField: 5
   <DamagePerExtraTile>k__BackingField: 2
-  <SpawnCost>k__BackingField: 0.5
+  <SpawnCost>k__BackingField: 0.75
   EnableNaturalSpawning: 1
   SpawnRules:
   - Name: Underground All

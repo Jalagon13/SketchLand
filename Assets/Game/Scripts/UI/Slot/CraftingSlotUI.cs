@@ -1,11 +1,13 @@
 using System;
+using System.Collections;
+using UnityEngine.EventSystems;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SketchLand
 {
-    public class CraftingSlotUI : MonoBehaviour
+    public class CraftingSlotUI : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, ISubmitHandler
     {
         [SerializeField] private Button _craftButton;
         [SerializeField] private Image _itemIcon;
@@ -15,23 +17,65 @@ namespace SketchLand
         private RecipeSO _recipe;
         private TooltipHover _hover;
 
+        private Func<bool> _canCraftHere;
+        private Func<RecipeSO, RectTransform, bool> _requestCraft;
+        private Coroutine _repeat;
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (eventData.button != PointerEventData.InputButton.Left) return;
+            StopRepeating();
+            if (TryCraft()) _repeat = StartCoroutine(RepeatCraft());
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left) StopRepeating();
+        }
+
+        public void OnPointerExit(PointerEventData eventData) => StopRepeating();
+        public void OnSubmit(BaseEventData eventData) => TryCraft();
+        private void OnDisable() => StopRepeating();
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) StopRepeating();
+        }
+
+        private bool TryCraft() => _craftButton.isActiveAndEnabled && _craftButton.IsInteractable()
+            && _canCraftHere?.Invoke() != false && _requestCraft(_recipe, _itemIcon.rectTransform);
+
+        private IEnumerator RepeatCraft()
+        {
+            float start = Time.unscaledTime;
+            do
+            {
+                float interval = Mathf.SmoothStep(0.4f, 0.06f, (Time.unscaledTime - start) / 1.8f);
+                yield return new WaitForSecondsRealtime(interval);
+            } while (TryCraft());
+            _repeat = null;
+        }
+
+        private void StopRepeating()
+        {
+            if (_repeat == null) return;
+            StopCoroutine(_repeat);
+            _repeat = null;
+        }
+
         private void OnDestroy()
         {
             if (InventoryManager.Instance != null)
                 InventoryManager.Instance.OnPlayerInventoryChanged -= RefreshUI;
         }
 
-        public void Initialize(RecipeSO recipe, Func<bool> canCraftHere, Action<RecipeSO, RectTransform> requestCraft)
+        public void Initialize(RecipeSO recipe, Func<bool> canCraftHere, Func<RecipeSO, RectTransform, bool> requestCraft)
         {
             _recipe = recipe;
 
             InventoryManager.Instance.OnPlayerInventoryChanged += RefreshUI;
 
-            _craftButton.onClick.AddListener(() =>
-            {
-                if (canCraftHere?.Invoke() != false)
-                    requestCraft(_recipe, _itemIcon.rectTransform);
-            });
+            _canCraftHere = canCraftHere;
+            _requestCraft = requestCraft;
 
             _itemIcon.sprite = recipe.OutputItem.DisplayIcon;
             _stackText.text = recipe.OutputAmonut > 1 ? recipe.OutputAmonut.ToString() : string.Empty;

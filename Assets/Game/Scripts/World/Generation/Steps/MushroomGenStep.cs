@@ -12,7 +12,7 @@ namespace SketchLand
         [SerializeField] private SpriteTileConfigSO _mushroom;
         [SerializeField] private SpriteTileConfigSO _poop;
         [SerializeField, Range(0f, 1f), FormerlySerializedAs("_placementChance"), FormerlySerializedAs("_mushroomPlacementChance")]
-        [Tooltip("Target fraction of cave floor covered by mushrooms, grouped into patches of 1–3.")]
+        [Tooltip("Target cave floor coverage in daylight zones. Underground zones use half this density.")]
         private float _mushroomDensity = 0.075f;
         [SerializeField, Range(0f, 1f)] private float _poopPlacementChance = 0.075f;
 
@@ -22,8 +22,9 @@ namespace SketchLand
 
             ushort mushroomId = _mushroom != null ? _mushroom.GetId() : TileData.AIR_ID;
             ushort poopId = _poop != null ? _poop.GetId() : TileData.AIR_ID;
-            var sites = new List<Vector2Int>();
-            int floorCount = 0;
+            var surfaceSites = new List<Vector2Int>();
+            var undergroundSites = new List<Vector2Int>();
+            int surfaceFloor = 0, undergroundFloor = 0;
             int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
             for (int x = 0; x < ctx.Width; x++)
             {
@@ -37,19 +38,25 @@ namespace SketchLand
                         if (!ctx.FgGrid[x, y].IsAir || !ctx.FgGrid[x, y - 1].IsSolid ||
                             ctx.LiquidCells.ContainsKey(new Vector2Int(x, y))) continue;
 
-                        floorCount++;
+                        if (isUnderground) undergroundFloor++;
+                        else surfaceFloor++;
                         if (isUnderground && poopId != TileData.AIR_ID && ctx.Random.NextDouble() < _poopPlacementChance)
                             ctx.FgGrid[x, y] = new TileData(poopId);
                         else if (mushroomId != TileData.AIR_ID && _mushroomDensity > 0f)
-                            sites.Add(new Vector2Int(x, y));
+                            (isUnderground ? undergroundSites : surfaceSites).Add(new Vector2Int(x, y));
                     }
                 }
 
                 if ((x + 1) % columnsPerFrame == 0) yield return null;
             }
 
+            PlacePatches(ctx, mushroomId, surfaceSites, Mathf.RoundToInt(surfaceFloor * _mushroomDensity));
+            PlacePatches(ctx, mushroomId, undergroundSites, Mathf.RoundToInt(undergroundFloor * _mushroomDensity * 0.5f));
+        }
+
+        private static void PlacePatches(WorldGenContext ctx, ushort mushroomId, List<Vector2Int> sites, int remaining)
+        {
             // Count individual mushrooms, not patches. Sample starts without replacement.
-            int remaining = Mathf.RoundToInt(floorCount * _mushroomDensity);
             var available = new HashSet<Vector2Int>(sites);
             for (int i = sites.Count - 1; i >= 0 && remaining > 0; i--)
             {

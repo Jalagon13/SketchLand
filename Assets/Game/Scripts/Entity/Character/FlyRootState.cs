@@ -16,6 +16,10 @@ namespace SketchLand
 
         private readonly FlyingNpcMovement _movement = new();
         private float _approachSide;
+        private float _bestDistance = float.PositiveInfinity;
+        private float _stalledTime;
+        private float _wanderRemaining;
+        private Vector2 _wanderDirection;
 
         public override CharacterRootState CreateInstance() => new FlyRootState
         {
@@ -25,6 +29,7 @@ namespace SketchLand
 
         protected override void OnEnter()
         {
+            ResetProgress();
             if (_ctx.IsServer)
                 _approachSide = UnityEngine.Random.Range(0, 2) == 0 ? -1f : 1f;
         }
@@ -41,21 +46,59 @@ namespace SketchLand
             _movement.Tick(deltaTime);
             if (!_ctx.IsKnockedBack)
             {
-                Vector2 desiredVelocity = GetPursuitDirection() * _ctx.Stats.MoveSpeed.GetFloatValue();
+                Vector2 desiredVelocity = GetPursuitDirection(deltaTime) * _ctx.Stats.MoveSpeed.GetFloatValue();
                 _ctx.Velocity = _movement.Steer(_ctx.Velocity, desiredVelocity, _ctx.Data.BaseTurnSharpness, deltaTime);
             }
 
             _ctx.DesiredDirection = _ctx.Velocity.normalized;
         }
 
-        private Vector2 GetPursuitDirection()
+        private Vector2 GetPursuitDirection(float deltaTime)
         {
             var player = Player.Instance != null ? Player.Instance.Character : null;
             if (player == null || !player.gameObject.activeInHierarchy || player.Health == null
                 || player.Health.CurrentLifeState.Value == LifeState.Dead)
+            {
+                ResetProgress();
                 return Vector2.zero;
+            }
 
-            Vector2 toPlayer = player.transform.position - _ctx.transform.position;
+            return GetFlightDirection(player.transform.position - _ctx.transform.position, deltaTime);
+        }
+
+        private void ResetProgress()
+        {
+            _bestDistance = float.PositiveInfinity;
+            _stalledTime = 0f;
+            _wanderRemaining = 0f;
+        }
+
+        private Vector2 GetFlightDirection(Vector2 toPlayer, float deltaTime)
+        {
+            float distance = toPlayer.magnitude;
+            if (distance <= 0.8f)
+                ResetProgress();
+            else if (_wanderRemaining > 0f)
+            {
+                _wanderRemaining -= deltaTime;
+                return _wanderDirection;
+            }
+            else if (distance < _bestDistance - 0.35f)
+            {
+                _bestDistance = distance;
+                _stalledTime = 0f;
+            }
+            else if ((_stalledTime += deltaTime) >= 1.25f)
+            {
+                // Scatter sideways and away from the obstruction, then retry from a new angle.
+                ResetProgress();
+                _wanderRemaining = UnityEngine.Random.Range(0.8f, 1.5f);
+                _approachSide = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+                float angle = _approachSide * UnityEngine.Random.Range(90f, 150f);
+                _wanderDirection = Quaternion.Euler(0f, 0f, angle) * toPlayer.normalized;
+                return _wanderDirection;
+            }
+
             Vector2 perpendicular = Vector2.Perpendicular(toPlayer) * _approachSide;
             return (toPlayer + perpendicular).normalized;
         }
@@ -67,6 +110,8 @@ namespace SketchLand
                 _bounceSteeringRecovery)) return;
 
             _ctx.Velocity = reflected;
+            if (_wanderRemaining > 0f && reflected.sqrMagnitude > 0f)
+                _wanderDirection = reflected.normalized;
             _approachSide = -_approachSide;
         }
 

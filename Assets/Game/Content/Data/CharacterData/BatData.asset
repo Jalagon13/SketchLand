@@ -36,7 +36,7 @@ MonoBehaviour:
     Zones:
     - {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
     Phases: 8
-    Weight: 20
+    Weight: 14
     Location: 1
     RequireOpenBackground: 1
     RequireSkyAccess: 1

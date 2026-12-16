@@ -49,7 +49,6 @@ namespace SketchLand
             if (BonusMovementSpeedPercentage > 0) lines.Add($"+{BonusMovementSpeedPercentage:0.##}% movement speed");
             int durationSeconds = Mathf.CeilToInt(Duration);
             lines.Add($"Duration: {durationSeconds / 60}:{durationSeconds % 60:00}");
-            lines.Add($"Hold primary action for {EatDuration:0.##}s to eat");
             return string.Join("<br>", lines);
         }
     }

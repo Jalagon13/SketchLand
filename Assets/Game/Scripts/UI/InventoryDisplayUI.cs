@@ -71,11 +71,12 @@ namespace SketchLand
             }
         }
 
-        internal void RequestCraft(RecipeSO recipe, RectTransform source)
+        internal bool RequestCraft(RecipeSO recipe, RectTransform source)
         {
-            if (!InventoryManager.Instance.TryCraftRecipe(recipe, out var destinations)) return;
+            if (!InventoryManager.Instance.TryCraftRecipe(recipe, out var destinations)) return false;
 
             ShowInventoryDelivery(source, destinations.Select(delivery => (recipe.OutputItem.DisplayIcon, delivery.Slot)));
+            return true;
         }
 
         private void ShowInventoryDelivery(RectTransform source, IEnumerable<(Sprite Sprite, InventorySlot Slot)> deliveries)
