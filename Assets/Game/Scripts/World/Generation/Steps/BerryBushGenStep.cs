@@ -7,7 +7,7 @@ namespace SketchLand
     [Serializable]
     public class BerryBushGenStep : WorldGenStep
     {
-        [SerializeField] private SpriteTileConfigSO _berryBush;
+        [SerializeField] private ForageableTileConfigSO _berryBush;
         [SerializeField, Range(0f, 1f)] private float _placementChance = 0.08f;
 
         public override IEnumerator Execute(WorldGenContext ctx)

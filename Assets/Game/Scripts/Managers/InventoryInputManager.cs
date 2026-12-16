@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -17,6 +18,10 @@ namespace SketchLand
         
         public InventorySlot ActiveSlot { get; private set; }
 
+        private const double HarvestCooldown = 0.15;
+        private double _nextHarvestAt;
+        private bool _foragingHeld;
+        private readonly HashSet<Vector2Int> _plantedThisPress = new();
         private bool _cursorItemUseHeld;
         private bool _startAfterSwing;
         private bool _usingSecondaryAction;
@@ -63,8 +68,9 @@ namespace SketchLand
             if (_activeItem != null && !HasActiveItem() && !TrySwitchHeldMiningTool(ActiveSlot))
                 CancelItemUse();
 
-            if (WorldManager.Instance.MouseOverUI || (player.Actions.IsSwinging && _activeItem is not ToolItemSO))
-                return;
+            if (WorldManager.Instance.MouseOverUI) return;
+            if (!_usingSecondaryAction && GameInput.Instance.PrimaryActionHeld && TryForage(player)) return;
+            if (player.Actions.IsSwinging && _activeItem is not ToolItemSO) return;
             if (_usingSecondaryAction)
             {
                 if (GameInput.Instance.SecondaryActionHeld)
@@ -128,6 +134,9 @@ namespace SketchLand
             var item = slot.GetItemSO();
             if (item.HasHeldSecondaryAction)
             {
+                // Don't switch to background mining or placement during a primary hold.
+                if (GameInput.Instance.PrimaryActionHeld) return;
+
                 CancelItemUse();
                 _usingSecondaryAction = true;
                 BindActiveItem(slot);
@@ -176,6 +185,8 @@ namespace SketchLand
         {
             if (context.canceled)
             {
+                _foragingHeld = false;
+                _plantedThisPress.Clear();
                 _cursorItemUseHeld = false;
                 if (!_usingSecondaryAction)
                     EndItemUse(released: _activeItem != null && CanAct() && !WorldManager.Instance.MouseOverUI && HasActiveItem());
@@ -185,6 +196,7 @@ namespace SketchLand
             if (!context.started || !CanAct() || WorldManager.Instance.MouseOverUI) return;
 
             if (_usingSecondaryAction) CancelItemUse();
+            if (TryForage(Player.Instance)) return;
             var slot = GetActiveInvSlot();
             // A tool can start checking for a mining target while its swing is still recovering.
             if (Player.Instance.Actions.IsSwinging && (slot.IsEmpty || slot.GetItemSO() is not ToolItemSO))
@@ -193,6 +205,35 @@ namespace SketchLand
                 return;
             }
             StartSelectedItem(slot);
+        }
+
+        internal void RecordPlantedCell(Vector2Int cell) => _plantedThisPress.Add(cell);
+
+        private bool TryForage(Player player)
+        {
+            var point = WorldManager.ReadMouseWorldPosition();
+            var cell = Vector2Int.FloorToInt(point);
+            // Placement can consume the last item before the next held-input update.
+            if (_plantedThisPress.Contains(cell)) return true;
+            var grid = WorldManager.Instance.FgGrid;
+            var tile = grid.GetTileData(cell.x, cell.y);
+            // Keep the same hold from using the equipped item between harvests.
+            if (!tile.HasTile || tile.TileConfig is not ForageableTileConfigSO { Indestructible: false })
+                return _foragingHeld;
+
+            if (!_foragingHeld)
+            {
+                CancelItemUse();
+                _foragingHeld = true;
+            }
+
+            double now = Time.timeAsDouble;
+            if (now >= _nextHarvestAt && Vector2.Distance(player.Character.transform.position, point) <= player.InteractRange)
+            {
+                _nextHarvestAt = now + HarvestCooldown;
+                grid.DestroyTile(cell.x, cell.y, refreshCurrentBounds: true);
+            }
+            return true;
         }
 
         private void StartSelectedItem(InventorySlot slot)

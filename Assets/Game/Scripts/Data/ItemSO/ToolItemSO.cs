@@ -10,7 +10,7 @@ namespace SketchLand
         [field: Tooltip("Minecraft-scale mining speed. Wood is 2 and iron is 6. Higher values mine faster.")]
         [field: SerializeField, Min(0.01f)] public float ToolMiningSpeed { get; private set; } = 2f;
 
-        public bool CanHarvest(TileConfigSO tile) => tile != null && !tile.Indestructible
+        public bool CanHarvest(TileConfigSO tile) => tile != null && tile is not ForageableTileConfigSO && !tile.Indestructible
             && (tile.RequiredHarvestType == HarvestType.None || HarvestType == tile.RequiredHarvestType);
 
         public override void OnPrimaryActionStarted(Player player) =>

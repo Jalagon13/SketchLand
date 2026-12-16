@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SketchLand
 {
     [CreateAssetMenu(fileName = "New SaplingTileConfigSO", menuName = "OceanGame/TileConfig/SaplingTileConfigSO")]
-    public class SaplingTileConfigSO : SpriteTileConfigSO
+    public class SaplingTileConfigSO : ForageableTileConfigSO
     {
         private const int TreeSpacing = 2;
         private const int MaxTreeSize = byte.MaxValue + 1;

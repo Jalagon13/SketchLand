@@ -125,6 +125,8 @@ namespace SketchLand
             var targetGrid = world.GetGrid(layer);
             var slot = InventoryInputManager.Instance.GetActiveInvSlot();
             if (!PlaceAt(targetGrid, tileConfig, mouseTilePos, layer, playerPosition, slot)) return false;
+            if (layer == WorldManager.LayerType.Foreground && tileConfig is ForageableTileConfigSO)
+                InventoryInputManager.Instance.RecordPlantedCell(mouseTilePos);
 
             float interval = _placementsPerSecond > 0f ? 1f / _placementsPerSecond : 0.25f;
             _nextPlaceTime = Time.time + interval;
