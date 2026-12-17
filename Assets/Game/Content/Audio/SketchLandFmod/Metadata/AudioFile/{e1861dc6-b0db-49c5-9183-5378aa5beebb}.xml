@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{e1861dc6-b0db-49c5-9183-5378aa5beebb}">
 		<property name="assetPath">
-			<value>Player/OxygenReplenishSFX.wav</value>
+			<value>Player/OxygenReplenish_SFX.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>24</value>

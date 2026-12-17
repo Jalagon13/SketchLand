@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{dc8e913c-8f82-43c3-a5e4-889fc2af0283}">
 		<property name="assetPath">
-			<value>World/DoorOpenSFX.wav</value>
+			<value>World/WoodDoor_SFX_Open.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

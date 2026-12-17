@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{c3199f2b-7281-4cb2-bbf5-525f51245ce5}">
 		<property name="assetPath">
-			<value>Player/SlurpSFX.wav</value>
+			<value>Player/Slurp_SFX.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

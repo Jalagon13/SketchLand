@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Sword_Stone
+      name: StoneSword_Icon_Alternate
       rect:
         serializedVersion: 2
         x: 0
@@ -132,7 +132,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Bow_Wood
+      name: WoodBow_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -154,7 +154,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Arrow_Wood
+      name: WoodArrow_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -176,7 +176,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_3
+      name: Weapon_Icon_Slot04
       rect:
         serializedVersion: 2
         x: 768
@@ -198,7 +198,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_4
+      name: Weapon_Icon_Slot05
       rect:
         serializedVersion: 2
         x: 0
@@ -220,7 +220,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Bow_Wood_Sprite
+      name: WoodBow_Held
       rect:
         serializedVersion: 2
         x: 256
@@ -242,7 +242,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_6
+      name: Weapon_Icon_Slot07
       rect:
         serializedVersion: 2
         x: 512
@@ -264,7 +264,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_7
+      name: Weapon_Icon_Slot08
       rect:
         serializedVersion: 2
         x: 768
@@ -286,7 +286,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_8
+      name: Weapon_Icon_Slot09
       rect:
         serializedVersion: 2
         x: 0
@@ -308,7 +308,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_9
+      name: Weapon_Icon_Slot10
       rect:
         serializedVersion: 2
         x: 256
@@ -330,7 +330,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_10
+      name: Weapon_Icon_Slot11
       rect:
         serializedVersion: 2
         x: 512
@@ -352,7 +352,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_11
+      name: Weapon_Icon_Slot12
       rect:
         serializedVersion: 2
         x: 768
@@ -374,7 +374,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_12
+      name: Weapon_Icon_Slot13
       rect:
         serializedVersion: 2
         x: 0
@@ -396,7 +396,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_13
+      name: Weapon_Icon_Slot14
       rect:
         serializedVersion: 2
         x: 256
@@ -418,7 +418,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_14
+      name: Weapon_Icon_Slot15
       rect:
         serializedVersion: 2
         x: 512
@@ -440,7 +440,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Weapons_15
+      name: Weapon_Icon_Slot16
       rect:
         serializedVersion: 2
         x: 768
@@ -477,22 +477,22 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
-      Arrow_Wood: 989592332
-      Bow_Wood: 1970053439
-      Bow_Wood_Sprite: -342073340
-      Sword_Stone: 99703789
-      Weapons_10: -930004384
-      Weapons_11: -1402786335
-      Weapons_12: 403652945
-      Weapons_13: 1013975855
-      Weapons_14: 1466707930
-      Weapons_15: -1573782227
-      Weapons_3: -165532887
-      Weapons_4: 867077656
-      Weapons_6: -532144968
-      Weapons_7: 1897738478
-      Weapons_8: 1941435459
-      Weapons_9: 312695772
+      WoodArrow_Icon: 989592332
+      WoodBow_Icon: 1970053439
+      WoodBow_Held: -342073340
+      StoneSword_Icon_Alternate: 99703789
+      Weapon_Icon_Slot11: -930004384
+      Weapon_Icon_Slot12: -1402786335
+      Weapon_Icon_Slot13: 403652945
+      Weapon_Icon_Slot14: 1013975855
+      Weapon_Icon_Slot15: 1466707930
+      Weapon_Icon_Slot16: -1573782227
+      Weapon_Icon_Slot04: -165532887
+      Weapon_Icon_Slot05: 867077656
+      Weapon_Icon_Slot07: -532144968
+      Weapon_Icon_Slot08: 1897738478
+      Weapon_Icon_Slot09: 1941435459
+      Weapon_Icon_Slot10: 312695772
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

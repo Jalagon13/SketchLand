@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Torch
+      name: Torch_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -132,7 +132,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Door_Wood
+      name: WoodDoor_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -154,7 +154,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Chest_Wood
+      name: WoodChest_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -176,7 +176,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Wood_Ladder_Icon
+      name: WoodLadder_Icon
       rect:
         serializedVersion: 2
         x: 768
@@ -198,7 +198,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Wood_Platform_Icon
+      name: WoodPlatform_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -220,7 +220,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_5
+      name: Placeable_Icon_Slot06
       rect:
         serializedVersion: 2
         x: 256
@@ -242,7 +242,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_6
+      name: Placeable_Icon_Slot07
       rect:
         serializedVersion: 2
         x: 512
@@ -264,7 +264,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_7
+      name: Placeable_Icon_Slot08
       rect:
         serializedVersion: 2
         x: 768
@@ -286,7 +286,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_8
+      name: Placeable_Icon_Slot09
       rect:
         serializedVersion: 2
         x: 0
@@ -308,7 +308,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_9
+      name: Placeable_Icon_Slot10
       rect:
         serializedVersion: 2
         x: 256
@@ -330,7 +330,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_10
+      name: Placeable_Icon_Slot11
       rect:
         serializedVersion: 2
         x: 512
@@ -352,7 +352,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_11
+      name: Placeable_Icon_Slot12
       rect:
         serializedVersion: 2
         x: 768
@@ -374,7 +374,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_12
+      name: Placeable_Icon_Slot13
       rect:
         serializedVersion: 2
         x: 0
@@ -396,7 +396,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_13
+      name: Placeable_Icon_Slot14
       rect:
         serializedVersion: 2
         x: 256
@@ -418,7 +418,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_14
+      name: Placeable_Icon_Slot15
       rect:
         serializedVersion: 2
         x: 512
@@ -440,7 +440,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Placeables_15
+      name: Placeable_Icon_Slot16
       rect:
         serializedVersion: 2
         x: 768
@@ -477,22 +477,22 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
-      Chest_Wood: -2029088852
-      Door_Wood: 2130740027
-      Placeables_10: 1601855104
-      Placeables_11: 1614995767
-      Placeables_12: 41266097
-      Placeables_13: 1064479256
-      Placeables_14: 1688407921
-      Placeables_15: 347512274
-      Placeables_5: -1820392239
-      Placeables_6: -814561727
-      Placeables_7: -2040470716
-      Placeables_8: -1853561767
-      Placeables_9: 1503429587
-      Torch: -1411864203
-      Wood_Ladder_Icon: -2136120868
-      Wood_Platform_Icon: 466414708
+      WoodChest_Icon: -2029088852
+      WoodDoor_Icon: 2130740027
+      Placeable_Icon_Slot11: 1601855104
+      Placeable_Icon_Slot12: 1614995767
+      Placeable_Icon_Slot13: 41266097
+      Placeable_Icon_Slot14: 1064479256
+      Placeable_Icon_Slot15: 1688407921
+      Placeable_Icon_Slot16: 347512274
+      Placeable_Icon_Slot06: -1820392239
+      Placeable_Icon_Slot07: -814561727
+      Placeable_Icon_Slot08: -2040470716
+      Placeable_Icon_Slot09: -1853561767
+      Placeable_Icon_Slot10: 1503429587
+      Torch_Icon: -1411864203
+      WoodLadder_Icon: -2136120868
+      WoodPlatform_Icon: 466414708
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

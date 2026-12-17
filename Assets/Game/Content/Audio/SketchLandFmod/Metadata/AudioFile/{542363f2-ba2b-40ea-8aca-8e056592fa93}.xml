@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{542363f2-ba2b-40ea-8aca-8e056592fa93}">
 		<property name="assetPath">
-			<value>Character/Splashing/Woosh2SFX.wav</value>
+			<value>Character/Splashing/Woosh_SFX_02.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

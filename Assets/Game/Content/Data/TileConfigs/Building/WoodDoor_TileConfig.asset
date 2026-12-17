@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a530efe869c954f4b8ba8e3aa90934b6, type: 3}
+  m_Name: WoodDoor_TileConfig
+  m_EditorClassIdentifier: Assembly-CSharp::OceanGame.DoorTileDataSO
+  <RequiredHarvestType>k__BackingField: 2
+  <TileHardness>k__BackingField: 3
+  <LightLevel>k__BackingField: 0
+  <Indestructible>k__BackingField: 0
+  <IsSolid>k__BackingField: 1
+  <Size>k__BackingField: {x: 1, y: 2}
+  mapColor: {r: 0.768627, g: 0.454902, b: 0.333333, a: 1}
+  <TileHitSFX>k__BackingField:
+    Guid:
+      Data1: 663265361
+      Data2: 1341010617
+      Data3: 18740408
+      Data4: 275038047
+    Path: event:/World/WoodHitSFX
+  <TileDestroyedSFX>k__BackingField:
+    Guid:
+      Data1: -1391175195
+      Data2: 1120500594
+      Data3: 1478287533
+      Data4: 380314682
+    Path: event:/World/WoodDestroyedSFX
+  <InteractBehavior>k__BackingField:
+    rid: 2895663963195310379
+  LootDrops:
+  - _item: {fileID: 11400000, guid: ed13bde50d6d54218b3be409d52464f5, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 1
+  <DrawTile>k__BackingField: {fileID: 11400000, guid: 7d2495a05d7c34815832330efb687922, type: 2}
+  <ClosedDoorSprite>k__BackingField: {fileID: 2078231749, guid: b52b00e8505b74bb0868ed95cd3a0f2a, type: 3}
+  <OpenDoorSprite>k__BackingField: {fileID: 1783058623, guid: b52b00e8505b74bb0868ed95cd3a0f2a, type: 3}
+  references:
+    version: 2
+    RefIds:
+    - rid: 2895663963195310379
+      type: {class: DoorIB, ns: SketchLand, asm: Assembly-CSharp}
+      data: 

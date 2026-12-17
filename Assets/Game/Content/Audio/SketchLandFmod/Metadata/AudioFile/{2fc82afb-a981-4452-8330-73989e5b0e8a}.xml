@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{2fc82afb-a981-4452-8330-73989e5b0e8a}">
 		<property name="assetPath">
-			<value>Weapons/HarpoonProjImpactSFX.wav</value>
+			<value>Weapons/HarpoonProjectile_SFX_Impact.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

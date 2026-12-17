@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: StoneSwordIcon
+      name: StoneSword_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -132,7 +132,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: asdf
+      name: Tool_Icon_Slot02
       rect:
         serializedVersion: 2
         x: 768
@@ -154,7 +154,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: IronPickaxeIcon
+      name: IronPickaxe_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -176,7 +176,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: IronAxeIcon
+      name: IronAxe_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -198,7 +198,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: IronSwordIcon
+      name: IronSword_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -220,7 +220,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tools_7
+      name: Tool_Icon_Slot06
       rect:
         serializedVersion: 2
         x: 768
@@ -242,7 +242,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: GoldPickaxeIcon
+      name: GoldPickaxe_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -264,7 +264,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: GoldAxeIcon
+      name: GoldAxe_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -286,7 +286,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: GoldSwordIcon
+      name: GoldSword_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -308,7 +308,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tools_11
+      name: Tool_Icon_Slot10
       rect:
         serializedVersion: 2
         x: 768
@@ -330,7 +330,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondPickaxeIcon
+      name: DiamondPickaxe_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -352,7 +352,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondAxeIcon
+      name: DiamondAxe_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -374,7 +374,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: StonePickaxeIcon
+      name: StonePickaxe_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -396,7 +396,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: StoneAxeIcon
+      name: StoneAxe_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -418,7 +418,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondSwordIcon
+      name: DiamondSword_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -440,7 +440,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tools_15
+      name: Tool_Icon_Slot16
       rect:
         serializedVersion: 2
         x: 768
@@ -477,22 +477,22 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
-      DiamondAxeIcon: -1627728109
-      DiamondPickaxeIcon: 1603694149
-      DiamondSwordIcon: 43494115
-      GoldAxeIcon: 103005710
-      GoldPickaxeIcon: -1895852302
-      GoldSwordIcon: -1795917388
-      IronAxeIcon: -1876535385
-      IronPickaxeIcon: -1222669417
-      IronSwordIcon: 28830913
-      StoneAxeIcon: -631927366
-      StonePickaxeIcon: -2002231663
-      StoneSwordIcon: 387179986
-      Tools_11: 535580185
-      Tools_15: 1831209003
-      Tools_7: -10662500
-      asdf: -2144026015
+      DiamondAxe_Icon: -1627728109
+      DiamondPickaxe_Icon: 1603694149
+      DiamondSword_Icon: 43494115
+      GoldAxe_Icon: 103005710
+      GoldPickaxe_Icon: -1895852302
+      GoldSword_Icon: -1795917388
+      IronAxe_Icon: -1876535385
+      IronPickaxe_Icon: -1222669417
+      IronSword_Icon: 28830913
+      StoneAxe_Icon: -631927366
+      StonePickaxe_Icon: -2002231663
+      StoneSword_Icon: 387179986
+      Tool_Icon_Slot10: 535580185
+      Tool_Icon_Slot16: 1831209003
+      Tool_Icon_Slot06: -10662500
+      Tool_Icon_Slot02: -2144026015
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

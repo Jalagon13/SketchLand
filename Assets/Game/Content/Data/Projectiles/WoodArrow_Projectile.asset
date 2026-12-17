@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 370c236c19f904aca85c99c2ee7c411e, type: 3}
+  m_Name: WoodArrow_Projectile
+  m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ProjectileSO
+  <ColliderSize>k__BackingField: {x: 0.4, y: 0.4}
+  <BaseLifetime>k__BackingField: 4
+  <IgnoreTileCollision>k__BackingField: 0
+  <DefaultFaction>k__BackingField: 0
+  <MinBaseDamage>k__BackingField: 3
+  <MaxBaseDamage>k__BackingField: 16
+  <BasePenetration>k__BackingField: 1
+  <MinBaseKnockbackForce>k__BackingField: 0.01
+  <MaxBaseKnockbackForce>k__BackingField: 0.05
+  <HitImpactPrefab>k__BackingField: {fileID: 0}
+  <ImpactSFX>k__BackingField:
+    Guid:
+      Data1: 609902450
+      Data2: 1174438516
+      Data3: 1428154762
+      Data4: -1848572028
+    Path: event:/Weapons/HarpoonProjImpactSFX
+  <ProjectilePrefab>k__BackingField: {fileID: 3346328009469737110, guid: d5b5750efe8b44523b1cd3ed77ad1a7e, type: 3}

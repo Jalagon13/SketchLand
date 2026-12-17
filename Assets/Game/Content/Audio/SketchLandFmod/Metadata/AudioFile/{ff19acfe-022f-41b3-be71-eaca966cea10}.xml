@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{ff19acfe-022f-41b3-be71-eaca966cea10}">
 		<property name="assetPath">
-			<value>Character/DeerDeathSFX.wav</value>
+			<value>Character/Deer_SFX_Death.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

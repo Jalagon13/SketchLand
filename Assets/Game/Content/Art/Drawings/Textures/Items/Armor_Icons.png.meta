@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Helmet_Iron
+      name: IronHelmet_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -132,7 +132,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: ChestPlate_Iron
+      name: IronChestplate_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -154,7 +154,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Boot_Iron
+      name: IronBoots_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -176,7 +176,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_3
+      name: Armor_Icon_Slot04
       rect:
         serializedVersion: 2
         x: 768
@@ -198,7 +198,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_4
+      name: Armor_Icon_Slot05
       rect:
         serializedVersion: 2
         x: 0
@@ -220,7 +220,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_5
+      name: Armor_Icon_Slot06
       rect:
         serializedVersion: 2
         x: 256
@@ -242,7 +242,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_6
+      name: Armor_Icon_Slot07
       rect:
         serializedVersion: 2
         x: 512
@@ -264,7 +264,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_7
+      name: Armor_Icon_Slot08
       rect:
         serializedVersion: 2
         x: 768
@@ -286,7 +286,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_8
+      name: Armor_Icon_Slot09
       rect:
         serializedVersion: 2
         x: 0
@@ -308,7 +308,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_9
+      name: Armor_Icon_Slot10
       rect:
         serializedVersion: 2
         x: 256
@@ -330,7 +330,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_10
+      name: Armor_Icon_Slot11
       rect:
         serializedVersion: 2
         x: 512
@@ -352,7 +352,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_11
+      name: Armor_Icon_Slot12
       rect:
         serializedVersion: 2
         x: 768
@@ -374,7 +374,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_12
+      name: Armor_Icon_Slot13
       rect:
         serializedVersion: 2
         x: 0
@@ -396,7 +396,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_13
+      name: Armor_Icon_Slot14
       rect:
         serializedVersion: 2
         x: 256
@@ -418,7 +418,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_14
+      name: Armor_Icon_Slot15
       rect:
         serializedVersion: 2
         x: 512
@@ -440,7 +440,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icons_15
+      name: Armor_Icon_Slot16
       rect:
         serializedVersion: 2
         x: 768
@@ -477,22 +477,22 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
-      Armor_Icons_10: 644692708
-      Armor_Icons_11: -648052661
-      Armor_Icons_12: 1114971876
-      Armor_Icons_13: -1434656188
-      Armor_Icons_14: 873029636
-      Armor_Icons_15: 1834659338
-      Armor_Icons_3: -1428838907
-      Armor_Icons_4: 539919747
-      Armor_Icons_5: 281632865
-      Armor_Icons_6: -1856892214
-      Armor_Icons_7: 1277831271
-      Armor_Icons_8: -520921315
-      Armor_Icons_9: -1886583589
-      Boot_Iron: -468342210
-      ChestPlate_Iron: 422360216
-      Helmet_Iron: -1988172919
+      Armor_Icon_Slot11: 644692708
+      Armor_Icon_Slot12: -648052661
+      Armor_Icon_Slot13: 1114971876
+      Armor_Icon_Slot14: -1434656188
+      Armor_Icon_Slot15: 873029636
+      Armor_Icon_Slot16: 1834659338
+      Armor_Icon_Slot04: -1428838907
+      Armor_Icon_Slot05: 539919747
+      Armor_Icon_Slot06: 281632865
+      Armor_Icon_Slot07: -1856892214
+      Armor_Icon_Slot08: 1277831271
+      Armor_Icon_Slot09: -520921315
+      Armor_Icon_Slot10: -1886583589
+      IronBoots_Icon: -468342210
+      IronChestplate_Icon: 422360216
+      IronHelmet_Icon: -1988172919
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

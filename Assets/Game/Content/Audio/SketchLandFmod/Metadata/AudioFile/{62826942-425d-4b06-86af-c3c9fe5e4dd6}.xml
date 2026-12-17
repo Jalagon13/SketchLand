@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{62826942-425d-4b06-86af-c3c9fe5e4dd6}">
 		<property name="assetPath">
-			<value>World/KelpDestroyedSFX.wav</value>
+			<value>World/Kelp_SFX_Destroyed.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>24</value>

@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{020f822e-0621-423b-bf8d-25789737e9e7}">
 		<property name="assetPath">
-			<value>UI/SlotClickedSFX.wav</value>
+			<value>UI/Slot_SFX_Clicked.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

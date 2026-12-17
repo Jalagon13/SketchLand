@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{ac41055f-79b4-42e5-b33f-2a6837796fc7}">
 		<property name="assetPath">
-			<value>UI/OxygenWarningSFX.wav</value>
+			<value>UI/OxygenWarning_SFX.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>24</value>

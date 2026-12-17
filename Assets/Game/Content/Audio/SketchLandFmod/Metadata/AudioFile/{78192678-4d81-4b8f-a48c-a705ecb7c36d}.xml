@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{78192678-4d81-4b8f-a48c-a705ecb7c36d}">
 		<property name="assetPath">
-			<value>Player/FlashlightOffSFX.wav</value>
+			<value>Player/Flashlight_SFX_Off.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

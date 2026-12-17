@@ -7,7 +7,7 @@ namespace SketchLand
 {
     internal sealed class WearablePreviewStage : PreviewSceneStage
     {
-        private const string PlayerPrefabPath = "Assets/Game/Content/Prefabs/Characters/Player.prefab";
+        private const string PlayerPrefabPath = "Assets/Game/Content/Prefabs/Characters/Player_Prefab.prefab";
         public event System.Action Closing;
         public Transform Rig { get; private set; }
 

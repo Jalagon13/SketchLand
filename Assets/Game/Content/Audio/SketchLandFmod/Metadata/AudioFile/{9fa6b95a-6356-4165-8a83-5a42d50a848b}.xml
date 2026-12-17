@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{9fa6b95a-6356-4165-8a83-5a42d50a848b}">
 		<property name="assetPath">
-			<value>Player/WaterEnterSFX.wav</value>
+			<value>Player/Water_SFX_Enter.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

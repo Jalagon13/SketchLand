@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WorkBench_Icon
+      name: Workbench_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -154,7 +154,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Anvil_Icon
+      name: IronAnvil_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -176,7 +176,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_3
+      name: Crafter_Icon_Slot04
       rect:
         serializedVersion: 2
         x: 768
@@ -198,7 +198,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_4
+      name: Crafter_Icon_Slot05
       rect:
         serializedVersion: 2
         x: 0
@@ -220,7 +220,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_5
+      name: Crafter_Icon_Slot06
       rect:
         serializedVersion: 2
         x: 256
@@ -242,7 +242,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_6
+      name: Crafter_Icon_Slot07
       rect:
         serializedVersion: 2
         x: 512
@@ -264,7 +264,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_7
+      name: Crafter_Icon_Slot08
       rect:
         serializedVersion: 2
         x: 768
@@ -286,7 +286,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_8
+      name: Crafter_Icon_Slot09
       rect:
         serializedVersion: 2
         x: 0
@@ -308,7 +308,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_9
+      name: Crafter_Icon_Slot10
       rect:
         serializedVersion: 2
         x: 256
@@ -330,7 +330,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_10
+      name: Crafter_Icon_Slot11
       rect:
         serializedVersion: 2
         x: 512
@@ -352,7 +352,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_11
+      name: Crafter_Icon_Slot12
       rect:
         serializedVersion: 2
         x: 768
@@ -374,7 +374,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_12
+      name: Crafter_Icon_Slot13
       rect:
         serializedVersion: 2
         x: 0
@@ -396,7 +396,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_13
+      name: Crafter_Icon_Slot14
       rect:
         serializedVersion: 2
         x: 256
@@ -418,7 +418,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_14
+      name: Crafter_Icon_Slot15
       rect:
         serializedVersion: 2
         x: 512
@@ -440,7 +440,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafters_15
+      name: Crafter_Icon_Slot16
       rect:
         serializedVersion: 2
         x: 768
@@ -477,22 +477,22 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
-      Anvil_Icon: 2114047488
-      Crafters_10: 323351337
-      Crafters_11: -1025198537
-      Crafters_12: 550230151
-      Crafters_13: 344767402
-      Crafters_14: 1668276732
-      Crafters_15: -963440698
-      Crafters_3: 1906136589
-      Crafters_4: -761154965
-      Crafters_5: 1415347412
-      Crafters_6: 1160464510
-      Crafters_7: 865953802
-      Crafters_8: 327752470
-      Crafters_9: 870733791
+      IronAnvil_Icon: 2114047488
+      Crafter_Icon_Slot11: 323351337
+      Crafter_Icon_Slot12: -1025198537
+      Crafter_Icon_Slot13: 550230151
+      Crafter_Icon_Slot14: 344767402
+      Crafter_Icon_Slot15: 1668276732
+      Crafter_Icon_Slot16: -963440698
+      Crafter_Icon_Slot04: 1906136589
+      Crafter_Icon_Slot05: -761154965
+      Crafter_Icon_Slot06: 1415347412
+      Crafter_Icon_Slot07: 1160464510
+      Crafter_Icon_Slot08: 865953802
+      Crafter_Icon_Slot09: 327752470
+      Crafter_Icon_Slot10: 870733791
       Furnace_Icon: 2109044852
-      WorkBench_Icon: -1712070556
+      Workbench_Icon: -1712070556
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

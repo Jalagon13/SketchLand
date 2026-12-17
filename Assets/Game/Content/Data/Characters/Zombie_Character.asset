@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1789cce2ee3144d3f896586a04761dd0, type: 3}
+  m_Name: Zombie_Character
+  m_EditorClassIdentifier: Assembly-CSharp::OceanGame.CharacterSO
+  <BodyColliderSize>k__BackingField: {x: 0.75, y: 1.75}
+  <BaseMaxHealth>k__BackingField: 35
+  <BaseDefense>k__BackingField: 3
+  <BaseDamage>k__BackingField: 8
+  <KnockbackForce>k__BackingField: 0.15
+  <BaseKbResist>k__BackingField: 0.75
+  <BaseSpeed>k__BackingField: 1.5
+  <BaseIFrameDuration>k__BackingField: 0.17
+  <BaseTurnSharpness>k__BackingField: 5
+  <CanBeKnockedBacked>k__BackingField: 1
+  <CanDie>k__BackingField: 1
+  <CanDamagePlayerOnTouch>k__BackingField: 1
+  <CharacterPrefab>k__BackingField: {fileID: 3454599396775519568, guid: fb09dc60020ed4961b629549be555871, type: 3}
+  <CanTakeFallDamage>k__BackingField: 1
+  <FallDamageThreshold>k__BackingField: 5
+  <DamagePerExtraTile>k__BackingField: 2
+  <SpawnCost>k__BackingField: 1
+  EnableNaturalSpawning: 1
+  SpawnRules:
+  - Name: Forest Night
+    Enabled: 1
+    Zones:
+    - {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
+    Phases: 8
+    Weight: 50
+    Location: 0
+    RequireOpenBackground: 1
+    RequireSkyAccess: 0
+  RootState:
+    rid: 2417915168950845619
+  <CharacterDamagedSFX>k__BackingField:
+    Guid:
+      Data1: -1489350017
+      Data2: 1203981027
+      Data3: 1870255023
+      Data4: -422337342
+    Path: event:/Character/DeepOneDamagedSFX
+  <CharacterDeathSFX>k__BackingField:
+    Guid:
+      Data1: -1325172787
+      Data2: 1191774288
+      Data3: -2133570171
+      Data4: -1438792589
+    Path: event:/Character/DeepOneDeathSFX
+  _minSketchNotes: 1
+  _maxSketchNotes: 3
+  LootDrops:
+  - _item: {fileID: 11400000, guid: 7bf33d186c10b416c8333f3b3665a663, type: 2}
+    _minAmount: 1
+    _maxAmount: 2
+    _dropChance: 1
+  references:
+    version: 2
+    RefIds:
+    - rid: 2417915168950845619
+      type: {class: ZombieRootState, ns: SketchLand, asm: Assembly-CSharp}
+      data:
+        <MinJumpSpeed>k__BackingField: 10.25
+        <AirborneMoveSpeedMultiplier>k__BackingField: 0.65
+        _minJumpTimerDuration: 2.5
+        _maxJumpTimerDuration: 6
+        _minStuckTime: 1.5
+        _maxStuckTime: 3
+        _minRetryTime: 10
+        _maxRetryTime: 20
+        _minIdleTime: 1.5
+        _maxIdleTime: 2.5
+        _minWanderTime: 2
+        _maxWanderTime: 5
+        _sightRange: 16
+        _combatInactivityTimeout: 120

@@ -59,7 +59,7 @@ public static class BatAiChecks
             Check(!CharacterSpawnSpace.IsOpenSurfaceAir(fg,bg,Surface,center,size),"A body/adjacent foreground or background tile was accepted.");
             grid.SetTileDataDirect(x,y,TileData.Air);
         }
-        var data=AssetDatabase.LoadAssetAtPath<CharacterSO>("Assets/Game/Content/Data/CharacterData/BatData.asset");
+        var data=AssetDatabase.LoadAssetAtPath<CharacterSO>("Assets/Game/Content/Data/Characters/Bat_Character.asset");
         Check(data.RootState is BatRootState,"BatData has the wrong root state.");
         Check(!ReferenceEquals(data.RootState.CreateInstance(),data.RootState.CreateInstance()),"Bats share a state instance.");
         for(int i=0;i<10;i++)

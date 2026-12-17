@@ -37,7 +37,7 @@ namespace SketchLand
             _mesh = new Mesh { name = $"Visible {type}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             _mesh.MarkDynamic();
             _root.GetComponent<MeshFilter>().sharedMesh = _mesh;
-            _material = new Material(Resources.Load<Shader>("SketchLandWater"));
+            _material = new Material(Resources.Load<Shader>("SketchLandWater_Shader"));
             var renderer = _root.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = _material;
             renderer.sortingOrder = 20; // Above world sprites, below light and popup layers.

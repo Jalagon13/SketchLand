@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{cc041ee0-af9c-4dfc-9954-d7144fda6990}">
 		<property name="assetPath">
-			<value>Player/AirThrustSFX.wav</value>
+			<value>Player/AirThrust_SFX.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

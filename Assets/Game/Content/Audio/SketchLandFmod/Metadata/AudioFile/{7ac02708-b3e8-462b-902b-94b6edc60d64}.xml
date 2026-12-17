@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{7ac02708-b3e8-462b-902b-94b6edc60d64}">
 		<property name="assetPath">
-			<value>UI/InventoryCloseSFX.wav</value>
+			<value>UI/Inventory_SFX_Close.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>44.0999985</value>

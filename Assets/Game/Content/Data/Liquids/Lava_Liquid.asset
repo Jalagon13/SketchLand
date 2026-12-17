@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 447a80144c83e4d89b3afe23c5c0907b, type: 3}
+  m_Name: Lava_Liquid
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.LiquidDefinitionSO
+  SimulationSpeed: 0.6
+  HorizontalSpeed: 0.7
+  AscentSpeed: 0.7
+  SinkSpeed: 0.6
+  CurrentStrength: 0.6
+  ContactDamage: 10
+  DamageInterval: 1
+  Tint: {r: 1, g: 0.33, b: 0.025, a: 1}
+  DeepColor: {r: 0.78, g: 0.065, b: 0.012, a: 1}
+  SurfaceColor: {r: 1, g: 0.9, b: 0.21, a: 1}
+  Opacity: 1
+  MapColor: {r: 1, g: 0.22, b: 0.02, a: 1}
+  LightIntensity: 0.75
+  LightColor: {r: 1, g: 0.76, b: 0.47, a: 1}

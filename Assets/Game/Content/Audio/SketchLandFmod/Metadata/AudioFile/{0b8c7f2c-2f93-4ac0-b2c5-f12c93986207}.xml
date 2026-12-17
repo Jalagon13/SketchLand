@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{0b8c7f2c-2f93-4ac0-b2c5-f12c93986207}">
 		<property name="assetPath">
-			<value>World/OreDestroySFX.wav</value>
+			<value>World/Ore_SFX_Destroy.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{2a6bce08-a7dd-49b2-8acc-8250638ea0dc}">
 		<property name="assetPath">
-			<value>Weapons/HarpoonGunShootSFX.wav</value>
+			<value>Weapons/HarpoonGun_SFX_Shoot.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>

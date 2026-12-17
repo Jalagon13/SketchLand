@@ -22,8 +22,8 @@ For code review, read these in order:
 
 Open `Assets/Game/Content/Art/Animations/PlayerActions`.
 
-- **Swing_UpperBody**: default swing. Edit body/time curves, intensity, torso/head emphasis, free-hand travel, and visual phase boundaries.
-- **Bow_UpperBody**: default bow. Edit draw curve, grip positions, raising/release/return times, and intensity.
+- **Swing_AnimationProfile_UpperBody**: default swing. Edit body/time curves, intensity, torso/head emphasis, free-hand travel, and visual phase boundaries.
+- **Bow_AnimationProfile_UpperBody**: default bow. Edit draw curve, grip positions, raising/release/return times, and intensity.
 - **Swing_OriginalBody**: restores the original hip-assisted pose style. Assign it to the presenter's **Default Swing** to compare. The original source remains in git history; this is the new renderer with hip contribution enabled, not a second gameplay implementation.
 
 Duplicate a profile for a variant. On the Player prefab's **Player Animation Presenter**, add an **Item Animations** entry with the item and matching profile. Remove that entry to use the default again. No new component or handler is needed.
@@ -38,7 +38,7 @@ Upper Body Only keeps procedural action contributions off the hips and legs. Tor
 
 1. Author a clip against **StickFigureRig**, the object containing the Animator. Use Unity's Animation window. Paths must be relative to that rig, not the Player root.
 2. Animate the hand IK controls (`Left_Hand_LimbSolver2D`, `Right_Hand_LimbSolver2D`) for arm poses. Directly keying arm bones can be overwritten by the final IK solve.
-3. Create **SketchLand → Animation → Player Animation** from the Project Create menu. Set Style to **Clip**, assign the clip, and choose **UpperBody.mask** for an action that can overlap walking. A null mask allows full-body animation.
+3. Create **SketchLand → Animation → Player Animation** from the Project Create menu. Set Style to **Clip**, assign the clip, and choose **UpperBody_Mask.mask** for an action that can overlap walking. A null mask allows full-body animation.
 4. Set speed, blend in/out, and optionally Additive. Additive clips must be authored as suitable offsets/reference poses.
 5. Add a **Cue Animations** entry to the presenter: a gameplay cue name and this profile. Built-in cues are `Damaged`, `Airborne`, and `Landed`.
 6. For a new gameplay event, report its semantic name from the gameplay code: `player.Actions.ReportCue("Wave");`. Gameplay never references a clip or presenter. The supplied `Wave_Example` binding demonstrates this path; it has no new keyboard binding.

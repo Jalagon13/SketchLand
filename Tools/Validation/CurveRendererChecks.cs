@@ -40,14 +40,14 @@ public static class CurveRendererChecks
         _assertions = 0;
         var results = new List<object>();
         string[] paths = {
-            "Assets/Game/Content/Prefabs/Characters/Player.prefab",
-            "Assets/Game/Content/Prefabs/Characters/ZombieNpc.prefab",
+            "Assets/Game/Content/Prefabs/Characters/Player_Prefab.prefab",
+            "Assets/Game/Content/Prefabs/Characters/Zombie_Prefab.prefab",
             "Assets/Game/Content/Prefabs/Characters/DeerNpc.prefab"
         };
         string[] folders = { "StickFigure", "Zombie", "Deer" };
         string[][] clips = {
-            new[] { "StickFigure_Idle", "StickFigure_Walk", "StickFigure_LightJog", "StickFigure_Sprint", "StickFigure_Airborne", "StickFigure_Damaged" },
-            new[] { "Zombie_Idle", "Zombie_Walk", "Zombie_Airborne", "Zombie_Damaged" },
+            new[] { "StickFigure_Anim_Idle", "StickFigure_Anim_Walk", "StickFigure_LightJog", "StickFigure_Anim_Sprint", "StickFigure_Anim_Airborne", "StickFigure_Anim_Damaged" },
+            new[] { "Zombie_Anim_Idle", "Zombie_Anim_Walk", "Zombie_Anim_Airborne", "Zombie_Anim_Damaged" },
             new[] { "Deer_Idle", "Deer_Trot" }
         };
         for (int rig = 0; rig < paths.Length; rig++)
@@ -193,7 +193,7 @@ public static class CurveRendererChecks
             float maxError = 0;
             foreach (var pose in baseline)
             {
-                var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Game/Content/Art/Animations/StickFigure/StickFigure_" + (string)pose["name"] + ".anim");
+                var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Game/Content/Art/Animations/StickFigure/StickFigure_Anim_" + (string)pose["name"] + ".anim");
                 clip.SampleAnimation(root, clip.length * (float)pose["phase"]);
                 root.GetComponent<IKManager2D>().UpdateManager();
                 curve.RefreshNow();

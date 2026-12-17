@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e85fdc84c4d1f4f9ba5129937be6032f, type: 3}
+  m_Name: BerryBush_TileConfig
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.ForageableTileConfigSO
+  <RequiredHarvestType>k__BackingField: 0
+  <TileHardness>k__BackingField: 0.5
+  <LightLevel>k__BackingField: 0
+  <Indestructible>k__BackingField: 0
+  <IsSolid>k__BackingField: 0
+  <Size>k__BackingField: {x: 1, y: 1}
+  mapColor: {r: 0.478431, g: 0.678431, b: 0.266667, a: 1}
+  <TileHitSFX>k__BackingField:
+    Guid:
+      Data1: 1763498630
+      Data2: 1324331639
+      Data3: 1787901594
+      Data4: 1854606365
+    Path: event:/World/KelpHitSFX
+  <TileDestroyedSFX>k__BackingField:
+    Guid:
+      Data1: -2114601077
+      Data2: 1192694919
+      Data3: -1420537167
+      Data4: -1139276887
+    Path: event:/World/KelpDestroyedSFX
+  <InteractBehavior>k__BackingField:
+    rid: -2
+  LootDrops:
+  - _item: {fileID: 11400000, guid: a76ba1086b24840afb1ba423bb9128b3, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 1
+  <BreakOnAttackHit>k__BackingField: 0
+  <RequiresSolidTileBelow>k__BackingField: 1
+  <DrawTile>k__BackingField: {fileID: 11400000, guid: 782e00bcfd8ad40a68a908cd0902311b, type: 2}
+  _minSketchNotes: 0
+  _maxSketchNotes: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }

@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{cc2f2d06-155c-4dd5-8fcc-47665d2b0b03}">
 		<property name="assetPath">
-			<value>World/Ambience/UnderwaterAMB.wav</value>
+			<value>World/Ambience/Underwater_Ambience.wav</value>
 		</property>
 		<property name="isStreaming">
 			<value>true</value>

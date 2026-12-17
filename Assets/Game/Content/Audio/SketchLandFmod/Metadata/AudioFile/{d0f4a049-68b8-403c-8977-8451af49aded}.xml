@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{d0f4a049-68b8-403c-8977-8451af49aded}">
 		<property name="assetPath">
-			<value>World/Ambience/ForestAMB.wav</value>
+			<value>World/Ambience/Forest_Ambience.wav</value>
 		</property>
 		<property name="isStreaming">
 			<value>true</value>

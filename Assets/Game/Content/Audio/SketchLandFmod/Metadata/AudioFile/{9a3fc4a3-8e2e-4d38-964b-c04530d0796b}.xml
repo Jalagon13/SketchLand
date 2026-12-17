@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{9a3fc4a3-8e2e-4d38-964b-c04530d0796b}">
 		<property name="assetPath">
-			<value>Character/SquishSFX.wav</value>
+			<value>Character/Squish_SFX.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>24</value>
