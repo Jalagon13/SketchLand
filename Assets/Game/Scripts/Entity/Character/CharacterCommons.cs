@@ -69,6 +69,15 @@ namespace SketchLand
         Neutral // Damages all or none (environmental hazard)
     }
 
+    public enum MiningTier
+    {
+        None = 0,
+        Stone = 1,
+        Iron = 2,
+        Gold = 3,
+        Diamond = 4
+    }
+
     public enum HarvestType
     {
         None = 0, // Can be mined by any tool (or bare hands / weapons: e.g. torches, vines, grass)

@@ -10,10 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24ddd890fc20042c7a954e03d6047e1a, type: 3}
-  m_Name: Rec_WoodSword
-  m_EditorClassIdentifier: Assembly-CSharp::OceanGame.RecipeSO
-  <OutputItem>k__BackingField: {fileID: 11400000, guid: 56e413806c6d64ffa868bcf95d2c3967, type: 2}
+  m_Name: Rec_Axe_Diamond
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.RecipeSO
+  <OutputItem>k__BackingField: {fileID: 11400000, guid: d9ac6ea8ede1543ebae768c9b2bb3491, type: 2}
   <OutputAmonut>k__BackingField: 1
   <Recipe>k__BackingField:
+  - _ingredient: {fileID: 11400000, guid: 5934598c0f4ae4fa3b56240e2c6645f3, type: 2}
+    _amount: 3
   - _ingredient: {fileID: 11400000, guid: 81a74ab6b5b314aa5a95260481a734d8, type: 2}
-    _amount: 8
+    _amount: 2

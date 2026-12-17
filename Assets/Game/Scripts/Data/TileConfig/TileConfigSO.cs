@@ -8,6 +8,8 @@ namespace SketchLand
     {
         [field: Header("Base Tile Data")]
         [field: SerializeField] public HarvestType RequiredHarvestType { get; private set; } = HarvestType.None;
+        [field: Tooltip("Minimum tier of a matching tool. None leaves only the harvest type restriction.")]
+        [field: SerializeField] public MiningTier RequiredMiningTier { get; private set; }
         [field: Tooltip("Minecraft-scale hardness. Stone is 1.5. Higher values take longer to mine.")]
         [field: SerializeField, Min(0.01f)] public float TileHardness { get; private set; } = 1.5f;
 

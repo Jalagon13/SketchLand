@@ -5307,6 +5307,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4d3f196fecc894ece8358ad273f1cef7, type: 2}
   - {fileID: 11400000, guid: f17118b7cfeed4789be35e084d5f901d, type: 2}
   - {fileID: 11400000, guid: 02cbd407f44a9422aa6e858e5af4bb57, type: 2}
+  - {fileID: 11400000, guid: bfb5d2ed56d834cbbace38fbd71f42cf, type: 2}
+  - {fileID: 11400000, guid: 4e2bfbab14d094112b62e2e38ba57c5f, type: 2}
   _itemDatabase:
   - {fileID: 11400000, guid: a8ba4590c8abf433dbe1aa7470e8b094, type: 2}
   - {fileID: 11400000, guid: b424afe4dee6641ca97d9b23d029ab30, type: 2}
@@ -5341,6 +5343,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 87aa951f862d34e86b9faf23ce3c3086, type: 2}
   - {fileID: 11400000, guid: 5c0ad3ffdc23441c197e3a50fa7728e8, type: 2}
   - {fileID: 11400000, guid: 059ba539db54e4b3cb41a886549a2ca0, type: 2}
+  - {fileID: 11400000, guid: a15e14ba0ee1a400cbecc23d1a912954, type: 2}
+  - {fileID: 11400000, guid: 1c4591ee6d0e141fe88aa8aee433eee1, type: 2}
+  - {fileID: 11400000, guid: 182aa241e64e846b4a805d9a2fd72f3f, type: 2}
+  - {fileID: 11400000, guid: 9ab47ae1fe54443939df363be82de82b, type: 2}
+  - {fileID: 11400000, guid: 87017292d27334e94889ba02a9cf7f34, type: 2}
+  - {fileID: 11400000, guid: 5934598c0f4ae4fa3b56240e2c6645f3, type: 2}
+  - {fileID: 11400000, guid: 6f1e7287ea0e1499b829c30a70407a9f, type: 2}
+  - {fileID: 11400000, guid: d9ac6ea8ede1543ebae768c9b2bb3491, type: 2}
+  - {fileID: 11400000, guid: f93e3831787db4646a9419429259fde7, type: 2}
   <SketchNote>k__BackingField: {fileID: 11400000, guid: 87aa951f862d34e86b9faf23ce3c3086, type: 2}
   _characters:
   - {fileID: 11400000, guid: 76fcdb0a11cdc4208923ac60fc98c916, type: 2}

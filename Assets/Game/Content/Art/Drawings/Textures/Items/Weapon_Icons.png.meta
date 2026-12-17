@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Sword_Wood
+      name: Sword_Stone
       rect:
         serializedVersion: 2
         x: 0
@@ -480,7 +480,7 @@ TextureImporter:
       Arrow_Wood: 989592332
       Bow_Wood: 1970053439
       Bow_Wood_Sprite: -342073340
-      Sword_Wood: 99703789
+      Sword_Stone: 99703789
       Weapons_10: -930004384
       Weapons_11: -1402786335
       Weapons_12: 403652945

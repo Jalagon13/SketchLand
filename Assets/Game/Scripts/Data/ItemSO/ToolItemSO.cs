@@ -7,10 +7,13 @@ namespace SketchLand
     {
         [field: Header("Tool Settings")]
         [field: SerializeField] public HarvestType HarvestType { get; private set; } = HarvestType.None;
-        [field: Tooltip("Minecraft-scale mining speed. Wood is 2 and iron is 6. Higher values mine faster.")]
+        [field: Tooltip("Can mine matching tiles up to and including this tier.")]
+        [field: SerializeField] public MiningTier ToolTier { get; private set; } = MiningTier.Stone;
+        [field: Tooltip("Higher values mine faster. Speed does not unlock higher tiers.")]
         [field: SerializeField, Min(0.01f)] public float ToolMiningSpeed { get; private set; } = 2f;
 
         public bool CanHarvest(TileConfigSO tile) => tile != null && tile is not ForageableTileConfigSO && !tile.Indestructible
+            && ToolTier >= tile.RequiredMiningTier
             && (tile.RequiredHarvestType == HarvestType.None || HarvestType == tile.RequiredHarvestType);
 
         public override void OnPrimaryActionStarted(Player player) =>
@@ -27,7 +30,7 @@ namespace SketchLand
         public override void OnSecondaryActionRelease(Player player) => player.Actions.EndToolUse();
 
         public override string GetDescription() => DescribeStats(
-            $"Tool mining speed: {ToolMiningSpeed:0.##}<br>Swing cooldown: {SwingCooldown:0.##} s"
+            $"Mining tier: {ToolTier}<br>Tool mining speed: {ToolMiningSpeed:0.##}<br>Swing cooldown: {SwingCooldown:0.##} s"
             + $"<br>Damage: {MeleeDamage}<br>Knockback: {KnockbackForce:P0}");
     }
 }
