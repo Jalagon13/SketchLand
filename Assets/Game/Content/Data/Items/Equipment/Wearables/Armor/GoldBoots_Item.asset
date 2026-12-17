@@ -14,21 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ArmorItemSO
   <ItemName>k__BackingField: Gold Boots
   <Description>k__BackingField: 
-  <DisplayIcon>k__BackingField: {fileID: 0}
+  <DisplayIcon>k__BackingField: {fileID: -1856892214, guid: af72724c96ecc40658e48b9f124fb21c, type: 3}
   <IsStackable>k__BackingField: 1
   <HeldPosition>k__BackingField: {x: 0, y: 0, z: 0}
   <HeldRotation>k__BackingField: 0
   <HeldScale>k__BackingField: {x: 1, y: 1, z: 1}
   <Visuals>k__BackingField:
     _pieces:
-    - <Sprite>k__BackingField: {fileID: 0}
+    - <Sprite>k__BackingField: {fileID: 1336367163, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
       <BonePath>k__BackingField: Base (Hip)/Right_Thigh/Right_Shin
       <LocalPosition>k__BackingField: {x: 0.1651, y: -0.0127, z: 0}
       <LocalRotation>k__BackingField: {x: 0, y: 0, z: 0.781584, w: 0.62380004}
       <LocalScale>k__BackingField: {x: 0.72, y: 0.96, z: 1}
       <SortingOrder>k__BackingField: 2
       <Channel>k__BackingField: 2
-    - <Sprite>k__BackingField: {fileID: 0}
+    - <Sprite>k__BackingField: {fileID: 1007510728, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
       <BonePath>k__BackingField: Base (Hip)/Left_Thigh/Left_Shin
       <LocalPosition>k__BackingField: {x: 0.1807, y: 0.0044, z: 0}
       <LocalRotation>k__BackingField: {x: 0, y: 0, z: 0.68990946, w: 0.7238957}

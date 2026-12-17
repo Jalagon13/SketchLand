@@ -198,7 +198,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icon_Slot05
+      name: GoldHelmet_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -220,7 +220,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icon_Slot06
+      name: GoldChestplate_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -242,7 +242,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icon_Slot07
+      name: GoldBoots_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -286,7 +286,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icon_Slot09
+      name: DiamondHelmet_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -308,7 +308,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icon_Slot10
+      name: DiamondChestplate_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -330,7 +330,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icon_Slot11
+      name: DiamondBoots_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -477,19 +477,19 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
-      Armor_Icon_Slot11: 644692708
+      Armor_Icon_Slot04: -1428838907
+      Armor_Icon_Slot08: 1277831271
       Armor_Icon_Slot12: -648052661
       Armor_Icon_Slot13: 1114971876
       Armor_Icon_Slot14: -1434656188
       Armor_Icon_Slot15: 873029636
       Armor_Icon_Slot16: 1834659338
-      Armor_Icon_Slot04: -1428838907
-      Armor_Icon_Slot05: 539919747
-      Armor_Icon_Slot06: 281632865
-      Armor_Icon_Slot07: -1856892214
-      Armor_Icon_Slot08: 1277831271
-      Armor_Icon_Slot09: -520921315
-      Armor_Icon_Slot10: -1886583589
+      DiamondBoots_Icon: 644692708
+      DiamondChestplate_Icon: -1886583589
+      DiamondHelmet_Icon: -520921315
+      GoldBoots_Icon: -1856892214
+      GoldChestplate_Icon: 281632865
+      GoldHelmet_Icon: 539919747
       IronBoots_Icon: -468342210
       IronChestplate_Icon: 422360216
       IronHelmet_Icon: -1988172919

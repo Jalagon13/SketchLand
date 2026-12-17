@@ -241,6 +241,270 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: GoldHelmet_Wearable
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 886
+        width: 150
+        height: 138
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 913b95fdef1f540dcba841fead3ba3c6
+      internalID: 702936253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldBoots_Wearable_Right
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 665
+        width: 80
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0163249a27b6b4ab5afa41718ada5444
+      internalID: 1336367163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldBoots_Wearable_Left
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 662
+        width: 71
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eb6b5732cba04b8f964e9b9136e2619
+      internalID: 1007510728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldChestplate_Wearable_Torso
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 769
+        width: 73
+        height: 110
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4ef42c8b80a64334bef409c3412d992
+      internalID: -1089120509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldChestplate_Wearable_Shoulder_Right
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 783
+        width: 68
+        height: 80
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcd6f1440d2eb40dba28f6909343590a
+      internalID: -1406492337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldChestplate_Wearable_Shoulder_Left
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 782
+        width: 76
+        height: 80
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66cf9ff4584ef48f1b53bd4bbbf6b5ec
+      internalID: 1704466621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DiamondHelmet_Wearable
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 886
+        width: 150
+        height: 138
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e4c1394054d4458b981cbe99cf3a599
+      internalID: -226940589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DiamondBoots_Wearable_Right
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 665
+        width: 80
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a180b23cad70d440bb8705a5b1dc3b5c
+      internalID: 353701036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DiamondBoots_Wearable_Left
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 662
+        width: 71
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 505b7bdafd0f94827b6b500546236122
+      internalID: 1854871961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DiamondChestplate_Wearable_Torso
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 769
+        width: 73
+        height: 110
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 726acd50f124f430889c6dff3c6dc65a
+      internalID: -1220524753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DiamondChestplate_Wearable_Shoulder_Right
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 783
+        width: 68
+        height: 80
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9f07433b7ed0438e807756a21368097
+      internalID: 513276665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DiamondChestplate_Wearable_Shoulder_Left
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 782
+        width: 76
+        height: 80
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb555610eb56e4e98959720ec862388e
+      internalID: -1123277711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -255,6 +519,18 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      DiamondBoots_Wearable_Left: 1854871961
+      DiamondBoots_Wearable_Right: 353701036
+      DiamondChestplate_Wearable_Shoulder_Left: -1123277711
+      DiamondChestplate_Wearable_Shoulder_Right: 513276665
+      DiamondChestplate_Wearable_Torso: -1220524753
+      DiamondHelmet_Wearable: -226940589
+      GoldBoots_Wearable_Left: 1007510728
+      GoldBoots_Wearable_Right: 1336367163
+      GoldChestplate_Wearable_Shoulder_Left: 1704466621
+      GoldChestplate_Wearable_Shoulder_Right: -1406492337
+      GoldChestplate_Wearable_Torso: -1089120509
+      GoldHelmet_Wearable: 702936253
       IronBoots_Wearable: 1474123889
       IronBoots_Wearable_Left: 475631496
       IronBoots_Wearable_Right: -400442233
