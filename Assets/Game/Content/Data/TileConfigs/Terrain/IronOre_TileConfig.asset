@@ -41,7 +41,7 @@ MonoBehaviour:
     _minAmount: 1
     _maxAmount: 1
     _dropChance: 1
-  FillTexture: {fileID: 2800000, guid: c8cc1dd45badd45efa12a1085f2a5695, type: 3}
+  FillTexture: {fileID: 2800000, guid: ae6250ae3a77940ac92c6ff51b7b7772, type: 3}
   FillTint: {r: 1, g: 1, b: 1, a: 1}
   TextureWorldSize: {x: 4, y: 4}
   TextureOffset: {x: 0, y: 0}

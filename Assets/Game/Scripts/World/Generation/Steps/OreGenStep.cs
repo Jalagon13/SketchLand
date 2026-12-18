@@ -14,9 +14,12 @@ namespace SketchLand
         private class OreConfig
         {
             public TileConfigSO OreTile;
+            [Tooltip("Leave empty for all zones. Repeat an ore with different zones to vary its density.")]
+            public WorldZoneSO Zone;
             public int StartingDepth = 20;
             public int ChunkSize = 30;
-            public int VeinsPerChunk = 6;
+            [Tooltip("Average vein attempts per full chunk. Fractional values give a chance of one extra vein.")]
+            [Min(0f)] public float VeinsPerChunk = 6f;
             public int VeinMinDistance = 6;
             public int MaxAttemptsPerVein = 15;
             public int MinVeinSize = 2;
@@ -33,149 +36,107 @@ namespace SketchLand
 
         public override IEnumerator Execute(WorldGenContext ctx)
         {
-            foreach (OreConfig oreConfig in _oreConfigs)
-            {
-                int chunkSize = Mathf.Max(1, oreConfig.ChunkSize);
-                int highestAllowedY = Mathf.Min(ctx.RoughSurfaceHeight - oreConfig.StartingDepth, ctx.Height - 1);
+            var oreIds = new HashSet<ushort>();
+            foreach (var config in _oreConfigs)
+                if (config?.OreTile != null)
+                    oreIds.Add(config.OreTile.GetId());
 
-                if (highestAllowedY < 0)
+            foreach (var config in _oreConfigs)
+            {
+                if (config?.OreTile == null || config.VeinsPerChunk <= 0f) continue;
+
+                int top = Mathf.Min(ctx.Height, ctx.RoughSurfaceHeight - config.StartingDepth + 1);
+                if (config.Zone == null)
                 {
+                    yield return GenerateBand(ctx, config, oreIds, 0, top);
                     continue;
                 }
 
-                for (int chunkX = 0; chunkX < ctx.Width; chunkX += chunkSize)
-                {
-                    for (int chunkY = 0; chunkY <= highestAllowedY; chunkY += chunkSize)
-                    {
-                        HashSet<Vector2Int> foundVeinPositions = new();
-
-                        for (int i = 0; i < oreConfig.VeinsPerChunk; i++)
-                        {
-                            int currentAttempt = 0;
-                            bool veinPlaced = false;
-
-                            while (currentAttempt < oreConfig.MaxAttemptsPerVein && !veinPlaced)
-                            {
-                                int maxX = Mathf.Min(chunkX + chunkSize, ctx.Width);
-                                int maxYExclusive = Mathf.Min(chunkY + chunkSize, highestAllowedY + 1);
-
-                                Vector2Int randPos = new(ctx.Random.Next(chunkX, maxX), ctx.Random.Next(chunkY, maxYExclusive));
-
-                                if (IsValidVeinPosition(ctx, randPos, foundVeinPositions, oreConfig))
-                                {
-                                    foundVeinPositions.Add(randPos);
-                                    veinPlaced = true;
-                                }
-                                else
-                                {
-                                    currentAttempt++;
-                                }
-                            }
-                        }
-
-                        foreach (Vector2Int seedPos in foundVeinPositions)
-                        {
-                            GrowOreVein(ctx, seedPos, oreConfig);
-                        }
-                    }
-
-                    yield return null;
-                }
+                foreach (var zone in ctx.Zones)
+                    if (zone.Definition == config.Zone)
+                        yield return GenerateBand(ctx, config, oreIds, zone.MinY, Mathf.Min(top, zone.MaxY));
             }
         }
 
-        private bool IsValidVeinPosition(WorldGenContext ctx, Vector2Int pos, HashSet<Vector2Int> existingPositions, OreConfig oreConfig)
+        private IEnumerator GenerateBand(WorldGenContext ctx, OreConfig config, HashSet<ushort> oreIds, int bottom, int top)
         {
-            if (!CanPlaceOreAt(ctx, pos, oreConfig))
+            if (bottom >= top) yield break;
+            var bounds = new RectInt(0, bottom, ctx.Width, top - bottom);
+            int size = Mathf.Max(1, config.ChunkSize);
+            ushort oreId = config.OreTile.GetId();
+            var seeds = new List<Vector2Int>();
+            for (int x = 0; x < ctx.Width; x += size)
             {
-                return false;
+                int endX = Mathf.Min(x + size, ctx.Width);
+                for (int y = bottom; y < top; y += size)
+                {
+                    int endY = Mathf.Min(y + size, top);
+                    // A partial chunk at a zone boundary only gets its share of the average.
+                    float average = config.VeinsPerChunk * (endX - x) * (endY - y) / size / size;
+                    int count = Mathf.FloorToInt(average);
+                    if (ctx.Random.NextDouble() < average - count) count++;
+
+                    seeds.Clear();
+                    for (int i = 0; i < count; i++)
+                    {
+                        for (int attempt = 0; attempt < config.MaxAttemptsPerVein; attempt++)
+                        {
+                            Vector2Int pos = new(ctx.Random.Next(x, endX), ctx.Random.Next(y, endY));
+                            if (!CanPlace(pos) || !HasSpacing(pos, seeds, config.VeinMinDistance)) continue;
+                            seeds.Add(pos);
+                            GrowOreVein(ctx, pos, config, oreId, CanPlace);
+                            break;
+                        }
+                    }
+                }
+
+                yield return null;
             }
 
-            foreach (Vector2Int existingPos in existingPositions)
+            bool CanPlace(Vector2Int pos)
             {
-                float sqrDistance = (existingPos - pos).sqrMagnitude;
-                if (sqrDistance < oreConfig.VeinMinDistance * oreConfig.VeinMinDistance)
-                {
-                    return false;
-                }
+                if (!bounds.Contains(pos)) return false;
+                var tile = ctx.FgGrid[pos.x, pos.y];
+                return !tile.IsAir && !oreIds.Contains(tile.TileId);
             }
+        }
+
+        private static bool HasSpacing(Vector2Int pos, List<Vector2Int> seeds, int distance)
+        {
+            foreach (var seed in seeds)
+                if ((seed - pos).sqrMagnitude < distance * distance) return false;
 
             return true;
         }
 
-        private bool CanPlaceOreAt(WorldGenContext ctx, Vector2Int pos, OreConfig oreConfig)
+        private void GrowOreVein(WorldGenContext ctx, Vector2Int seedPos, OreConfig oreConfig,
+            ushort oreId, Func<Vector2Int, bool> canPlace)
         {
-            if (!IsWithinWorldBounds(ctx, pos))
+            int target = ctx.Random.Next(oreConfig.MinVeinSize, oreConfig.MaxVeinSize + 1);
+            var visited = new HashSet<Vector2Int> { seedPos };
+            var frontier = new Queue<Vector2Int>();
+            int placed = 0;
+            frontier.Enqueue(seedPos);
+
+            while (frontier.Count > 0 && placed < target)
             {
-                return false;
-            }
-
-            int depth = ctx.RoughSurfaceHeight - pos.y;
-            if (depth < oreConfig.StartingDepth)
-            {
-                return false;
-            }
-
-            return !ctx.FgGrid[pos.x, pos.y].IsAir;
-        }
-
-        private void GrowOreVein(WorldGenContext ctx, Vector2Int seedPos, OreConfig oreConfig)
-        {
-            int targetVeinSize = ctx.Random.Next(oreConfig.MinVeinSize, oreConfig.MaxVeinSize + 1);
-
-            HashSet<Vector2Int> placedOrePositions = new();
-            HashSet<Vector2Int> visitedPositions = new();
-            Queue<Vector2Int> frontier = new();
-
-            ctx.FgGrid[seedPos.x, seedPos.y] = new TileData(oreConfig.OreTile.GetId());
-            placedOrePositions.Add(seedPos);
-            visitedPositions.Add(seedPos);
-
-            foreach (Vector2Int dir in _cardinalDirections)
-            {
-                Vector2Int neighbor = seedPos + dir;
-
-                if (IsWithinWorldBounds(ctx, neighbor) && visitedPositions.Add(neighbor) && CanPlaceOreAt(ctx, neighbor, oreConfig))
+                var pos = frontier.Dequeue();
+                if (pos != seedPos)
                 {
-                    frontier.Enqueue(neighbor);
+                    float t = 1f - Mathf.Clamp01(Vector2Int.Distance(seedPos, pos) / 6f);
+                    float chance = Mathf.SmoothStep(0.25f, 0.8f, t);
+                    if (ctx.Random.NextDouble() > chance) continue;
+                }
+
+                ctx.FgGrid[pos.x, pos.y] = new TileData(oreId);
+                placed++;
+                foreach (var dir in _cardinalDirections)
+                {
+                    var neighbor = pos + dir;
+                    if (visited.Add(neighbor) && canPlace(neighbor))
+                        frontier.Enqueue(neighbor);
                 }
             }
-
-            while (frontier.Count > 0 && placedOrePositions.Count < targetVeinSize)
-            {
-                Vector2Int currentTile = frontier.Dequeue();
-
-                float distance = Vector2Int.Distance(seedPos, currentTile);
-                float maxVeinRadius = 6f;
-                float minProb = 0.25f;
-                float maxProb = 0.8f;
-
-                float t = 1f - Mathf.Clamp01(distance / maxVeinRadius);
-                float smoothedT = Mathf.SmoothStep(0f, 1f, t);
-                float spawnChance = Mathf.Lerp(minProb, maxProb, smoothedT);
-                float roll = (float)ctx.Random.NextDouble();
-
-                if (roll <= spawnChance)
-                {
-                    ctx.FgGrid[currentTile.x, currentTile.y] = new TileData(oreConfig.OreTile.GetId());
-                    placedOrePositions.Add(currentTile);
-
-                    foreach (Vector2Int dir in _cardinalDirections)
-                    {
-                        Vector2Int neighbor = currentTile + dir;
-
-                        if (IsWithinWorldBounds(ctx, neighbor) && visitedPositions.Add(neighbor) && CanPlaceOreAt(ctx, neighbor, oreConfig))
-                        {
-                            frontier.Enqueue(neighbor);
-                        }
-                    }
-                }
-            }
-        }
-
-        private bool IsWithinWorldBounds(WorldGenContext ctx, Vector2Int pos)
-        {
-            return pos.x >= 0 && pos.x < ctx.Width && pos.y >= 0 && pos.y < ctx.Height;
         }
     }
 }

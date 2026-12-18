@@ -330,7 +330,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Resource_Icon_Slot11
+      name: GoldOre_Icon
       rect:
         serializedVersion: 2
         x: 768
@@ -352,7 +352,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Resource_Icon_Slot12
+      name: Diamond_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -479,14 +479,14 @@ TextureImporter:
     nameFileIdTable:
       Berry_Icon: -2132018790
       CookedMeat_Icon: 1425448261
+      Diamond_Icon: -1198781535
       Dirt_Icon: -724094166
+      GoldOre_Icon: 93287081
       Grass_Icon: -1501257001
-      Mushroom_Icon: 38323398
       IronIngot_Icon: -1134669434
       IronOre_Icon: -63505906
+      Mushroom_Icon: 38323398
       RawMeat_Icon: 597171210
-      Resource_Icon_Slot11: 93287081
-      Resource_Icon_Slot12: -1198781535
       Resource_Icon_Slot14: 1633050589
       Resource_Icon_Slot15: -136511233
       Resource_Icon_Slot16: 1889336526

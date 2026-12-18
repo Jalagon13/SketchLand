@@ -117,9 +117,37 @@ MonoBehaviour:
         RunStep: 1
         _oreConfigs:
         - OreTile: {fileID: 11400000, guid: 2b58cfe69bd5e4f60b5f4c566d0e67a9, type: 2}
+          Zone: {fileID: 0}
           StartingDepth: 3
           ChunkSize: 25
-          VeinsPerChunk: 3
+          VeinsPerChunk: 2.025
+          VeinMinDistance: 6
+          MaxAttemptsPerVein: 15
+          MinVeinSize: 5
+          MaxVeinSize: 10
+        - OreTile: {fileID: 11400000, guid: bfb5d2ed56d834cbbace38fbd71f42cf, type: 2}
+          Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
+          StartingDepth: 3
+          ChunkSize: 25
+          VeinsPerChunk: 0.9
+          VeinMinDistance: 6
+          MaxAttemptsPerVein: 15
+          MinVeinSize: 4
+          MaxVeinSize: 9
+        - OreTile: {fileID: 11400000, guid: bfb5d2ed56d834cbbace38fbd71f42cf, type: 2}
+          Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
+          StartingDepth: 3
+          ChunkSize: 25
+          VeinsPerChunk: 1.08
+          VeinMinDistance: 6
+          MaxAttemptsPerVein: 15
+          MinVeinSize: 4
+          MaxVeinSize: 9
+        - OreTile: {fileID: 11400000, guid: 4e2bfbab14d094112b62e2e38ba57c5f, type: 2}
+          Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
+          StartingDepth: 3
+          ChunkSize: 25
+          VeinsPerChunk: 1.1475
           VeinMinDistance: 6
           MaxAttemptsPerVein: 15
           MinVeinSize: 4
