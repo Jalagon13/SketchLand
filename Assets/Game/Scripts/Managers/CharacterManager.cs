@@ -74,8 +74,21 @@ namespace SketchLand
             if (WorldManager.Instance == null || !WorldManager.Instance.IsWorldReady
                 || NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
                 return;
-            if (_cursorSpawnCharacter == null || _cursorSpawnCharacter.CharacterPrefab == null)
+            if (_cursorSpawnCharacter == null) return;
+
+            var prefab = _cursorSpawnCharacter.CharacterPrefab;
+            if (prefab == null)
+            {
+                // After a prefab reimport the managed component can be stale even
+                // though the serialized reference still points to the live asset.
+                using var data = new UnityEditor.SerializedObject(_cursorSpawnCharacter);
+                prefab = data.FindProperty("<CharacterPrefab>k__BackingField")?.objectReferenceValue as ServerCharacter;
+            }
+            if (prefab == null)
+            {
+                Debug.LogWarning($"Cannot spawn {_cursorSpawnCharacter.name}: missing character prefab.", _cursorSpawnCharacter);
                 return;
+            }
 
             var player = Player.Instance != null ? Player.Instance.Character : null;
             var camera = Camera.main;
@@ -84,7 +97,8 @@ namespace SketchLand
             if (owner == null) return;
 
             Vector2 position = camera.ScreenToWorldPoint(mouse.position.ReadValue());
-            TrySpawnCharacter(owner, _cursorSpawnCharacter.CharacterPrefab, position, out _);
+            // Manual spawns skip population limits but still use normal lifetime tracking.
+            SpawnCharacter(owner, prefab, position, out _);
         }
 #endif
         
@@ -203,6 +217,12 @@ namespace SketchLand
             if (owner == null || prefab == null || !owner.CanSpawnCharacter(prefab.Data))
                 return false;
 
+            return SpawnCharacter(owner, prefab, spawnPosition, out spawnedCharacter);
+        }
+
+        private bool SpawnCharacter(CharacterSpawner owner, ServerCharacter prefab, Vector2 spawnPosition, out ServerCharacter spawnedCharacter)
+        {
+            spawnedCharacter = null;
             // Instantiate the prefab on the server
             ServerCharacter character = Instantiate(prefab, spawnPosition, Quaternion.identity);
 

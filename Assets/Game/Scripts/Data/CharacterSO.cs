@@ -23,6 +23,8 @@ namespace SketchLand
         [field: SerializeField] public float BaseTurnSharpness { get; private set; }
         [field: SerializeField] public bool CanBeKnockedBacked { get; private set; } = true;
         [field: SerializeField] public bool CanDie { get; private set; } = true;
+        [field: SerializeField, Tooltip("Disable for characters immune to lava contact damage.")]
+        public bool TakesLavaDamage { get; private set; } = true;
         [field: SerializeField] public bool CanDamagePlayerOnTouch { get; private set; }
         [field: SerializeField] public ServerCharacter CharacterPrefab { get; private set; }
 

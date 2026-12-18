@@ -37,8 +37,6 @@ namespace SketchLand
         public LiquidDefinitionSO Liquid { get; private set; }
         internal float LiquidMovementMultiplier => 0.5f * (Liquid != null ? Liquid.HorizontalSpeed : 1f);
 
-        [SerializeField, Tooltip("Disable for characters immune to lava contact damage.")]
-        private bool _takesLavaDamage = true;
         private float _nextLiquidDamage;
 
         protected override bool CollidesWithLadderTops => RootState?.CanStandOnLadderTop == true;
@@ -55,15 +53,19 @@ namespace SketchLand
         // Inspector knockback values are fractions of this maximum (0..1).
         private const float MaxKnockbackSpeed = 40f;
 
-        // Shared by every character. Duration uses normalized strength after resistance,
-        // so tuning MaxKnockbackSpeed changes velocity without changing duration.
-        private const float MinKnockbackDuration = 0.15f;
-        private const float MaxKnockbackDuration = 0.5f;
+        private const float MinKnockbackDuration = 0.25f;
+        private const float MaxKnockbackDuration = 1.30f;
         private const float HorizontalKnockbackRatio = 0.55f;
         private const float UpwardKnockbackRatio = 0.45f;
         private const float KnockbackDirectionEpsilon = 0.001f;
 
         private float _knockbackTimer;
+        private float _knockbackDuration;
+        private Vector2 _knockbackVelocity;
+        private Vector2 _steeringVelocity;
+        internal float MovementInfluence => IsKnockedBack
+            ? Mathf.SmoothStep(0f, 1f, 1f - _knockbackTimer / _knockbackDuration)
+            : 1f;
         private float? _facingOverride;
         private CharacterFallDamage _fallDamage;
 
@@ -160,7 +162,7 @@ namespace SketchLand
             SampleLiquid(world);
             if (world == null || !world.IsWorldReady) return;
             if (IsServer && IsSpawned && Liquid != null && Liquid.ContactDamage > 0 &&
-                (ContactLiquid != LiquidType.Lava || _takesLavaDamage) &&
+                (ContactLiquid != LiquidType.Lava || Data.TakesLavaDamage) &&
                 Health.CurrentLifeState.Value != LifeState.Dead && Time.fixedTime >= _nextLiquidDamage)
             {
                 _nextLiquidDamage = Time.fixedTime + Liquid.DamageInterval;
@@ -172,7 +174,24 @@ namespace SketchLand
             if (!IsKnockedBack)
                 SetFacing(DesiredDirection.x);
 
+            // Let acceleration and steering advance independently of the hit impulse.
+            // Ground characters integrate the actual launch height and gravity just once.
+            bool recovering = IsKnockedBack;
+            if (recovering)
+            {
+                Velocity.x = _steeringVelocity.x;
+                if (RootState.SteersVertically) Velocity.y = _steeringVelocity.y;
+            }
+
             Machine.FixedTick(fixedDeltaTime);
+            if (recovering && IsKnockedBack)
+            {
+                _steeringVelocity = Velocity;
+                if (!RootState.SteersVertically) _knockbackVelocity.y = Velocity.y;
+                Velocity = Vector2.Lerp(_knockbackVelocity, _steeringVelocity, MovementInfluence);
+            }
+
+
             // Apply resistance to this step only. AI steering and hop velocities
             // must not be multiplied again on each subsequent physics tick.
             Vector2 incomingVelocity = Velocity;
@@ -194,6 +213,7 @@ namespace SketchLand
             if (!IsInLiquid && CollisionResult.TouchingBottom && transform.position.y < previousY)
                 SampleLiquid(world);
             UpdateFallDamage(previousY, incomingVelocity.y);
+            Vector2 beforeCollision = Velocity;
             RootState?.OnTileCollision(CollisionResult, incomingVelocity);
 
             // Grid physics resolves position; discard momentum into the surfaces it hit.
@@ -203,8 +223,15 @@ namespace SketchLand
             if ((CollisionResult.TouchingBottom && Velocity.y < 0f) || (CollisionResult.TouchingTop && Velocity.y > 0f))
                 Velocity.y = 0f;
 
-            // Keep the final knockback tick intact. Movement resumes next tick from this velocity.
-            _knockbackTimer = Mathf.Max(0f, _knockbackTimer - fixedDeltaTime);
+            if (IsKnockedBack)
+            {
+                // A stopped or reflected component replaces both inputs to the next blend.
+                if (Velocity.x != beforeCollision.x)
+                    _knockbackVelocity.x = _steeringVelocity.x = Velocity.x;
+                if (Velocity.y != beforeCollision.y)
+                    _knockbackVelocity.y = _steeringVelocity.y = Velocity.y;
+                _knockbackTimer = Mathf.Max(0f, _knockbackTimer - fixedDeltaTime);
+            }
         }
 
         public void ResetFallTracking() => _fallDamage = null;
@@ -242,7 +269,15 @@ namespace SketchLand
             if (target.Health.CurrentLifeState.Value != LifeState.Alive) return;
             
             var receiver = target.DamageReceiver;
-            var hitData = new SyncHitData(_data.BaseDamage, _data.KnockbackForce, transform.position);
+            Vector2 source = transform.position;
+            if (BodySegments != null)
+            {
+                Vector2 position = target.transform.position;
+                foreach (var segment in BodySegments)
+                    if ((segment.Center - position).sqrMagnitude < (source - position).sqrMagnitude)
+                        source = segment.Center;
+            }
+            var hitData = new SyncHitData(_data.BaseDamage, _data.KnockbackForce, source);
             
             if (receiver.ReceiveHit(hitData))
                 RootState?.OnContactDamageDealt(target);
@@ -280,8 +315,6 @@ namespace SketchLand
 
         public void UpdateHorizontalMovement(float targetSpeed, float fixedDeltaTime)
         {
-            if (IsKnockedBack) return;
-
             float acceleration = Mathf.Max(1f, Mathf.Max(Data.BaseSpeed, Mathf.Abs(targetSpeed))) * Data.BaseTurnSharpness;
             Velocity.x = Mathf.MoveTowards(Velocity.x, targetSpeed, acceleration * fixedDeltaTime);
         }
@@ -295,7 +328,7 @@ namespace SketchLand
         {
             if (!Data.CanBeKnockedBacked || Health.CurrentLifeState.Value == LifeState.Dead) return;
 
-            float strength = Mathf.Clamp01(force) * (1f - Mathf.Clamp01(Data.BaseKbResist));
+            float strength = EffectiveKnockbackStrength(force);
             if (strength <= 0f) return;
 
             float horizontalDistance = transform.position.x - sourcePosition.x;
@@ -303,15 +336,22 @@ namespace SketchLand
                 ? (Random.value < 0.5f ? -1f : 1f)
                 : Mathf.Sign(horizontalDistance);
 
-            Velocity = CalculateKnockbackVelocity(force, sourcePosition, direction);
-            _knockbackTimer = Mathf.Lerp(MinKnockbackDuration, MaxKnockbackDuration, strength);
+            if (!IsKnockedBack) _steeringVelocity = Velocity;
+            Velocity = _knockbackVelocity = CalculateKnockbackVelocity(force, sourcePosition, direction);
+            // A square-root curve keeps a one-third-strength hit near 0.85 seconds.
+            _knockbackDuration = Mathf.Lerp(MinKnockbackDuration, MaxKnockbackDuration, Mathf.Sqrt(strength));
+            _knockbackTimer = _knockbackDuration;
+            RootState?.OnKnockbackApplied(Velocity);
         }
+
+        private float EffectiveKnockbackStrength(float force) =>
+            Mathf.Clamp01(force) * (1f - Mathf.Clamp01(Data.BaseKbResist));
 
         // Also used to give a visual corpse the killing hit's impulse without moving a dead Entity.
         public Vector2 CalculateKnockbackVelocity(float force, Vector2 sourcePosition, float fallbackDirection)
         {
             if (!Data.CanBeKnockedBacked) return Vector2.zero;
-            float strength = Mathf.Clamp01(force) * (1f - Mathf.Clamp01(Data.BaseKbResist));
+            float strength = EffectiveKnockbackStrength(force);
             float distance = transform.position.x - sourcePosition.x;
             float direction = Mathf.Abs(distance) <= KnockbackDirectionEpsilon ? fallbackDirection : Mathf.Sign(distance);
             float speed = strength * MaxKnockbackSpeed;

@@ -465,20 +465,18 @@ namespace SketchLand
 
         private static bool Overlaps(Entity first, Entity second)
         {
-            Vector2 firstHalfSize = first.ColliderSize * 0.5f;
-            Vector2 secondHalfSize = second.ColliderSize * 0.5f;
-            Vector2 firstPosition = first.transform.position;
-            Vector2 secondPosition = second.transform.position;
-
-            return IsOverlapping(
-                firstPosition.x - firstHalfSize.x,
-                firstPosition.x + firstHalfSize.x,
-                firstPosition.y - firstHalfSize.y,
-                firstPosition.y + firstHalfSize.y,
-                secondPosition.x - secondHalfSize.x,
-                secondPosition.x + secondHalfSize.x,
-                secondPosition.y - secondHalfSize.y,
-                secondPosition.y + secondHalfSize.y);
+            // Return on the first contact so piercing projectiles and touch damage
+            // still see one entity even when multiple segments overlap.
+            for (int i = 0; i < first.HitboxCount; i++)
+            {
+                var a = first.Hitbox(i);
+                for (int j = 0; j < second.HitboxCount; j++)
+                {
+                    var b = second.Hitbox(j);
+                    if (IsOverlapping(a.Center, a.Size, b.Center, b.Size)) return true;
+                }
+            }
+            return false;
         }
 
         // Pure mathematical evaluation: checks if two rectangular boundary definitions intersect

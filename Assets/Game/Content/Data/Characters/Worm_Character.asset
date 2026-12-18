@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1789cce2ee3144d3f896586a04761dd0, type: 3}
+  m_Name: Worm_Character
+  m_EditorClassIdentifier: Assembly-CSharp::OceanGame.CharacterSO
+  <BodyColliderSize>k__BackingField: {x: 0.75, y: 0.75}
+  <BaseMaxHealth>k__BackingField: 40
+  <BaseDefense>k__BackingField: 3
+  <BaseDamage>k__BackingField: 8
+  <KnockbackForce>k__BackingField: 0.15
+  <BaseKbResist>k__BackingField: 0.1
+  <BaseSpeed>k__BackingField: 3.096
+  <BaseIFrameDuration>k__BackingField: 0.17
+  <BaseTurnSharpness>k__BackingField: 12
+  <CanBeKnockedBacked>k__BackingField: 1
+  <CanDie>k__BackingField: 1
+  <TakesLavaDamage>k__BackingField: 1
+  <CanDamagePlayerOnTouch>k__BackingField: 1
+  <CharacterPrefab>k__BackingField: {fileID: 3528014715371368940, guid: 32fe8717a54f543cdac28b240524aee4, type: 3}
+  <CanTakeFallDamage>k__BackingField: 0
+  <FallDamageThreshold>k__BackingField: 5
+  <DamagePerExtraTile>k__BackingField: 2
+  <SpawnCost>k__BackingField: 1
+  EnableNaturalSpawning: 0
+  SpawnRules: []
+  RootState:
+    rid: 5575534806676537511
+  <CharacterDamagedSFX>k__BackingField:
+    Guid:
+      Data1: -1489350017
+      Data2: 1203981027
+      Data3: 1870255023
+      Data4: -422337342
+    Path: event:/Character/DeepOneDamagedSFX
+  <CharacterDeathSFX>k__BackingField:
+    Guid:
+      Data1: -1325172787
+      Data2: 1191774288
+      Data3: -2133570171
+      Data4: -1438792589
+    Path: event:/Character/DeepOneDeathSFX
+  _minSketchNotes: 1
+  _maxSketchNotes: 3
+  LootDrops: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 5575534806676537511
+      type: {class: WormRootState, ns: SketchLand, asm: Assembly-CSharp}
+      data:
+        _passDistance: 3.4
+        _turnCooldown: 0.6
+        _hopInterval: 2.94
+        _hopHeight: 1.28
+        _vaultHeight: 2.42
+        _vaultThreshold: 0.8
+        _jumpTempo: 0.86
+        _obstacleLookAhead: 0.18
+        _stuckTimeout: 3
+        _progressDistance: 0.3
+        _arrivalDistance: 1.2
+        _wanderDuration: {x: 2, y: 4}
+        _wanderTurnInterval: {x: 1, y: 2}
+        _wanderHopDelay: {x: 0.3, y: 1.4}
+        _speedResponse: 10
+        _spacingResponse: 2
+        _maxCompression: 0.7

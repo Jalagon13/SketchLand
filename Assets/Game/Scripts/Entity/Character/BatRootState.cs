@@ -7,16 +7,13 @@ namespace SketchLand
     [Serializable]
     public class BatRootState : CharacterRootState
     {
+        public override bool SteersVertically => true;
         public override bool CanFollowGround => false;
 
         [Header("Pursue Flight")]
         [SerializeField] private Vector2 _circlingHeight = new(5f, 8f);
         [SerializeField] private Vector2 _circlingHorizontalRange = new(4f, 6f);
         [SerializeField] private float _velocitySteering = 3f;
-
-        [Header("Knockback Recovery")]
-        [SerializeField, Tooltip("How quickly hit velocity blends back toward intended flight during knockback. Independent of normal flight steering; higher values recover faster.")]
-        private float _knockbackRecoverySteering = 10f;
 
         [Header("Swoop")]
         [SerializeField] private Vector2 _swoopInterval = new(5f, 8f);
@@ -136,15 +133,7 @@ namespace SketchLand
         public void Steer(Vector2 desiredVelocity, float deltaTime)
         {
             if (!_ctx.IsServer || _ctx.Health.CurrentLifeState.Value == LifeState.Dead) return;
-            if (_ctx.IsKnockedBack)
-            {
-                // Keep the full hit impulse, then ease toward flight without gravity,
-                // a flight-speed clamp, or the tile-bounce recovery ramp.
-                float blend = 1f - Mathf.Exp(-Mathf.Max(0f, Settings._knockbackRecoverySteering) * deltaTime);
-                _ctx.Velocity = Vector2.Lerp(_ctx.Velocity, desiredVelocity, blend);
-            }
-            else
-                _ctx.Velocity = _movement.Steer(_ctx.Velocity, desiredVelocity, Settings._velocitySteering, deltaTime);
+            _ctx.Velocity = _movement.Steer(_ctx.Velocity, desiredVelocity, Settings._velocitySteering, deltaTime);
             _ctx.DesiredDirection = _ctx.Velocity.normalized;
         }
 

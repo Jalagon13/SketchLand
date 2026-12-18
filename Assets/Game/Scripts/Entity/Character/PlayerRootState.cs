@@ -474,6 +474,7 @@ namespace SketchLand
                 _coyoteTimer = 0f;
                 _coyoteJumpRequested = false;
                 _jumpBufferTimer = 0f;
+                ((PlayerRootState)Parent).MoveHorizontal(_ctx.DesiredDirection.x, fixedDeltaTime);
                 _ctx.ApplyGravity(fixedDeltaTime);
                 return;
             }
@@ -645,9 +646,6 @@ namespace SketchLand
 
         protected override void OnFixedUpdate(float fixedDeltaTime)
         {
-            if (_ctx.IsKnockedBack)
-                return;
-
             var root = (PlayerRootState)Parent.Parent;
             root.MoveHorizontal(root.GroundHorizontalInput, fixedDeltaTime);
 
@@ -684,9 +682,6 @@ namespace SketchLand
 
         protected override void OnFixedUpdate(float fixedDeltaTime)
         {
-            if (_ctx.IsKnockedBack)
-                return;
-
             var root = (PlayerRootState)Parent.Parent;
             root.MoveHorizontal(root.GroundHorizontalInput, fixedDeltaTime);
         }

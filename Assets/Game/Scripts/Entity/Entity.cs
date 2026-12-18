@@ -16,6 +16,12 @@ namespace SketchLand
         [HideInInspector] public Vector2 Velocity;
         [HideInInspector] public Vector2 ColliderSize;
         
+        // Extra combat boxes belong to the same target. Only the primary box drives movement.
+        internal (Vector2 Center, Vector2 Size)[] BodySegments { get; set; }
+        internal int HitboxCount => 1 + (BodySegments?.Length ?? 0);
+        internal (Vector2 Center, Vector2 Size) Hitbox(int index) =>
+            index == 0 ? ((Vector2)transform.position, ColliderSize) : BodySegments[index - 1];
+
         public GridPhysics.CollisionResult CollisionResult { get; private set; }
         protected virtual bool CollidesWithLadderTops => false;
         protected virtual bool CollidesWithPlatforms => false;

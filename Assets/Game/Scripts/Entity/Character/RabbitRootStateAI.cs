@@ -56,6 +56,7 @@ namespace SketchLand
 
             if (_ctx.IsKnockedBack)
             {
+                _ctx.Velocity.x = 0f;
                 _hopsRemaining = 0;
                 _hopHorizontalSpeed = 0f;
             }

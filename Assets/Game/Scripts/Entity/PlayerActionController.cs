@@ -333,20 +333,27 @@ namespace SketchLand
             var terrain = WorldManager.Instance.FgGrid;
             Vector2 lineOfSightOrigin = ProjectileOrigin;
             // Snapshot targets before dealing damage, which can despawn entities.
-            var targets = new List<ServerCharacter>(MaxStrikeTargets);
+            var targets = new List<(ServerCharacter Enemy, int Box)>(MaxStrikeTargets);
             var entities = EntityManager.Instance.Entities;
             for (int i = entities.Count - 1; i >= 0 && targets.Count < MaxStrikeTargets; i--)
                 if (entities[i] is ServerCharacter enemy && enemy != _character
                     && enemy.gameObject.activeInHierarchy && enemy.DamageReceiver != null && enemy.Health != null
-                    && enemy.Health.CurrentLifeState.Value == LifeState.Alive
-                    && zone.Intersects(enemy.transform.position, enemy.ColliderSize)
-                    && terrain.HasLineOfSight(lineOfSightOrigin, enemy.transform.position))
-                    targets.Add(enemy);
+                    && enemy.Health.CurrentLifeState.Value == LifeState.Alive)
+                {
+                    for (int box = 0; box < enemy.HitboxCount; box++)
+                    {
+                        var part = enemy.Hitbox(box);
+                        if (!zone.Intersects(part.Center, part.Size)
+                            || !terrain.HasLineOfSight(lineOfSightOrigin, part.Center)) continue;
+                        targets.Add((enemy, box));
+                        break;
+                    }
+                }
 
             if (targets.Count > 0) StartCoroutine(ApplyStrikeHits(targets, hit, terrain, lineOfSightOrigin));
         }
 
-        private IEnumerator ApplyStrikeHits(List<ServerCharacter> targets, SyncHitData hit,
+        private IEnumerator ApplyStrikeHits(List<(ServerCharacter Enemy, int Box)> targets, SyncHitData hit,
             TileGrid terrain, Vector2 lineOfSightOrigin)
         {
             var delay = new WaitForSeconds(StrikeHitDelay);
@@ -355,9 +362,9 @@ namespace SketchLand
                 if (i > 0) yield return delay;
                 if (!CanAct) yield break;
 
-                var target = targets[i];
+                var (target, box) = targets[i];
                 if (target != null && target.gameObject.activeInHierarchy && target.DamageReceiver != null
-                    && terrain.HasLineOfSight(lineOfSightOrigin, target.transform.position))
+                    && box < target.HitboxCount && terrain.HasLineOfSight(lineOfSightOrigin, target.Hitbox(box).Center))
                     target.DamageReceiver.ReceiveHit(hit);
             }
         }

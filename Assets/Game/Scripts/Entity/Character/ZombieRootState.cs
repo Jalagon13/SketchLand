@@ -170,8 +170,6 @@ namespace SketchLand
 
         public void UpdateHorizontalMovement(float fixedDeltaTime, float speedMultiplier = 1f)
         {
-            if (_ctx.IsKnockedBack) return;
-
             var currentSpeed = _ctx.Data.BaseSpeed * speedMultiplier;
             _ctx.UpdateHorizontalMovement(_ctx.DesiredDirection.x * currentSpeed, fixedDeltaTime);
 
@@ -210,13 +208,6 @@ namespace SketchLand
                 return;
             }
 
-            if (_ctx.IsKnockedBack)
-            {
-                _stuckTimer = 0f;
-                _progressX = _ctx.transform.position.x;
-                return;
-            }
-
             if (!IsPursuing)
             {
                 _retryTimer -= deltaTime;
@@ -247,7 +238,7 @@ namespace SketchLand
             _ctx.DesiredDirection = Mathf.Abs(distance) > 0.1f ? Vector2.right * Mathf.Sign(distance) : Vector2.zero;
             float direction = _ctx.DesiredDirection.x;
             // Measure horizontal travel, so jumping in place cannot reset the stuck timer.
-            if (direction == 0f || direction != _pursuitDirection
+            if (_ctx.IsKnockedBack || direction == 0f || direction != _pursuitDirection
                 || (_ctx.transform.position.x - _progressX) * direction >= 0.1f)
             {
                 _stuckTimer = 0f;

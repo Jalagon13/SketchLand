@@ -7,6 +7,7 @@ namespace SketchLand
     {
         protected ServerCharacter _ctx;
 
+        public virtual bool SteersVertically => false;
         public virtual bool CanFollowGround => true;
         public virtual bool CanStandOnLadderTop => false;
         public virtual bool CollidesWithPlatforms => false;
@@ -44,6 +45,8 @@ namespace SketchLand
         public virtual void OnContactDamageDealt(ServerCharacter target) { }
 
         public virtual void OnDamageReceived() { }
+
+        public virtual void OnKnockbackApplied(UnityEngine.Vector2 impulse) { }
 
         protected void PlayDamageAnimation(int stateHash)
         {

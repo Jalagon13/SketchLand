@@ -6,6 +6,7 @@ namespace SketchLand
     [Serializable]
     public class FlyRootState : CharacterRootState
     {
+        public override bool SteersVertically => true;
         public override bool CanFollowGround => false;
 
         [SerializeField, Range(0f, 1f), Tooltip("Fraction of speed the fly keeps after bouncing off a tile.")]
@@ -44,11 +45,8 @@ namespace SketchLand
             }
 
             _movement.Tick(deltaTime);
-            if (!_ctx.IsKnockedBack)
-            {
-                Vector2 desiredVelocity = GetPursuitDirection(deltaTime) * _ctx.Stats.MoveSpeed.GetFloatValue();
-                _ctx.Velocity = _movement.Steer(_ctx.Velocity, desiredVelocity, _ctx.Data.BaseTurnSharpness, deltaTime);
-            }
+            Vector2 desiredVelocity = GetPursuitDirection(deltaTime) * _ctx.Stats.MoveSpeed.GetFloatValue();
+            _ctx.Velocity = _movement.Steer(_ctx.Velocity, desiredVelocity, _ctx.Data.BaseTurnSharpness, deltaTime);
 
             _ctx.DesiredDirection = _ctx.Velocity.normalized;
         }
