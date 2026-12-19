@@ -29,9 +29,19 @@ MonoBehaviour:
   <CanTakeFallDamage>k__BackingField: 0
   <FallDamageThreshold>k__BackingField: 5
   <DamagePerExtraTile>k__BackingField: 2
-  <SpawnCost>k__BackingField: 1
-  EnableNaturalSpawning: 0
-  SpawnRules: []
+  <SpawnCost>k__BackingField: 1.5
+  EnableNaturalSpawning: 1
+  SpawnRules:
+  - Name: Underground All
+    Enabled: 1
+    Zones:
+    - {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
+    - {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
+    Phases: 15
+    Weight: 45
+    Location: 0
+    RequireOpenBackground: 0
+    RequireSkyAccess: 0
   RootState:
     rid: 5575534806676537511
   <CharacterDamagedSFX>k__BackingField:

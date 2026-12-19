@@ -17,8 +17,8 @@ MonoBehaviour:
   EnableSpawning: 1
   SeparateNightSettings: 0
   Daytime:
-    MaxSpawnCost: 8
-    SpawnChancePerSecond: 0.16743362
+    MaxSpawnCost: 10
+    SpawnChancePerSecond: 0.2
   Nighttime:
     MaxSpawnCost: 6
     SpawnChancePerSecond: 0.02
