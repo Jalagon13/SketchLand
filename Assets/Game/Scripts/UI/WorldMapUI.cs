@@ -217,14 +217,6 @@ namespace SketchLand
             Vector2Int cell = Vector2Int.FloorToInt((pointer - _origin) / _zoom);
             bool overWorld = overViewport && _world.FgGrid.IsInBounds(cell.x, cell.y);
             _coordinates.text = overWorld ? $"Tile  {cell.x}, {cell.y}" : "Tile  —";
-#if UNITY_EDITOR
-            if (IsLocalHost() && overWorld && mouse.rightButton.wasPressedThisFrame)
-            {
-                _status.text = Player.Instance.TryDebugTeleport(cell)
-                    ? $"Teleported to {cell.x}, {cell.y}."
-                    : "Teleport needs a living player and a clear destination.";
-            }
-#endif
         }
 
         private void UpdatePlayerMarker()
@@ -334,8 +326,7 @@ namespace SketchLand
                 MakeButton(panel, "Generate From Seed", 358f, GenerateFromSeed);
                 MakeButton(panel, "Generate Random World", 398f,
                     () => BeginRegeneration(UnityEngine.Random.Range(0, int.MaxValue)));
-                MakeLabel(Row(panel, "Teleport", 452f, 26f), "Right-click to teleport", 16f, Color.white);
-                _status = MakeLabel(Row(panel, "Status", 486f, 58f), "", 16f, SecondaryText);
+                _status = MakeLabel(Row(panel, "Status", 442f, 58f), "", 16f, SecondaryText);
                 _status.textWrappingMode = TextWrappingModes.Normal;
                 _status.alignment = TextAlignmentOptions.TopLeft;
             }

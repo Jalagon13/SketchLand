@@ -79,29 +79,7 @@ namespace SketchLand
             MouseOverUI = EventSystem.current.IsPointerOverGameObject();
             MouseWorldPosition = ReadMouseWorldPosition();
             MouseWorldTilePosition = new(Mathf.FloorToInt(MouseWorldPosition.x), Mathf.FloorToInt(MouseWorldPosition.y));
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            HandleDebugInput();
-#endif
         }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private void HandleDebugInput()
-        {
-            var keyboard = Keyboard.current;
-            if (!MouseOverUI && keyboard != null && Time.timeScale > 0f && !GameInput.Instance.IsGameplayInputBlocked)
-            {
-                bool add = keyboard.tKey.wasPressedThisFrame || keyboard.tKey.isPressed;
-                bool remove = keyboard.yKey.wasPressedThisFrame || keyboard.yKey.isPressed;
-                if (add || remove)
-                    Liquids.SetAmount(keyboard.shiftKey.isPressed ? LiquidType.Water : LiquidType.Lava,
-                        MouseWorldTilePosition.x, MouseWorldTilePosition.y, add ? LiquidGrid.Capacity : 0);
-
-                if (keyboard.hKey.wasPressedThisFrame && Player.Instance != null &&
-                    !Player.Instance.TryDebugTeleport(MouseWorldPosition))
-                    Player.Instance.TryDebugTeleport(MouseWorldTilePosition);
-            }
-        }
-#endif
 
         internal static Vector2 ReadMouseWorldPosition() =>
             Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());

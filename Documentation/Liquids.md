@@ -2,7 +2,7 @@
 
 The WORLD object's World Manager owns the water grid. Its inline Water settings control tick interval (seconds), maximum updates per tick, map color and tint. The default interval is 0.06 seconds with a budget of 512 updates. ForestPoolGenStep in DefaultWorldPreset controls initial pool placement. Each generated water cell starts full.
 
-In the Editor or a development build, hold T to fill the cell under the cursor, hold Y to empty it, or press H to teleport. Hold Space to rise in water.
+Hold Space to rise in water.
 
 ## Extending the simulation
 

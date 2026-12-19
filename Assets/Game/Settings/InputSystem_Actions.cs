@@ -399,7 +399,7 @@ namespace SketchLand
                 {
                     ""name"": """",
                     ""id"": ""c33309c8-f8cb-4484-9a27-9b95a331089b"",
-                    ""path"": ""<Keyboard>/r"",
+                    ""path"": ""<Keyboard>/leftCtrl"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
