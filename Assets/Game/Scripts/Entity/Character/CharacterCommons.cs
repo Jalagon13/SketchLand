@@ -54,14 +54,6 @@ namespace SketchLand
         public float Value;
     }
 
-    [Serializable]
-    public struct AccessoryStatModifier
-    {
-        public StatType TargetStat;
-        public StatModifierType ModifierType;
-        public float Value;
-    }
-
     public enum ProjectileFaction
     {
         Friendly, // Damages enemies / hostile NPCs

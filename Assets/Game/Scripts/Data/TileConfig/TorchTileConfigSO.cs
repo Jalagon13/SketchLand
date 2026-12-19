@@ -5,7 +5,7 @@ using UnityEngine.Tilemaps;
 namespace SketchLand
 {
     [CreateAssetMenu(fileName = "TC_Torch", menuName = "OceanGame/TileConfig/TorchTileConfigSO")]
-    public sealed class TorchTileConfigSO : SpriteTileConfigSO
+    public sealed class TorchTileConfigSO : ForageableTileConfigSO
     {
         public enum Attachment { None, Floor, LeftWall, RightWall, Background }
 

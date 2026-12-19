@@ -57,24 +57,6 @@ namespace SketchLand
             HandleArmorSlotLeftClick(armorType);
         }
 
-        // Accessories
-        public void HandleAccessorySlotLeftClick(int slotIndex)
-        {
-            var equip = Player.Instance.Equipment;
-            
-            HandleGenericEquipmentSlotClick(
-                equip.GetAccessorySlot(slotIndex),
-                item => item is AccessoryItemSO && !equip.IsAccessoryEquipped(item.GetId(), ignoreIndex: slotIndex),
-                itemId => equip.EquipAccessory(slotIndex, itemId),
-                () => equip.UnequipAccessory(slotIndex)
-            );
-        }
-
-        public void HandleAccessorySlotRightClick(int slotIndex)
-        {
-            HandleAccessorySlotLeftClick(slotIndex);
-        }
-
         // Generic slot handlers that work for Player, Chest, or any container
         public void HandleSlotLeftClick(InventorySlot slot, Action onSlotModified = null)
         {
