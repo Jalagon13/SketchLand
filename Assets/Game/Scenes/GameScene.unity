@@ -4949,6 +4949,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 685eb134a0261401b9a44ac8cda80980, type: 2}
   - {fileID: 11400000, guid: 83c28b123d753499f89d45d02a316b6a, type: 2}
   - {fileID: 11400000, guid: 95a54dd7c7c424ca39e0336419cea7c8, type: 2}
+  - {fileID: 11400000, guid: a974411efc48d4b0bb2a9b03157c47f9, type: 2}
   <SketchNote>k__BackingField: {fileID: 11400000, guid: 87aa951f862d34e86b9faf23ce3c3086, type: 2}
   _characters:
   - {fileID: 11400000, guid: 76fcdb0a11cdc4208923ac60fc98c916, type: 2}

@@ -377,7 +377,7 @@ namespace SketchLand
                 {
                     ""name"": """",
                     ""id"": ""22889212-add3-4cf2-a820-c12d0b1662b7"",
-                    ""path"": ""<Keyboard>/shift"",
+                    ""path"": ""<Keyboard>/leftCtrl"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
@@ -399,7 +399,7 @@ namespace SketchLand
                 {
                     ""name"": """",
                     ""id"": ""c33309c8-f8cb-4484-9a27-9b95a331089b"",
-                    ""path"": ""<Keyboard>/leftCtrl"",
+                    ""path"": ""<Keyboard>/shift"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
