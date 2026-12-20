@@ -17,7 +17,6 @@ namespace SketchLand
         private RecipeSO _recipe;
         private TooltipHover _hover;
 
-        private Func<bool> _canCraftHere;
         private Func<RecipeSO, RectTransform, bool> _requestCraft;
         private Coroutine _repeat;
 
@@ -42,7 +41,7 @@ namespace SketchLand
         }
 
         private bool TryCraft() => _craftButton.isActiveAndEnabled && _craftButton.IsInteractable()
-            && _canCraftHere?.Invoke() != false && _requestCraft(_recipe, _itemIcon.rectTransform);
+            && _requestCraft(_recipe, _itemIcon.rectTransform);
 
         private IEnumerator RepeatCraft()
         {
@@ -68,13 +67,12 @@ namespace SketchLand
                 InventoryManager.Instance.OnPlayerInventoryChanged -= RefreshUI;
         }
 
-        public void Initialize(RecipeSO recipe, Func<bool> canCraftHere, Func<RecipeSO, RectTransform, bool> requestCraft)
+        public void Initialize(RecipeSO recipe, Func<RecipeSO, RectTransform, bool> requestCraft)
         {
             _recipe = recipe;
 
             InventoryManager.Instance.OnPlayerInventoryChanged += RefreshUI;
 
-            _canCraftHere = canCraftHere;
             _requestCraft = requestCraft;
 
             _itemIcon.sprite = recipe.OutputItem.DisplayIcon;

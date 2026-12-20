@@ -14,10 +14,16 @@ namespace SketchLand
         [SerializeField] private Transform _inventoryUI;
         [SerializeField] private Image _hotbarSelectionImage;
         
-        [SerializeField] private InventoryCraftingUI _craftingUI;
+        [SerializeField] private RectTransform _craftingArea;
+        [SerializeField] private InventoryCraftingUI _handsPrefab;
+        [SerializeField] private List<RecipeSO> _handRecipes;
 
         private const float CraftFlightDuration = 0.2f;
 
+        private CrafterIB _crafter;
+        private Vector2Int _crafterCell;
+        private InventoryCraftingUI _handsMenu;
+        private InventoryCraftingUI _stationMenu;
         private ChestManager _chests;
         private InventorySlotUI[] _playerSlots;
         private CursorSlotUI _cursorSlot;
@@ -25,6 +31,7 @@ namespace SketchLand
         private IEnumerator Start()
         {
             InventoryInputManager.Instance.OnInventoryOpenChanged += ToggleInventoryUI;
+            InventoryInputManager.Instance.OnCrafterInteract += ShowStationMenu;
             InventoryInputManager.Instance.OnActiveHotbarIndexChanged += UpdateHotbarUI;
             _chests = WorldManager.Instance.Chests;
             _chests.OnChestOpened += OnChestOpened;
@@ -32,6 +39,8 @@ namespace SketchLand
 
             CloseInventoryUI();
             InitializeSlots();
+            _handsMenu = Instantiate(_handsPrefab, _craftingArea);
+            _handsMenu.Initialize("Hands", _handRecipes, this);
             _cursorSlot = GetComponentInChildren<CursorSlotUI>();
             
             yield return null;
@@ -42,6 +51,7 @@ namespace SketchLand
         private void OnDestroy()
         {
             InventoryInputManager.Instance.OnInventoryOpenChanged -= ToggleInventoryUI;
+            InventoryInputManager.Instance.OnCrafterInteract -= ShowStationMenu;
             InventoryInputManager.Instance.OnActiveHotbarIndexChanged -= UpdateHotbarUI;
             if (_chests != null)
             {
@@ -67,6 +77,7 @@ namespace SketchLand
 
         internal bool RequestCraft(RecipeSO recipe, RectTransform source)
         {
+            if (_crafter != null && !_crafter.CanUse(_crafterCell)) return false;
             if (!InventoryManager.Instance.TryCraftRecipe(recipe, out var destinations)) return false;
 
             ShowInventoryDelivery(source, destinations.Select(delivery => (recipe.OutputItem.DisplayIcon, delivery.Slot)));
@@ -122,14 +133,45 @@ namespace SketchLand
             return index >= 0 ? _playerSlots[index].IconRect : _cursorSlot.IconRect;
         }
 
+        private void ShowStationMenu(CrafterIB crafter, Vector2Int cell)
+        {
+            _chests.CloseChest();
+            CloseStationMenu();
+            Tooltip.HideUI();
+            _handsMenu.gameObject.SetActive(false);
+
+            _crafter = crafter;
+            _crafterCell = cell;
+            _stationMenu = Instantiate(crafter.MenuPrefab, _craftingArea);
+            _stationMenu.Initialize(crafter.StationName, crafter.Recipes, this);
+        }
+
+        private void Update()
+        {
+            if (_crafter != null && !_crafter.CanUse(_crafterCell))
+                CloseStationMenu();
+        }
+
+        private void CloseStationMenu()
+        {
+            if (_crafter == null) return;
+            _crafter = null;
+            _stationMenu.gameObject.SetActive(false);
+            Destroy(_stationMenu.gameObject);
+            _stationMenu = null;
+            Tooltip.HideUI();
+            _handsMenu.gameObject.SetActive(true);
+        }
+
         private void OnChestOpened(ChestData data)
         {
-            _craftingUI.gameObject.SetActive(false);
+            CloseStationMenu();
+            _handsMenu.gameObject.SetActive(false);
         }
 
         private void OnChestClosed()
         {
-            _craftingUI.gameObject.SetActive(true);
+            _handsMenu.gameObject.SetActive(true);
         }
 
         private void UpdateHotbarUI(int activeHotbarIndex)
@@ -163,6 +205,7 @@ namespace SketchLand
         private void CloseInventoryUI()
         {
             _inventoryUI.gameObject.SetActive(false);
+            CloseStationMenu();
         }
     }
 }

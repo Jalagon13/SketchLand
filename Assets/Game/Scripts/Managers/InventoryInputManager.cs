@@ -11,6 +11,7 @@ namespace SketchLand
         public static InventoryInputManager Instance { get; private set; }
         
         public event Action<bool> OnInventoryOpenChanged;
+        public event Action<CrafterIB, Vector2Int> OnCrafterInteract;
         public event Action<int> OnActiveHotbarIndexChanged;
         
         public int ActiveHotbarIndex { get; private set; }
@@ -279,6 +280,12 @@ namespace SketchLand
             }
             
             return InventoryManager.Instance.PlayerInventory[ActiveHotbarIndex];
+        }
+
+        internal void OnInteractWithCrafter(CrafterIB crafter, Vector2Int cell)
+        {
+            if (!IsInventoryOpen) OnToggleInventory();
+            OnCrafterInteract?.Invoke(crafter, cell);
         }
 
         public void OnToggleInventory()
