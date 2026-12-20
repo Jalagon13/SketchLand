@@ -36,9 +36,9 @@ namespace SketchLand
             return Attachment.None;
         }
 
-        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position)
+        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
         {
-            return !IsMultiTile &&
+            return layer == WorldManager.LayerType.Foreground && !IsMultiTile &&
                    foreground.IsInBounds(position.x, position.y) &&
                    !foreground.GetTileData(position.x, position.y).HasTile &&
                    GetAttachment(foreground, background, position) != Attachment.None;

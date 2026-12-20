@@ -396,7 +396,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Resource_Icon_Slot14
+      name: WoodenPlanks_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -418,7 +418,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Resource_Icon_Slot15
+      name: WoodenWall_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -487,12 +487,12 @@ TextureImporter:
       IronOre_Icon: -63505906
       Mushroom_Icon: 38323398
       RawMeat_Icon: 597171210
-      Resource_Icon_Slot14: 1633050589
-      Resource_Icon_Slot15: -136511233
       Resource_Icon_Slot16: 1889336526
       SketchNote_Icon: 304760144
       Stone_Icon: 184825950
       Wood_Icon: -1327560853
+      WoodenPlanks_Icon: 1633050589
+      WoodenWall_Icon: -136511233
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -49,17 +49,17 @@ namespace SketchLand
             }
         }
 
-        public void StartPlacing(TileItemSO tileItem)
+        public void StartPlacing(TileItemSO tileItem, WorldManager.LayerType layer)
         {
             _isPlacing = true;
-            TryPerformPlace(tileItem); // Instantly attempt placement on first click
+            TryPerformPlace(tileItem, layer); // Instantly attempt placement on first click
         }
 
-        public void TickPlacing(TileItemSO tileItem)
+        public void TickPlacing(TileItemSO tileItem, WorldManager.LayerType layer)
         {
             if (!_isPlacing) return;
 
-            TryPerformPlace(tileItem);
+            TryPerformPlace(tileItem, layer);
         }
 
         public void StopPlacing()
@@ -70,6 +70,7 @@ namespace SketchLand
         internal void QuickPlaceTorch(TorchTileConfigSO torch, InventorySlot slot, Vector2 playerPosition, float range)
         {
             var world = WorldManager.Instance;
+            const WorldManager.LayerType layer = WorldManager.LayerType.Foreground;
             Vector2 cursor = WorldManager.MouseWorldPosition;
             Vector2 aim = cursor - playerPosition;
             Vector2Int cursorTile = WorldManager.MouseWorldTilePosition;
@@ -93,7 +94,7 @@ namespace SketchLand
 
                     float distanceSquared = (center - cursor).sqrMagnitude;
                     if (distanceSquared > bestDistanceSquared || (distanceSquared == bestDistanceSquared && tile != cursorTile)) continue;
-                    if (!CanPlaceAt(world, torch, tile)) continue;
+                    if (!CanPlaceAt(world, torch, tile, layer)) continue;
 
                     bestTile = tile;
                     bestDistanceSquared = distanceSquared;
@@ -101,10 +102,10 @@ namespace SketchLand
             }
 
             if (bestDistanceSquared < float.PositiveInfinity)
-                PlaceAt(world.FgGrid, torch, bestTile, playerPosition, slot);
+                PlaceAt(world.FgGrid, torch, bestTile, layer, playerPosition, slot);
         }
 
-        private bool TryPerformPlace(TileItemSO tileItem)
+        private bool TryPerformPlace(TileItemSO tileItem, WorldManager.LayerType layer)
         {
             if (tileItem == null || tileItem.PlaceTileDataSO == null) return false;
             if (Time.time < _nextPlaceTime) return false;
@@ -119,11 +120,12 @@ namespace SketchLand
 
             var world = WorldManager.Instance;
             var tileConfig = tileItem.PlaceTileDataSO;
-            if (!CanPlaceAt(world, tileConfig, mouseTilePos)) return false;
+            if (!CanPlaceAt(world, tileConfig, mouseTilePos, layer)) return false;
 
+            var targetGrid = world.GetGrid(layer);
             var slot = InventoryInputManager.Instance.GetActiveInvSlot();
-            if (!PlaceAt(world.FgGrid, tileConfig, mouseTilePos, playerPosition, slot)) return false;
-            if (tileConfig is ForageableTileConfigSO)
+            if (!PlaceAt(targetGrid, tileConfig, mouseTilePos, layer, playerPosition, slot)) return false;
+            if (layer == WorldManager.LayerType.Foreground && tileConfig is ForageableTileConfigSO)
                 InventoryInputManager.Instance.RecordPlantedCell(mouseTilePos);
 
             float interval = _placementsPerSecond > 0f ? 1f / _placementsPerSecond : 0.25f;
@@ -131,24 +133,25 @@ namespace SketchLand
             return true;
         }
 
-        private static bool CanPlaceAt(WorldManager world, TileConfigSO tileConfig, Vector2Int tile)
+        private static bool CanPlaceAt(WorldManager world, TileConfigSO tileConfig, Vector2Int tile, WorldManager.LayerType layer)
         {
-            var targetGrid = world.FgGrid;
+            var targetGrid = world.GetGrid(layer);
             if (!targetGrid.IsInBounds(tile.x, tile.y) || targetGrid.GetTileData(tile.x, tile.y).HasTile) return false;
 
-            if (tileConfig.IsSolid && HasEntityOverlappingTileArea(tile, tileConfig.Size))
+            // Make sure entity overlap check only works for solid foreground tiles
+            if (layer == WorldManager.LayerType.Foreground && tileConfig.IsSolid && HasEntityOverlappingTileArea(tile, tileConfig.Size))
                 return false;
 
-            return tileConfig.CanPlace(world.FgGrid, world.BgGrid, tile);
+            return tileConfig.CanPlace(world.FgGrid, world.BgGrid, tile, layer);
         }
 
         private static bool PlaceAt(TileGrid targetGrid, TileConfigSO tileConfig, Vector2Int tile,
-            Vector2 playerPosition, InventorySlot slot)
+            WorldManager.LayerType layer, Vector2 playerPosition, InventorySlot slot)
         {
             byte state = tileConfig.GetPlacementState(targetGrid, tile, playerPosition);
             var tileToPlaceTd = new TileData(tileConfig.GetId(), state: state);
 
-            if (tileConfig.IsMultiTile)
+            if (layer == WorldManager.LayerType.Foreground && tileConfig.IsMultiTile)
             {
                 bool placed = targetGrid.PlaceMultiTileData(tile.x, tile.y, tileToPlaceTd, refreshCurrentBounds: true, placedByPlayer: true);
                 if (!placed) return false;

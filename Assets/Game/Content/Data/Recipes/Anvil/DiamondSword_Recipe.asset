@@ -17,5 +17,5 @@ MonoBehaviour:
   <Recipe>k__BackingField:
   - _ingredient: {fileID: 11400000, guid: 5934598c0f4ae4fa3b56240e2c6645f3, type: 2}
     _amount: 2
-  - _ingredient: {fileID: 11400000, guid: 81a74ab6b5b314aa5a95260481a734d8, type: 2}
+  - _ingredient: {fileID: 11400000, guid: 51a18c7f193f74c8fa7e9ff44f719f73, type: 2}
     _amount: 1

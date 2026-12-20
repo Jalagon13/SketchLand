@@ -5,6 +5,21 @@ namespace SketchLand
     [CreateAssetMenu(fileName = "New TerrainTileConfigSO", menuName = "OceanGame/TileConfig/TerrainTileConfigSO")]
     public class TerrainTileConfigSO : TileConfigSO
     {
+        public enum PlacementMode { Both, ForegroundOnly, BackgroundOnly }
+
+        [field: Header("Placement")]
+        [field: Tooltip("Left click places on the selected layer. Both uses left click for foreground and right click for background.")]
+        [field: SerializeField] public PlacementMode Placement { get; private set; } = PlacementMode.Both;
+
+        public WorldManager.LayerType PrimaryLayer => Placement == PlacementMode.BackgroundOnly
+            ? WorldManager.LayerType.Background : WorldManager.LayerType.Foreground;
+
+        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
+        {
+            return (Placement == PlacementMode.Both || layer == PrimaryLayer)
+                && base.CanPlace(foreground, background, position, layer);
+        }
+
         [Header("Terrain Fill")]
         public Texture2D FillTexture;
         public Color FillTint = Color.white;

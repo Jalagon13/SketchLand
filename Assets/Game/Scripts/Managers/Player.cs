@@ -159,17 +159,19 @@ namespace SketchLand
             }
         }
 
+        internal InteractBehavior GetInteractionTarget(out Vector2Int cell)
+        {
+            cell = Vector2Int.FloorToInt(WorldManager.ReadMouseWorldPosition());
+            var tile = WorldManager.Instance.FgGrid.GetTileData(cell.x, cell.y);
+            return tile.HasTile ? tile.TileConfig.InteractBehavior : null;
+        }
+
         public bool TryInteractWithObject()
         {
-            var pos = Vector2Int.FloorToInt(WorldManager.ReadMouseWorldPosition());
-            var fgtd = WorldManager.Instance.FgGrid.GetTileData(pos.x, pos.y);
-
-            if(fgtd.HasTile && fgtd.TileConfig.InteractBehavior != null)
-            {
-                fgtd.TileConfig.InteractBehavior.Interact(pos.x, pos.y);
-                return true;
-            }
-            return false;
+            var behavior = GetInteractionTarget(out var cell);
+            if (behavior == null) return false;
+            behavior.Interact(cell.x, cell.y);
+            return true;
         }
 
         private void OnPlaceTorchPressed()

@@ -15,9 +15,9 @@ namespace SketchLand
         [SerializeField, MinValue(0f)] private float _maxGrowDurationSeconds = 10f;
         [SerializeField] private TileConfigSO[] _allowedSoil;
 
-        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position)
+        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
         {
-            return base.CanPlace(foreground, background, position)
+            return layer == WorldManager.LayerType.Foreground && base.CanPlace(foreground, background, position, layer)
                 && HasAllowedSoil(foreground, position) && HasClearance(foreground, position);
         }
 

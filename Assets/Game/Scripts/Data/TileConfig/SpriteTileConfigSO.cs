@@ -19,9 +19,9 @@ namespace SketchLand
         [field: Header("Sprite Rendering")]
         [field: SerializeField] public TileBase DrawTile { get; private set; }
 
-        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position)
+        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
         {
-            return base.CanPlace(foreground, background, position) && HasRequiredSupport(foreground, position);
+            return base.CanPlace(foreground, background, position, layer) && HasRequiredSupport(foreground, position);
         }
 
         public override void OnSupportChanged(TileGrid foreground, TileGrid background, Vector2Int position)
