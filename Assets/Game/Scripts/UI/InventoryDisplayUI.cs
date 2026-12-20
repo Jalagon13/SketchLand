@@ -20,10 +20,10 @@ namespace SketchLand
 
         private const float CraftFlightDuration = 0.2f;
 
-        private CrafterIB _crafter;
+        private CraftingStationIB _crafter;
         private Vector2Int _crafterCell;
         private InventoryCraftingUI _handsMenu;
-        private InventoryCraftingUI _stationMenu;
+        private GameObject _stationMenu;
         private ChestManager _chests;
         private InventorySlotUI[] _playerSlots;
         private CursorSlotUI _cursorSlot;
@@ -133,7 +133,7 @@ namespace SketchLand
             return index >= 0 ? _playerSlots[index].IconRect : _cursorSlot.IconRect;
         }
 
-        private void ShowStationMenu(CrafterIB crafter, Vector2Int cell)
+        private void ShowStationMenu(CraftingStationIB crafter, Vector2Int cell)
         {
             _chests.CloseChest();
             CloseStationMenu();
@@ -142,8 +142,7 @@ namespace SketchLand
 
             _crafter = crafter;
             _crafterCell = cell;
-            _stationMenu = Instantiate(crafter.MenuPrefab, _craftingArea);
-            _stationMenu.Initialize(crafter.StationName, crafter.Recipes, this);
+            _stationMenu = crafter.CreateMenu(_craftingArea, this);
         }
 
         private void Update()
@@ -156,8 +155,8 @@ namespace SketchLand
         {
             if (_crafter == null) return;
             _crafter = null;
-            _stationMenu.gameObject.SetActive(false);
-            Destroy(_stationMenu.gameObject);
+            _stationMenu.SetActive(false);
+            Destroy(_stationMenu);
             _stationMenu = null;
             Tooltip.HideUI();
             _handsMenu.gameObject.SetActive(true);

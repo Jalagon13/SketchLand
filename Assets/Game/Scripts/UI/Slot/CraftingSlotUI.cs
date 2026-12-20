@@ -40,7 +40,7 @@ namespace SketchLand
             if (!focused) StopRepeating();
         }
 
-        private bool TryCraft() => _craftButton.isActiveAndEnabled && _craftButton.IsInteractable()
+        private bool TryCraft() => _recipe != null && _craftButton.isActiveAndEnabled && _craftButton.IsInteractable()
             && _requestCraft(_recipe, _itemIcon.rectTransform);
 
         private IEnumerator RepeatCraft()
@@ -67,16 +67,28 @@ namespace SketchLand
                 InventoryManager.Instance.OnPlayerInventoryChanged -= RefreshUI;
         }
 
+        internal void ShowOutput(RecipeSO recipe)
+        {
+            var item = recipe != null ? recipe.OutputItem : null;
+            _itemIcon.enabled = item != null;
+            _itemIcon.sprite = item != null ? item.DisplayIcon : null;
+            _stackText.text = item != null && recipe.OutputAmonut > 1 ? recipe.OutputAmonut.ToString() : string.Empty;
+        }
+
         public void Initialize(RecipeSO recipe, Func<RecipeSO, RectTransform, bool> requestCraft)
         {
+            ShowOutput(recipe);
+            if (recipe == null || recipe.OutputItem == null)
+            {
+                _craftButton.enabled = false;
+                _greyOverlay.enabled = false;
+                GetComponent<TooltipHover>().enabled = false;
+                return;
+            }
+
             _recipe = recipe;
-
-            InventoryManager.Instance.OnPlayerInventoryChanged += RefreshUI;
-
             _requestCraft = requestCraft;
-
-            _itemIcon.sprite = recipe.OutputItem.DisplayIcon;
-            _stackText.text = recipe.OutputAmonut > 1 ? recipe.OutputAmonut.ToString() : string.Empty;
+            InventoryManager.Instance.OnPlayerInventoryChanged += RefreshUI;
 
             _hover = GetComponent<TooltipHover>();
             _hover.OnHoverEnter = () =>
