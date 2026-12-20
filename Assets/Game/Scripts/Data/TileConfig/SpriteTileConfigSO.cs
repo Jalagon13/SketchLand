@@ -1,4 +1,3 @@
-using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.Tilemaps;
@@ -19,16 +18,6 @@ namespace SketchLand
 
         [field: Header("Sprite Rendering")]
         [field: SerializeField] public TileBase DrawTile { get; private set; }
-
-        [Header("Sketch Note Drops")]
-        [SerializeField, MinValue(0)] private int _minSketchNotes;
-        [SerializeField, MinValue(0)] private int _maxSketchNotes;
-
-        protected override void DropAdditionalLoot(Vector2 position)
-        {
-            if (_minSketchNotes > 0 || _maxSketchNotes > 0)
-                LootDropEntry.DropAmount(GameDataRegistry.Instance.SketchNote, _minSketchNotes, _maxSketchNotes, position);
-        }
 
         public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
         {

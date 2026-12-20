@@ -10,7 +10,6 @@ namespace SketchLand
     {
         [SerializeField] private Image _itemIcon;
         [SerializeField] private TextMeshProUGUI _stackText;
-        [SerializeField] private GameObject _emptySlotPlaceholder;
 
         internal RectTransform IconRect => _itemIcon.rectTransform;
 
@@ -32,13 +31,8 @@ namespace SketchLand
         // Called for Player Hotbar / Main Inventory
         public void Initialize(int index, bool isHotbarSlot = false)
         {
-            InitializePlayerSlot(InventoryManager.Instance.PlayerInventory[index], isHotbarSlot ? index : null);
-        }
-
-        public void InitializePlayerSlot(InventorySlot slot, int? hotbarIndex = null)
-        {
-            _slot = slot;
-            _hotbarIndex = hotbarIndex;
+            _slot = InventoryManager.Instance.PlayerInventory[index];
+            _hotbarIndex = isHotbarSlot ? index : null;
             _isPlayerSlot = true;
             _onSlotModified = null;
             ConfigureTooltipHover();
@@ -82,8 +76,6 @@ namespace SketchLand
         public void RefreshUI()
         {
             bool isEmpty = _slot == null || _slot.IsEmpty;
-            if (_emptySlotPlaceholder != null)
-                _emptySlotPlaceholder.SetActive(isEmpty);
 
             if (isEmpty)
             {

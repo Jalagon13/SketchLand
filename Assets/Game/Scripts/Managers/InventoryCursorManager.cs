@@ -62,7 +62,6 @@ namespace SketchLand
         {
             if (slot == null) return;
             if (CursorSlot.IsEmpty && slot.IsEmpty) return;
-            if (!CursorSlot.IsEmpty && !slot.CanAcceptItem(CursorSlot.ItemId)) return;
             
             if (CursorSlot.IsEmpty)
             {
@@ -97,7 +96,6 @@ namespace SketchLand
         {
             if (slot == null) return;
             if (CursorSlot.IsEmpty && slot.IsEmpty) return;
-            if (!CursorSlot.IsEmpty && !slot.CanAcceptItem(CursorSlot.ItemId)) return;
             
             if (CursorSlot.IsEmpty)
             {

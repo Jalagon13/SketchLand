@@ -57,8 +57,6 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
-  _minSketchNotes: 1
-  _maxSketchNotes: 2
   LootDrops: []
   references:
     version: 2

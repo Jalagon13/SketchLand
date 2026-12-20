@@ -56,8 +56,6 @@ MonoBehaviour:
       Data3: -2133570171
       Data4: -1438792589
     Path: event:/Character/DeepOneDeathSFX
-  _minSketchNotes: 1
-  _maxSketchNotes: 3
   LootDrops:
   - _item: {fileID: 11400000, guid: 7bf33d186c10b416c8333f3b3665a663, type: 2}
     _minAmount: 1

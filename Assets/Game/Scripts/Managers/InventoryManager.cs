@@ -11,7 +11,7 @@ namespace SketchLand
         public event Action OnPlayerInventoryChanged;
 
         [Header("Inventory Setup")]
-        [field: SerializeField] public int InventorySize { get; private set; } = 40;
+        [field: SerializeField] public int InventorySize { get; private set; } = 30;
         [field: SerializeField] public int HotbarSize { get; private set; } = 10;
         [field: SerializeField] public int MaxStackSize { get; private set; } = 999;
 
@@ -20,7 +20,6 @@ namespace SketchLand
         [SerializeField] private List<Ingredient> _startingItems = new();
 
         public InventorySlot[] PlayerInventory { get; private set; }
-        public InventorySlot SketchNoteSlot { get; } = new(itemId => GameDataRegistry.Instance.IsSketchNote(itemId));
         
         private void Awake() 
         {
@@ -64,33 +63,6 @@ namespace SketchLand
             InventoryCursorManager.Instance.RefreshCursorSlot();
         }
 
-        internal void LoseHalfMoneyOnDeath()
-        {
-            var registry = GameDataRegistry.Instance;
-            int oddNote = 0;
-            bool changed = false;
-
-            DeductHalf(SketchNoteSlot);
-            foreach (var slot in PlayerInventory)
-                DeductHalf(slot);
-
-            if (changed) OnPlayerInventoryChanged?.Invoke();
-
-            void DeductHalf(InventorySlot slot)
-            {
-                if (slot.IsEmpty || !registry.IsSketchNote(slot.ItemId)) return;
-
-                // Carry odd notes across stacks so the total loss rounds down only once.
-                long notes = (long)slot.Amount + oddNote;
-                oddNote = (int)(notes % 2);
-                int loss = (int)(notes / 2);
-                if (loss == 0) return;
-
-                slot.RemoveFromCurrentAmount(loss);
-                changed = true;
-            }
-        }
-
         // Pickups and crafting share feedback for the amount actually added.
         public int CollectItem(ushort itemId, int amount)
         {
@@ -102,11 +74,7 @@ namespace SketchLand
 
         private void PlayCollectFeedback(ushort itemId, int amount)
         {
-            var events = FMODEvents.Instance;
-            var pickupSound = GameDataRegistry.Instance.IsSketchNote(itemId)
-                ? events.MoneyPickupSFX
-                : events.ItemPickupSFX;
-            AudioManager.Instance.PlayOneShot(pickupSound, default);
+            AudioManager.Instance.PlayOneShot(FMODEvents.Instance.ItemPickupSFX, default);
 
             if (WorldTextPopupManager.Instance == null)
                 Debug.LogError("WorldTextPopupManager is missing from the scene.", this);
@@ -118,18 +86,6 @@ namespace SketchLand
         {
             if (GameDataRegistry.Instance.GetItemSOFromItemId(itemId) == null) return amount;
             if(Player.Instance.Character.Health.CurrentLifeState.Value == LifeState.Dead) return amount;
-
-            int sketchNotesToAdd = Mathf.Min(amount, GetSketchNoteRoom(itemId));
-            if (sketchNotesToAdd > 0)
-            {
-                SketchNoteSlot.AssignItem(itemId, SketchNoteSlot.Amount + sketchNotesToAdd);
-                amount -= sketchNotesToAdd;
-                if (amount == 0)
-                {
-                    OnPlayerInventoryChanged?.Invoke();
-                    return 0;
-                }
-            }
 
             // Search for existing matching stacks
             for (int i = 0; i < PlayerInventory.Length; i++)
@@ -211,8 +167,6 @@ namespace SketchLand
                     }
                 }
             }
-            if (SketchNoteSlot.ItemId == itemId)
-                SketchNoteSlot.RemoveFromCurrentAmount(amount);
 
             OnPlayerInventoryChanged?.Invoke();
             return true;
@@ -226,7 +180,7 @@ namespace SketchLand
 
         public int GetTotalItemCount(int itemId)
         {
-            int total = SketchNoteSlot.ItemId == itemId ? SketchNoteSlot.Amount : 0;
+            int total = 0;
             for (int i = 0; i < PlayerInventory.Length; i++)
             {
                 if (!PlayerInventory[i].IsEmpty && PlayerInventory[i].ItemId == itemId)
@@ -241,7 +195,7 @@ namespace SketchLand
         {
             if (itemId <= 0 || itemId > ushort.MaxValue
                 || GameDataRegistry.Instance.GetItemSOFromItemId((ushort)itemId) == null) return false;
-            int remainingAmount = amount - GetSketchNoteRoom((ushort)itemId);
+            int remainingAmount = amount;
             if (remainingAmount <= 0) return true;
 
             for (int i = 0; i < PlayerInventory.Length; i++)
@@ -272,13 +226,6 @@ namespace SketchLand
             return false;
         }
 
-        private int GetSketchNoteRoom(ushort itemId)
-        {
-            return SketchNoteSlot.CanAcceptItem(itemId)
-                ? Mathf.Max(0, GetStackLimit(GameDataRegistry.Instance.SketchNote) - SketchNoteSlot.Amount)
-                : 0;
-        }
-        
         public bool CanCraftRecipe(RecipeSO recipe)
         {
             return TryGetCraftRequirements(recipe, out _, out _);
@@ -300,10 +247,8 @@ namespace SketchLand
             for (int i = PlayerInventory.Length - 1; i >= 0; i--)
                 remainingAmounts[i] = PlanCost(PlayerInventory[i]);
 
-            int remainingNotes = PlanCost(SketchNoteSlot);
             int stackLimit = GetStackLimit(recipe.OutputItem);
-            if (!PlanInventoryDelivery(outputId, recipe.OutputAmonut, stackLimit, remainingAmounts,
-                    ref remainingNotes, deliveries))
+            if (!PlanInventoryDelivery(outputId, recipe.OutputAmonut, stackLimit, remainingAmounts, deliveries))
             {
                 var cursor = InventoryCursorManager.Instance?.CursorSlot;
                 if (cursor == null || (!cursor.IsEmpty && cursor.ItemId != outputId) ||
@@ -340,11 +285,8 @@ namespace SketchLand
         }
 
         private bool PlanInventoryDelivery(ushort itemId, int amount, int stackLimit, int[] plannedAmounts,
-            ref int plannedNotes, List<(InventorySlot Slot, int Amount)> deliveries)
+            List<(InventorySlot Slot, int Amount)> deliveries)
         {
-            if (SketchNoteSlot.CanAcceptItem(itemId))
-                plannedNotes += PlanDelivery(SketchNoteSlot, stackLimit - plannedNotes);
-
             // Fill matching stacks before reserving empty slots.
             for (int i = 0; i < PlayerInventory.Length && amount > 0; i++)
             {

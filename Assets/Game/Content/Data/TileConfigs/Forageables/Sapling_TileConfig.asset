@@ -43,8 +43,6 @@ MonoBehaviour:
   <BreakOnAttackHit>k__BackingField: 0
   <RequiresSolidTileBelow>k__BackingField: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 2dc321dcc60254ded863def45e60f164, type: 2}
-  _minSketchNotes: 0
-  _maxSketchNotes: 0
   _matureTree: {fileID: 11400000, guid: 4f515916d235640d480d2b10b7f502af, type: 2}
   _minGrowDurationSeconds: 90
   _maxGrowDurationSeconds: 480

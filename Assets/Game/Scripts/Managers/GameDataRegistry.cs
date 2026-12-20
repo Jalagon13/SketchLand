@@ -9,7 +9,6 @@ namespace SketchLand
 
         [SerializeField] private List<TileConfigSO> _tileDatabase = new();
         [SerializeField] private List<ItemSO> _itemDatabase = new();
-        [field: SerializeField] public ItemSO SketchNote { get; private set; }
 
         // Populated by the editor for Play Mode and baked into the scene copy at build time.
         [SerializeField, HideInInspector] private CharacterSO[] _characters;
@@ -111,11 +110,6 @@ namespace SketchLand
         #endregion
 
         #region Item Functions
-
-        public bool IsSketchNote(ushort itemId)
-        {
-            return SketchNote != null && GetItemSOFromItemId(itemId) == SketchNote;
-        }
 
         public ushort GetItemIdFromItemSO(ItemSO item)
         {

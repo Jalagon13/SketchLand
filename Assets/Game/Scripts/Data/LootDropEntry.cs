@@ -32,7 +32,7 @@ namespace SketchLand
                 DropAmount(_item, _minAmount, _maxAmount, position);
         }
 
-        internal static void DropAmount(ItemSO item, int minimum, int maximum, Vector2 position)
+        private static void DropAmount(ItemSO item, int minimum, int maximum, Vector2 position)
         {
             if (item == null) return;
 

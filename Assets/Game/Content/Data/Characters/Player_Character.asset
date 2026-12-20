@@ -47,8 +47,6 @@ MonoBehaviour:
       Data3: -700748148
       Data4: 1759758874
     Path: event:/Player/PlayerHurtSFX
-  _minSketchNotes: 0
-  _maxSketchNotes: 0
   LootDrops: []
   references:
     version: 2

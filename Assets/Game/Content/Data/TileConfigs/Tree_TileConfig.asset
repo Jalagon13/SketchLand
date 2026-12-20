@@ -47,8 +47,6 @@ MonoBehaviour:
   <BreakOnAttackHit>k__BackingField: 0
   <RequiresSolidTileBelow>k__BackingField: 0
   <DrawTile>k__BackingField: {fileID: 11400000, guid: db9af0ae5bd824755a35ec9dcf9b0fa5, type: 2}
-  _minSketchNotes: 0
-  _maxSketchNotes: 0
   references:
     version: 2
     RefIds:

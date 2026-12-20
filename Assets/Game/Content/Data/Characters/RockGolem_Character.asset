@@ -58,8 +58,6 @@ MonoBehaviour:
       Data3: 743236771
       Data4: 1138547050
     Path: event:/World/StoneDestroySFX
-  _minSketchNotes: 0
-  _maxSketchNotes: 0
   LootDrops: []
   references:
     version: 2

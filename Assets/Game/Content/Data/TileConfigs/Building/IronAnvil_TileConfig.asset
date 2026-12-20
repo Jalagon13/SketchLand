@@ -44,8 +44,6 @@ MonoBehaviour:
   <BreakOnAttackHit>k__BackingField: 0
   <RequiresSolidTileBelow>k__BackingField: 0
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 93e13c315e00e4c688efd50e257d5eb0, type: 2}
-  _minSketchNotes: 0
-  _maxSketchNotes: 0
   <StationName>k__BackingField: Iron Anvil
   <CraftingSortOrder>k__BackingField: 2
   <Recipes>k__BackingField:

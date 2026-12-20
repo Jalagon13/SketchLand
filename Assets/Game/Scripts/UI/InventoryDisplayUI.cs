@@ -11,7 +11,6 @@ namespace SketchLand
         [SerializeField] private InventorySlotUI _inventorySlotPrefab;
         [SerializeField] private Transform _hotbarSlotsHolder;
         [SerializeField] private Transform _inventorySlotsHolder;
-        [SerializeField] private InventorySlotUI _sketchNoteSlotUI;
         [SerializeField] private Transform _inventoryUI;
         [SerializeField] private Image _hotbarSelectionImage;
         
@@ -53,11 +52,6 @@ namespace SketchLand
 
         private void InitializeSlots()
         {
-            if (_sketchNoteSlotUI != null)
-            {
-                _sketchNoteSlotUI.InitializePlayerSlot(InventoryManager.Instance.SketchNoteSlot);
-            }
-
             var inventorySize = InventoryManager.Instance.InventorySize;
             var hotbarSize = InventoryManager.Instance.HotbarSize;
             _playerSlots = new InventorySlotUI[inventorySize];
@@ -124,7 +118,6 @@ namespace SketchLand
         private RectTransform GetDestination(InventorySlot slot)
         {
             var inventory = InventoryManager.Instance;
-            if (slot == inventory.SketchNoteSlot) return _sketchNoteSlotUI.IconRect;
             int index = System.Array.IndexOf(inventory.PlayerInventory, slot);
             return index >= 0 ? _playerSlots[index].IconRect : _cursorSlot.IconRect;
         }

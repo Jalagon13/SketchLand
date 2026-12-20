@@ -56,15 +56,10 @@ namespace SketchLand
         [field: SerializeField] public EventReference CharacterDeathSFX { get; private set; }
 
         [field: Header("Drops")]
-        [SerializeField, MinValue(0)] private int _minSketchNotes;
-        [SerializeField, MinValue(0)] private int _maxSketchNotes;
         [field: SerializeField] public List<LootDropEntry> LootDrops = new();
 
         public void DropLoot(Vector2 position)
         {
-            if (_minSketchNotes > 0 || _maxSketchNotes > 0)
-                LootDropEntry.DropAmount(GameDataRegistry.Instance.SketchNote, _minSketchNotes, _maxSketchNotes, position);
-
             if (LootDrops == null) return;
 
             for (int i = 0; i < LootDrops.Count; i++)
