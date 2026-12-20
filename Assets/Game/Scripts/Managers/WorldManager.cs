@@ -22,14 +22,12 @@ namespace SketchLand
         [Header("Tile Repair")]
         [SerializeField] private float _tileRepairDelay = 15f;
 
-        public enum LayerType { Foreground, Background }
         public ChestManager Chests { get; } = new();
         [UnityEngine.Serialization.FormerlySerializedAs("_water")]
         [SerializeField] private LiquidSettings _liquidSettings = new();
         public LiquidGrid Liquids { get; private set; }
         public TileGrid FgGrid { get; private set; }
         public TileGrid BgGrid { get; private set; }
-        public TileGrid GetGrid(LayerType layer) => layer == LayerType.Foreground ? FgGrid : BgGrid;
         
         public static Vector2Int MouseWorldTilePosition { get; private set; }
         public static Vector2 MouseWorldPosition { get; private set; }

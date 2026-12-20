@@ -14,7 +14,7 @@ namespace SketchLand
         public event Action OnThrowItemPressed;
         public event Action OnPlaceTorchPressed;
         public event Action<InputAction.CallbackContext> OnPrimaryActionPressed;
-        public event Action<InputAction.CallbackContext> OnSecondaryActionPressed;
+        public event Action OnSecondaryActionPressed;
         public event Action<InputAction.CallbackContext> OnScrollWheel;
         public event Action<InputAction.CallbackContext> OnSelectSlot;
         public event Action<InputAction.CallbackContext> OnTogglePauseMenu;
@@ -28,7 +28,6 @@ namespace SketchLand
         public bool SprintHeld { get; private set; }
         public uint SprintPressCount { get; private set; }
         public bool PrimaryActionHeld { get; private set; }
-        public bool SecondaryActionHeld { get; private set; }
 
         public bool IsGameplayInputBlocked { get; private set; }
 
@@ -47,7 +46,7 @@ namespace SketchLand
                 _horizontalMoveButtons.Disable();
                 MoveInput = Vector2.zero;
                 _analogHorizontalDirection = 0;
-                JumpHold = SprintHeld = PrimaryActionHeld = SecondaryActionHeld = false;
+                JumpHold = SprintHeld = PrimaryActionHeld = false;
             }
             else
             {
@@ -81,7 +80,6 @@ namespace SketchLand
             _playerInput.Player.PrimaryAction.started += GameInput_OnPrimaryAction;
             _playerInput.Player.PrimaryAction.canceled += GameInput_OnPrimaryAction;
             _playerInput.Player.SecondaryAction.started += GameInput_OnSecondaryAction;
-            _playerInput.Player.SecondaryAction.canceled += GameInput_OnSecondaryAction;
             _playerInput.Player.Interact.performed += GameInput_OnInteract;
             _playerInput.Player.Sprint.started += GameInput_OnSprintAction;
             _playerInput.Player.Sprint.canceled += GameInput_OnSprintAction;
@@ -109,7 +107,6 @@ namespace SketchLand
             _playerInput.Player.PrimaryAction.started -= GameInput_OnPrimaryAction;
             _playerInput.Player.PrimaryAction.canceled -= GameInput_OnPrimaryAction;
             _playerInput.Player.SecondaryAction.started -= GameInput_OnSecondaryAction;
-            _playerInput.Player.SecondaryAction.canceled -= GameInput_OnSecondaryAction;
             _playerInput.Player.Interact.performed -= GameInput_OnInteract;
             _playerInput.Player.Sprint.started -= GameInput_OnSprintAction;
             _playerInput.Player.Sprint.canceled -= GameInput_OnSprintAction;
@@ -189,19 +186,7 @@ namespace SketchLand
             }
         }
 
-        private void GameInput_OnSecondaryAction(InputAction.CallbackContext context)
-        {
-            if (context.phase == InputActionPhase.Started)
-            {
-                SecondaryActionHeld = true;
-                OnSecondaryActionPressed?.Invoke(context);
-            }
-            else if (context.phase == InputActionPhase.Canceled)
-            {
-                SecondaryActionHeld = false;
-                OnSecondaryActionPressed?.Invoke(context);
-            }
-        }
+        private void GameInput_OnSecondaryAction(InputAction.CallbackContext context) => OnSecondaryActionPressed?.Invoke();
 
         private void GameInput_OnJump(InputAction.CallbackContext context)
         {

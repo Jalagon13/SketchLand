@@ -366,7 +366,7 @@ namespace SketchLand
                 {
                     ""name"": """",
                     ""id"": ""271ccfcc-fcc7-487e-a7d5-c9041344b533"",
-                    ""path"": ""<Keyboard>/f"",
+                    ""path"": ""<Mouse>/rightButton"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",

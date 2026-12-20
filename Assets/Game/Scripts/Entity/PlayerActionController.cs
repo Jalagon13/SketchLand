@@ -59,7 +59,6 @@ namespace SketchLand
         private enum ToolUseMode { None, Combat, Mining }
         // The input can stay held after its current tile or swing ends.
         private ToolUseMode _toolUseMode;
-        private WorldManager.LayerType _toolLayer;
         private TileGrid _miningGrid;
         private Vector2Int _miningCell;
         private ushort _miningTileId;
@@ -95,7 +94,7 @@ namespace SketchLand
 
         private void Update()
         {
-            if (_miningGrid != null && (!IsToolButtonHeld(_toolLayer) || GameInput.Instance.IsGameplayInputBlocked
+            if (_miningGrid != null && (!GameInput.Instance.PrimaryActionHeld || GameInput.Instance.IsGameplayInputBlocked
                 || !WorldManager.Instance.IsWorldReady || WorldManager.Instance.MouseOverUI
                 || (IsMining && !IsSameItemSelected())))
                 StopMining();
@@ -167,10 +166,10 @@ namespace SketchLand
             return true;
         }
 
-        public void UseTool(Player actor, ToolItemSO tool, WorldManager.LayerType layer, bool starting)
+        public void UseTool(Player actor, ToolItemSO tool, bool starting)
         {
             if (!CanAct || actor == null || actor.Character != _character
-                || tool == null || !IsToolButtonHeld(layer) || GameInput.Instance.IsGameplayInputBlocked)
+                || tool == null || !GameInput.Instance.PrimaryActionHeld || GameInput.Instance.IsGameplayInputBlocked)
                 return;
 
             var world = WorldManager.Instance;
@@ -184,15 +183,11 @@ namespace SketchLand
             if (!starting && _toolUseMode == ToolUseMode.None) return;
 
             Vector2 aimPoint = WorldManager.ReadMouseWorldPosition();
-            bool hasTarget = mining.TryGetMineableTarget(actor, tool, aimPoint, layer, out var cell, out var tile);
+            bool hasTarget = mining.TryGetMineableTarget(actor, tool, aimPoint, out var cell, out var tile);
             if (starting)
-            {
-                _toolLayer = layer;
-                _toolUseMode = hasTarget || layer == WorldManager.LayerType.Background
-                    ? ToolUseMode.Mining : ToolUseMode.Combat;
-            }
+                _toolUseMode = hasTarget ? ToolUseMode.Mining : ToolUseMode.Combat;
 
-            if (IsSwinging && (Item != tool || layer == WorldManager.LayerType.Background)) return;
+            if (IsSwinging && Item != tool) return;
 
             bool switchingFromCombat = IsSwinging || (!starting && _toolUseMode == ToolUseMode.Combat);
             if (_toolUseMode == ToolUseMode.Combat)
@@ -211,7 +206,7 @@ namespace SketchLand
                 return;
             }
 
-            TileGrid grid = world.GetGrid(layer);
+            TileGrid grid = world.FgGrid;
             var root = cell - new Vector2Int(tile.OffsetX, tile.OffsetY);
             double now = Time.timeAsDouble;
             if (_miningGrid != grid || _miningCell != root || _miningTileId != tile.TileId)
@@ -246,10 +241,6 @@ namespace SketchLand
             if (grid.AdvanceBreakProgress(cell, elapsed, tool.ToolMiningSpeed, now))
                 StopMining();
         }
-
-        private static bool IsToolButtonHeld(WorldManager.LayerType layer) => layer == WorldManager.LayerType.Foreground
-            ? GameInput.Instance.PrimaryActionHeld
-            : GameInput.Instance.SecondaryActionHeld;
 
         public void EndToolUse()
         {

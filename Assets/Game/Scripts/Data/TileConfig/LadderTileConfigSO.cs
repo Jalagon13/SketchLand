@@ -11,13 +11,13 @@ namespace SketchLand
 
         [field: SerializeField] public TileBase LeftDrawTile { get; private set; }
 
-        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
+        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position)
         {
-            if (layer != WorldManager.LayerType.Foreground || !foreground.IsInBounds(position.x, position.y) ||
+            if (!foreground.IsInBounds(position.x, position.y) ||
                 foreground.GetTileData(position.x, position.y).HasTile)
                 return false;
 
-            return GetNeighborState(foreground, position).HasValue || base.CanPlace(foreground, background, position, layer);
+            return GetNeighborState(foreground, position).HasValue || base.CanPlace(foreground, background, position);
         }
 
         public override byte GetPlacementState(TileGrid targetGrid, Vector2Int position, Vector2 playerPosition)

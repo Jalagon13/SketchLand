@@ -43,20 +43,11 @@ namespace SketchLand
 
         public virtual byte GetPlacementState(TileGrid targetGrid, Vector2Int position, Vector2 playerPosition) => 0;
 
-        public virtual bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
+        public virtual bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position)
         {
-            bool isBackground = layer == WorldManager.LayerType.Background;
-            TileGrid target = isBackground ? background : foreground;
             int x = position.x;
             int y = position.y;
-            if (!target.IsInBounds(x, y) || target.GetTileData(x, y).HasTile) return false;
-            if (isBackground && (this is not TerrainTileConfigSO || IsMultiTile)) return false;
-
-            if (isBackground)
-            {
-                return HasNeighbor(background, x, y, solidOnly: true) || foreground.GetTileData(x, y).HasTile ||
-                       (!HasNeighbor(background, x, y) && HasNeighbor(foreground, x, y));
-            }
+            if (!foreground.IsInBounds(x, y) || foreground.GetTileData(x, y).HasTile) return false;
 
             return HasForegroundPlacementSupport(foreground, x - 1, y) ||
                    HasForegroundPlacementSupport(foreground, x + 1, y) ||
@@ -75,13 +66,9 @@ namespace SketchLand
             return tile.HasTile && (tile.IsSolid || tile.TileConfig is LadderTileConfigSO or PlatformTileConfigSO);
         }
 
-        private static bool HasNeighbor(TileGrid grid, int x, int y, bool solidOnly = false)
-        {
-            return Matches(grid.GetTileData(x - 1, y)) || Matches(grid.GetTileData(x + 1, y)) ||
-                   Matches(grid.GetTileData(x, y - 1)) || Matches(grid.GetTileData(x, y + 1));
-
-            bool Matches(TileData tile) => tile.HasTile && (!solidOnly || tile.IsSolid);
-        }
+        private static bool HasNeighbor(TileGrid grid, int x, int y) =>
+            grid.GetTileData(x - 1, y).HasTile || grid.GetTileData(x + 1, y).HasTile ||
+            grid.GetTileData(x, y - 1).HasTile || grid.GetTileData(x, y + 1).HasTile;
 
         // Called for the changed cell and its cardinal neighbors after either world layer changes.
         public virtual void OnSupportChanged(TileGrid foreground, TileGrid background, Vector2Int position) { }

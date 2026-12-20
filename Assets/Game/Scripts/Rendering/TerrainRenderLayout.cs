@@ -64,20 +64,6 @@ namespace SketchLand
                 : TileData.Air;
         }
 
-        /// <summary>Maps a visual footprint back to its original data cell.</summary>
-        public bool TryGetSource(Vector2 worldPoint, out Vector2Int source)
-        {
-            if (!_background)
-            {
-                source = Vector2Int.FloorToInt(worldPoint);
-                return _grid.GetTileData(source.x, source.y).HasTile;
-            }
-
-            // Use the same partition as the mesh, including at diagonal overlaps.
-            // Picking at the raw point could choose a different source within a face.
-            return TryGetSource(RenderIndex(worldPoint.x), RenderIndex(worldPoint.y), out source);
-        }
-
         public bool TryGetSource(int x, int y, out Vector2Int source)
         {
             if (!_background)
@@ -113,14 +99,6 @@ namespace SketchLand
                 }
             }
             return found;
-        }
-
-        private static int RenderIndex(float coordinate)
-        {
-            int cell = Mathf.FloorToInt(coordinate);
-            float fraction = coordinate - cell;
-            int part = fraction < BackgroundOverhang ? 0 : fraction < 0.5f ? 1 : fraction < 1f - BackgroundOverhang ? 2 : 3;
-            return cell * SegmentsPerCell + part;
         }
     }
 }
