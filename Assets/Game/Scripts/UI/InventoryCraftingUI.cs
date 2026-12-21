@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SketchLand
 {
@@ -17,6 +18,15 @@ namespace SketchLand
             {
                 if (recipe != null && recipe.OutputItem != null)
                     Instantiate(_slotPrefab, _slots).Initialize(recipe, inventory.RequestCraft);
+            }
+
+            // For auto-sized menus the prefab's column count is the maximum before wrapping.
+            if (TryGetComponent<ContentSizeFitter>(out var fitter) &&
+                fitter.horizontalFit == ContentSizeFitter.FitMode.PreferredSize &&
+                _slots.TryGetComponent<GridLayoutGroup>(out var grid) &&
+                grid.constraint == GridLayoutGroup.Constraint.FixedColumnCount)
+            {
+                grid.constraintCount = Mathf.Clamp(_slots.childCount, 1, grid.constraintCount);
             }
         }
     }

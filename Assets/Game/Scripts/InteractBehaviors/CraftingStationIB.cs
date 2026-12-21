@@ -7,7 +7,7 @@ namespace SketchLand
     public abstract class CraftingStationIB : InteractBehavior
     {
         protected abstract bool HasMenu { get; }
-        internal abstract GameObject CreateMenu(Transform parent, InventoryDisplayUI inventory);
+        internal abstract GameObject CreateMenu(Transform parent, InventoryDisplayUI inventory, Vector2Int cell);
 
         public override void Interact(int posX, int posY)
         {

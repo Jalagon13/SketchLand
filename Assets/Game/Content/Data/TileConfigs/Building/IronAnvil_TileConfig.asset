@@ -35,7 +35,7 @@ MonoBehaviour:
       Data4: 1138547050
     Path: event:/World/StoneDestroySFX
   <InteractBehavior>k__BackingField:
-    rid: 5575534806676537650
+    rid: 5575534806676537704
   LootDrops:
   - _item: {fileID: 11400000, guid: f67612d08c6b041a1aac86717b265596, type: 2}
     _minAmount: 1
@@ -47,8 +47,8 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 5575534806676537650
-      type: {class: CrafterIB, ns: SketchLand, asm: Assembly-CSharp}
+    - rid: 5575534806676537704
+      type: {class: AnvilIB, ns: SketchLand, asm: Assembly-CSharp}
       data:
         <StationName>k__BackingField: Iron Anvil
         <MenuPrefab>k__BackingField: {fileID: 4029773312896383196, guid: 9964e590d1c3243859114b638b6255ca, type: 3}

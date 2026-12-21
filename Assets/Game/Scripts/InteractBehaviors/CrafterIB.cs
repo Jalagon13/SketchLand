@@ -1,22 +1,23 @@
 using System;
-using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
+using UnityEngine.Scripting.APIUpdating;
 
 namespace SketchLand
 {
     [Serializable]
+    [MovedFrom(true, "SketchLand", "Assembly-CSharp", "WorkbenchIB")]
     public sealed class CrafterIB : CraftingStationIB
     {
-        [field: SerializeField] public string StationName { get; private set; }
-        [field: SerializeField] public InventoryCraftingUI MenuPrefab { get; private set; }
-        [field: SerializeField] public List<RecipeSO> Recipes { get; private set; } = new();
+        [field: SerializeField, AssetsOnly, InlineEditor(InlineEditorModes.GUIOnly)]
+        public WorkbenchMenuUI MenuPrefab { get; private set; }
 
         protected override bool HasMenu => MenuPrefab != null;
 
-        internal override GameObject CreateMenu(Transform parent, InventoryDisplayUI inventory)
+        internal override GameObject CreateMenu(Transform parent, InventoryDisplayUI inventory, Vector2Int cell)
         {
             var menu = UnityEngine.Object.Instantiate(MenuPrefab, parent);
-            menu.Initialize(StationName, Recipes, inventory);
+            menu.Initialize(inventory);
             return menu.gameObject;
         }
     }

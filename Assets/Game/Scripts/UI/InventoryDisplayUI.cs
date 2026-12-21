@@ -142,7 +142,7 @@ namespace SketchLand
 
             _crafter = crafter;
             _crafterCell = cell;
-            _stationMenu = crafter.CreateMenu(_craftingArea, this);
+            _stationMenu = crafter.CreateMenu(_craftingArea, this, cell);
         }
 
         private void Update()

@@ -48,6 +48,6 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 5575534806676537686
-      type: {class: WorkbenchIB, ns: SketchLand, asm: Assembly-CSharp}
+      type: {class: CrafterIB, ns: SketchLand, asm: Assembly-CSharp}
       data:
         <MenuPrefab>k__BackingField: {fileID: 7001659277458891530, guid: 5c36f1b379e054907b109c28e0c39bf5, type: 3}

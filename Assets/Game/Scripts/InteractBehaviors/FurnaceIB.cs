@@ -1,0 +1,22 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SketchLand
+{
+    [Serializable]
+    public sealed class FurnaceIB : CraftingStationIB
+    {
+        [field: SerializeField] public FurnaceMenuUI MenuPrefab { get; private set; }
+        [field: SerializeField] public List<FurnaceRecipeSO> Recipes { get; private set; } = new();
+
+        protected override bool HasMenu => MenuPrefab != null;
+
+        internal override GameObject CreateMenu(Transform parent, InventoryDisplayUI inventory, Vector2Int cell)
+        {
+            var menu = UnityEngine.Object.Instantiate(MenuPrefab, parent);
+            menu.Initialize(WorldManager.Instance.Furnaces.GetOrCreate(cell, this));
+            return menu.gameObject;
+        }
+    }
+}
