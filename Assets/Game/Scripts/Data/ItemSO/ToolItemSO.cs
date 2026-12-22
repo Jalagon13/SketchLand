@@ -8,7 +8,7 @@ namespace SketchLand
         [field: Header("Tool Settings")]
         [field: SerializeField] public HarvestType HarvestType { get; private set; } = HarvestType.None;
         [field: Tooltip("Can mine matching tiles up to and including this tier.")]
-        [field: SerializeField] public MiningTier ToolTier { get; private set; } = MiningTier.Stone;
+        [field: SerializeField] public MiningTier ToolTier { get; private set; } = MiningTier.Wood;
         [field: Tooltip("Higher values mine faster. Speed does not unlock higher tiers.")]
         [field: SerializeField, Min(0.01f)] public float ToolMiningSpeed { get; private set; } = 2f;
 

@@ -12,7 +12,8 @@ namespace SketchLand
 
         public override IEnumerator Execute(WorldGenContext ctx)
         {
-            int bottomLevel = Mathf.Max(0, ctx.UndergroundBottomLevel);
+            // ResolveZones orders layers from the surface down.
+            int bottomLevel = ctx.Zones[0].MinY;
             int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
 
             for (int x = 0; x < ctx.Width; x++)

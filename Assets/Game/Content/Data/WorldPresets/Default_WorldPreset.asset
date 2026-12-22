@@ -18,10 +18,9 @@ MonoBehaviour:
   Width: 1600
   Height: 600
   RoughSurfaceHeight: 450
-  UndergroundBottomLevel: 375
   SurfaceZone: {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
   LowerZones:
-  - StartsBelowY: 425
+  - StartsBelowY: 375
     Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
   - StartsBelowY: 212
     Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
@@ -177,6 +176,15 @@ MonoBehaviour:
           StartingDepth: 3
           ChunkSize: 25
           VeinsPerChunk: 0.45
+          VeinMinDistance: 6
+          MaxAttemptsPerVein: 15
+          MinVeinSize: 4
+          MaxVeinSize: 9
+        - OreTile: {fileID: 11400000, guid: bfb5d2ed56d834cbbace38fbd71f42cf, type: 2}
+          Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
+          StartingDepth: 3
+          ChunkSize: 25
+          VeinsPerChunk: 0.1
           VeinMinDistance: 6
           MaxAttemptsPerVein: 15
           MinVeinSize: 4

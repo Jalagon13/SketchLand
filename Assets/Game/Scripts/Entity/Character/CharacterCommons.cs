@@ -64,7 +64,7 @@ namespace SketchLand
     public enum MiningTier
     {
         None = 0,
-        Stone = 1,
+        Wood = 1,
         Copper = 2,
         Iron = 3,
         Gold = 4

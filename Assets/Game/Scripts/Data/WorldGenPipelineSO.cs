@@ -17,7 +17,6 @@ namespace SketchLand
         public int Width = 100;
         public int Height = 100;
         public int RoughSurfaceHeight = 350;
-        public int UndergroundBottomLevel = 275;
 
         [Header("World Zones")]
         [Tooltip("Zone above the highest lower-layer boundary.")]
@@ -34,7 +33,7 @@ namespace SketchLand
             Debug.Log($"[WorldGen] Generation Started");
         
             int actualSeed = seedOverride ?? (UseRandomSeed ? UnityEngine.Random.Range(0, 100000) : Seed);
-            var context = new WorldGenContext(Width, Height, actualSeed, UndergroundBottomLevel, GenColumnsPerFrame, RoughSurfaceHeight, ResolveZones());
+            var context = new WorldGenContext(Width, Height, actualSeed, GenColumnsPerFrame, RoughSurfaceHeight, ResolveZones());
 
             for (int i = 0; i < Steps.Count; i++)
             {

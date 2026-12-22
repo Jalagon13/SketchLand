@@ -9,7 +9,6 @@ namespace SketchLand
         public int Height { get; }
         public int Seed { get; }
         public int RoughSurfaceHeight { get; }
-        public int UndergroundBottomLevel { get; }
         public int GenColumnsPerFrame { get; }
         public System.Random Random { get; }
 
@@ -20,13 +19,12 @@ namespace SketchLand
         public int[] SurfaceHeightMap { get; }
         public WorldZone[] Zones { get; }
 
-        public WorldGenContext(int width, int height, int seed, int undergroundBottomLevel, int genColumnsPerFrame, int roughSurfaceHeight, WorldZone[] zones = null)
+        public WorldGenContext(int width, int height, int seed, int genColumnsPerFrame, int roughSurfaceHeight, WorldZone[] zones = null)
         {
             Width = width;
             Height = height;
             Seed = seed;
             RoughSurfaceHeight = roughSurfaceHeight;
-            UndergroundBottomLevel = undergroundBottomLevel;
             GenColumnsPerFrame = genColumnsPerFrame;
             FgGrid = new TileData[width, height];
             BgGrid = new TileData[width, height];
