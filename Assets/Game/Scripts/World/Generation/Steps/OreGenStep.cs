@@ -16,6 +16,8 @@ namespace SketchLand
             public TileConfigSO OreTile;
             [Tooltip("Leave empty for all zones. Repeat an ore with different zones to vary its density.")]
             public WorldZoneSO Zone;
+            [Tooltip("Optional tile that veins can replace. Leave empty for any non-ore solid.")]
+            public TileConfigSO HostTile;
             public int StartingDepth = 20;
             public int ChunkSize = 30;
             [Tooltip("Average vein attempts per full chunk. Fractional values give a chance of one extra vein.")]
@@ -36,6 +38,10 @@ namespace SketchLand
 
         public override IEnumerator Execute(WorldGenContext ctx)
         {
+            int highestSurface = 0;
+            foreach (int height in ctx.SurfaceHeightMap)
+                highestSurface = Mathf.Max(highestSurface, height);
+
             var oreIds = new HashSet<ushort>();
             foreach (var config in _oreConfigs)
                 if (config?.OreTile != null)
@@ -45,7 +51,7 @@ namespace SketchLand
             {
                 if (config?.OreTile == null || config.VeinsPerChunk <= 0f) continue;
 
-                int top = Mathf.Min(ctx.Height, ctx.RoughSurfaceHeight - config.StartingDepth + 1);
+                int top = Mathf.Min(ctx.Height, highestSurface - config.StartingDepth + 1);
                 if (config.Zone == null)
                 {
                     yield return GenerateBand(ctx, config, oreIds, 0, top);
@@ -64,6 +70,7 @@ namespace SketchLand
             var bounds = new RectInt(0, bottom, ctx.Width, top - bottom);
             int size = Mathf.Max(1, config.ChunkSize);
             ushort oreId = config.OreTile.GetId();
+            ushort? hostId = config.HostTile?.GetId();
             var seeds = new List<Vector2Int>();
             for (int x = 0; x < ctx.Width; x += size)
             {
@@ -96,8 +103,10 @@ namespace SketchLand
             bool CanPlace(Vector2Int pos)
             {
                 if (!bounds.Contains(pos)) return false;
+                if (pos.y > ctx.SurfaceHeightMap[pos.x] - config.StartingDepth) return false;
                 var tile = ctx.FgGrid[pos.x, pos.y];
-                return !tile.IsAir && !oreIds.Contains(tile.TileId);
+                return !tile.IsAir && !oreIds.Contains(tile.TileId) &&
+                       (!hostId.HasValue || tile.TileId == hostId.Value);
             }
         }
 

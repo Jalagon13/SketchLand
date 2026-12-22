@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WoodenPlanks_Recipe
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.RecipeSO
   <OutputItem>k__BackingField: {fileID: 11400000, guid: 81a74ab6b5b314aa5a95260481a734d8, type: 2}
-  <OutputAmonut>k__BackingField: 2
+  <OutputAmonut>k__BackingField: 4
   <Recipe>k__BackingField:
   - _ingredient: {fileID: 11400000, guid: 51a18c7f193f74c8fa7e9ff44f719f73, type: 2}
     _amount: 1

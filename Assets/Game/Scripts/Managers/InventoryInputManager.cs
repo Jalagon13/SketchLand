@@ -218,9 +218,20 @@ namespace SketchLand
             if (_plantedThisPress.Contains(cell)) return true;
             var grid = WorldManager.Instance.FgGrid;
             var tile = grid.GetTileData(cell.x, cell.y);
-            // Keep the same hold from using the equipped item between harvests.
             if (!tile.HasTile || tile.TileConfig is not ForageableTileConfigSO { Indestructible: false })
-                return _foragingHeld;
+            {
+                if (!_foragingHeld) return false;
+
+                // Resume tools between harvests without triggering placement or consuming items.
+                var slot = GetActiveInvSlot();
+                if (!slot.IsEmpty && slot.GetItemSO() is ToolItemSO &&
+                    (!_cursorItemUseHeld || slot == InventoryCursorManager.Instance.CursorSlot))
+                {
+                    _foragingHeld = false;
+                    StartSelectedItem(slot);
+                }
+                return true;
+            }
 
             if (!_foragingHeld)
             {

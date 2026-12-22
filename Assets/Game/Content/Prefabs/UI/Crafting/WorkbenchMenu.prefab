@@ -863,17 +863,17 @@ MonoBehaviour:
     - {fileID: 11400000, guid: af63818374364e73b3e6354d07ceba72, type: 2}
     - {fileID: 11400000, guid: a8b3907b5b614253be1b775fca519015, type: 2}
     - {fileID: 11400000, guid: 1b34a4e136ea4687a209a6daa878b174, type: 2}
-  - Name: Crafting
-    Recipes:
-    - {fileID: 11400000, guid: f66fba809f0ce4b0485e7905e0247b1d, type: 2}
-    - {fileID: 11400000, guid: 60ce5a98e6844cbea2ce2b8ff4a0107a, type: 2}
-    - {fileID: 11400000, guid: fabe5e8d58074598856a724f07db5f62, type: 2}
   - Name: Base
     Recipes:
     - {fileID: 11400000, guid: 2f9ef216a9c4e4eba89412a9815cf8e2, type: 2}
     - {fileID: 11400000, guid: 796dac1c65af64d8eb1abe9fdbeaad58, type: 2}
     - {fileID: 11400000, guid: 87b2170c810bf44918c6c53853d6d585, type: 2}
     - {fileID: 11400000, guid: 8fa80f7554cc0491393cbd9343f9203f, type: 2}
+  - Name: Crafting
+    Recipes:
+    - {fileID: 11400000, guid: f66fba809f0ce4b0485e7905e0247b1d, type: 2}
+    - {fileID: 11400000, guid: 60ce5a98e6844cbea2ce2b8ff4a0107a, type: 2}
+    - {fileID: 11400000, guid: fabe5e8d58074598856a724f07db5f62, type: 2}
   _scroll: {fileID: 7951223736276346950}
   _sectionTemplate: {fileID: 6532635248569789957}
   _slotPrefab: {fileID: 203550622481330260, guid: 4140ee1e947a348499a044fd69cdf944, type: 3}
