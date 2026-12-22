@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: StoneSword_Icon
+      name: WoodSword_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -374,7 +374,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: StonePickaxe_Icon
+      name: WoodPickaxe_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -396,7 +396,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: StoneAxe_Icon
+      name: WoodAxe_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -486,9 +486,9 @@ TextureImporter:
       IronAxe_Icon: -1876535385
       IronPickaxe_Icon: -1222669417
       IronSword_Icon: 28830913
-      StoneAxe_Icon: -631927366
-      StonePickaxe_Icon: -2002231663
-      StoneSword_Icon: 387179986
+      WoodAxe_Icon: -631927366
+      WoodPickaxe_Icon: -2002231663
+      WoodSword_Icon: 387179986
       Tool_Icon_Slot10: 535580185
       Tool_Icon_Slot16: 1831209003
       Tool_Icon_Slot06: -10662500

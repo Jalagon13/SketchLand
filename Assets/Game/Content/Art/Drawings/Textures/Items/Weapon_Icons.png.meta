@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: StoneSword_Icon_Alternate
+      name: WoodSword_Icon_Alternate
       rect:
         serializedVersion: 2
         x: 0
@@ -480,7 +480,7 @@ TextureImporter:
       WoodArrow_Icon: 989592332
       WoodBow_Icon: 1970053439
       WoodBow_Held: -342073340
-      StoneSword_Icon_Alternate: 99703789
+      WoodSword_Icon_Alternate: 99703789
       Weapon_Icon_Slot11: -930004384
       Weapon_Icon_Slot12: -1402786335
       Weapon_Icon_Slot13: 403652945

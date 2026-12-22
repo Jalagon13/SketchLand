@@ -505,6 +505,138 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: WoodHelmet_Wearable
+      rect:
+        serializedVersion: 2
+        x: 821
+        y: 886
+        width: 152
+        height: 138
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a52639f4d4140a4af0ff102e89e2820
+      internalID: 1654134371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodBoots_Wearable_Right
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 665
+        width: 80
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 844335c458064c3f9ed130e7134a42af
+      internalID: 754973622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodBoots_Wearable_Left
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 662
+        width: 71
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19b5bcdb387a46e59657164f05ead60a
+      internalID: 557613604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodChestplate_Wearable_Torso
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 769
+        width: 73
+        height: 110
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62e09cb0272042cca19a67a548949e02
+      internalID: 1464999121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodChestplate_Wearable_Shoulder_Right
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 783
+        width: 68
+        height: 80
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05846c9116044529a7d8fe57bc1253e5
+      internalID: 1616719659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodChestplate_Wearable_Shoulder_Left
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 782
+        width: 76
+        height: 80
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a13709a5358498dbcff99d5a64e32d5
+      internalID: 2085847043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -546,6 +678,12 @@ TextureImporter:
       TatteredShirt_Wearable_Torso: -1473609787
       TatteredShorts_Wearable_Left: -1847749494
       TatteredShorts_Wearable_Right: 474762929
+      WoodBoots_Wearable_Left: 557613604
+      WoodBoots_Wearable_Right: 754973622
+      WoodChestplate_Wearable_Shoulder_Left: 2085847043
+      WoodChestplate_Wearable_Shoulder_Right: 1616719659
+      WoodChestplate_Wearable_Torso: 1464999121
+      WoodHelmet_Wearable: 1654134371
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

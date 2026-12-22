@@ -374,7 +374,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icon_Slot13
+      name: WoodHelmet_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -396,7 +396,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icon_Slot14
+      name: WoodChestplate_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -418,7 +418,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icon_Slot15
+      name: WoodBoots_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -480,9 +480,9 @@ TextureImporter:
       Armor_Icon_Slot04: -1428838907
       Armor_Icon_Slot08: 1277831271
       Armor_Icon_Slot12: -648052661
-      Armor_Icon_Slot13: 1114971876
-      Armor_Icon_Slot14: -1434656188
-      Armor_Icon_Slot15: 873029636
+      WoodHelmet_Icon: 1114971876
+      WoodChestplate_Icon: -1434656188
+      WoodBoots_Icon: 873029636
       Armor_Icon_Slot16: 1834659338
       DiamondBoots_Icon: 644692708
       DiamondChestplate_Icon: -1886583589
