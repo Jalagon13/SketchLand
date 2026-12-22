@@ -374,7 +374,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondHelmet_Wearable
+      name: CopperHelmet_Wearable
       rect:
         serializedVersion: 2
         x: 566
@@ -396,7 +396,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondBoots_Wearable_Right
+      name: CopperBoots_Wearable_Right
       rect:
         serializedVersion: 2
         x: 559
@@ -418,7 +418,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondBoots_Wearable_Left
+      name: CopperBoots_Wearable_Left
       rect:
         serializedVersion: 2
         x: 639
@@ -440,7 +440,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondChestplate_Wearable_Torso
+      name: CopperChestplate_Wearable_Torso
       rect:
         serializedVersion: 2
         x: 526
@@ -462,7 +462,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondChestplate_Wearable_Shoulder_Right
+      name: CopperChestplate_Wearable_Shoulder_Right
       rect:
         serializedVersion: 2
         x: 607
@@ -484,7 +484,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondChestplate_Wearable_Shoulder_Left
+      name: CopperChestplate_Wearable_Shoulder_Left
       rect:
         serializedVersion: 2
         x: 680
@@ -651,12 +651,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      DiamondBoots_Wearable_Left: 1854871961
-      DiamondBoots_Wearable_Right: 353701036
-      DiamondChestplate_Wearable_Shoulder_Left: -1123277711
-      DiamondChestplate_Wearable_Shoulder_Right: 513276665
-      DiamondChestplate_Wearable_Torso: -1220524753
-      DiamondHelmet_Wearable: -226940589
+      CopperBoots_Wearable_Left: 1854871961
+      CopperBoots_Wearable_Right: 353701036
+      CopperChestplate_Wearable_Shoulder_Left: -1123277711
+      CopperChestplate_Wearable_Shoulder_Right: 513276665
+      CopperChestplate_Wearable_Torso: -1220524753
+      CopperHelmet_Wearable: -226940589
       GoldBoots_Wearable_Left: 1007510728
       GoldBoots_Wearable_Right: 1336367163
       GoldChestplate_Wearable_Shoulder_Left: 1704466621

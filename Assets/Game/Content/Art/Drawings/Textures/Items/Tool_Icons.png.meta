@@ -330,7 +330,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondPickaxe_Icon
+      name: CopperPickaxe_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -352,7 +352,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondAxe_Icon
+      name: CopperAxe_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -418,7 +418,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondSword_Icon
+      name: CopperSword_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -477,9 +477,9 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
-      DiamondAxe_Icon: -1627728109
-      DiamondPickaxe_Icon: 1603694149
-      DiamondSword_Icon: 43494115
+      CopperAxe_Icon: -1627728109
+      CopperPickaxe_Icon: 1603694149
+      CopperSword_Icon: 43494115
       GoldAxe_Icon: 103005710
       GoldPickaxe_Icon: -1895852302
       GoldSword_Icon: -1795917388

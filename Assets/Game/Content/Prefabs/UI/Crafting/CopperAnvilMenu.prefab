@@ -614,7 +614,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Iron Anvil
+  m_text: Copper Anvil
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -698,7 +698,7 @@ GameObject:
   - component: {fileID: 7537937418086790241}
   - component: {fileID: 4810221906010788425}
   m_Layer: 5
-  m_Name: Iron Anvil Icon
+  m_Name: Copper Anvil Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -775,7 +775,7 @@ GameObject:
   - component: {fileID: 7001659277458891530}
   - component: {fileID: 7951223736276346950}
   m_Layer: 5
-  m_Name: IronAnvilMenu
+  m_Name: CopperAnvilMenu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -857,8 +857,12 @@ MonoBehaviour:
   _sections:
   - Name: Gear
     Recipes:
-    - {fileID: 11400000, guid: e1a2aa1b1e0a445a79a0ea18674caf69, type: 2}
-    - {fileID: 11400000, guid: 37a00dffeb33245118a47208539e2194, type: 2}
+    - {fileID: 11400000, guid: 12e907fb4497c4842b5efc82027ba7a6, type: 2}
+    - {fileID: 11400000, guid: bf9ddd77be50a4ac2ae48ae2bf043e96, type: 2}
+    - {fileID: 11400000, guid: c7587abfd52d942b497f43539f18439c, type: 2}
+    - {fileID: 11400000, guid: 0772608bd9fc44129ca0304b17ea5a0b, type: 2}
+    - {fileID: 11400000, guid: d506b26f1b374a0daeaa0240d36926e9, type: 2}
+    - {fileID: 11400000, guid: e209a7b138e4494da1057ba38b170351, type: 2}
   - Name: Crafting
     Recipes:
     - {fileID: 11400000, guid: 32f2a8d6efd894ce7a9cd6e0ac408b05, type: 2}

@@ -10,16 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e2b0488c44e6342c98721959b16e8839, type: 3}
-  m_Name: DiamondOre_TileConfig
+  m_Name: CopperOre_TileConfig
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.TerrainTileConfigSO
   <RequiredHarvestType>k__BackingField: 1
-  <RequiredMiningTier>k__BackingField: 3
+  <RequiredMiningTier>k__BackingField: 1
   <TileHardness>k__BackingField: 1.75
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 1
   <Size>k__BackingField: {x: 1, y: 1}
-  mapColor: {r: 0.22, g: 0.91, b: 0.98, a: 1}
+  mapColor: {r: 0.82, g: 0.46, b: 0.26, a: 1}
   <TileHitSFX>k__BackingField:
     Guid:
       Data1: -1551361867

@@ -27,5 +27,5 @@ MonoBehaviour:
   <MeleeDamage>k__BackingField: 3
   <KnockbackForce>k__BackingField: 0.2
   <HarvestType>k__BackingField: 2
-  <ToolTier>k__BackingField: 3
-  <ToolMiningSpeed>k__BackingField: 6
+  <ToolTier>k__BackingField: 4
+  <ToolMiningSpeed>k__BackingField: 8

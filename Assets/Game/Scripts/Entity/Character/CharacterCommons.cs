@@ -65,9 +65,9 @@ namespace SketchLand
     {
         None = 0,
         Stone = 1,
-        Iron = 2,
-        Gold = 3,
-        Diamond = 4
+        Copper = 2,
+        Iron = 3,
+        Gold = 4
     }
 
     public enum HarvestType

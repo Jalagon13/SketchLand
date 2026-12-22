@@ -286,7 +286,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondHelmet_Icon
+      name: CopperHelmet_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -308,7 +308,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondChestplate_Icon
+      name: CopperChestplate_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -330,7 +330,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: DiamondBoots_Icon
+      name: CopperBoots_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -484,9 +484,9 @@ TextureImporter:
       WoodChestplate_Icon: -1434656188
       WoodBoots_Icon: 873029636
       Armor_Icon_Slot16: 1834659338
-      DiamondBoots_Icon: 644692708
-      DiamondChestplate_Icon: -1886583589
-      DiamondHelmet_Icon: -520921315
+      CopperBoots_Icon: 644692708
+      CopperChestplate_Icon: -1886583589
+      CopperHelmet_Icon: -520921315
       GoldBoots_Icon: -1856892214
       GoldChestplate_Icon: 281632865
       GoldHelmet_Icon: 539919747

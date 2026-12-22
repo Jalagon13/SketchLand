@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c870073cee61e43189d4c6df2d5b2835, type: 3}
-  m_Name: DiamondChestplate_Item
+  m_Name: CopperChestplate_Item
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ArmorItemSO
-  <ItemName>k__BackingField: Diamond Chestplate
+  <ItemName>k__BackingField: Copper Chestplate
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: -1886583589, guid: af72724c96ecc40658e48b9f124fb21c, type: 3}
   <IsStackable>k__BackingField: 1
@@ -43,5 +43,5 @@ MonoBehaviour:
       <SortingOrder>k__BackingField: 1
       <Channel>k__BackingField: 0
   <ArmorPieceType>k__BackingField: 1
-  <Defense>k__BackingField: 8
+  <Defense>k__BackingField: 4
   _secondaryStats: []

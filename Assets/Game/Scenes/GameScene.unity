@@ -5739,6 +5739,8 @@ MonoBehaviour:
     _amount: 1
   - _ingredient: {fileID: 11400000, guid: f67612d08c6b041a1aac86717b265596, type: 2}
     _amount: 33
+  - _ingredient: {fileID: 11400000, guid: 5934598c0f4ae4fa3b56240e2c6645f3, type: 2}
+    _amount: 33
 --- !u!114 &1178486984
 MonoBehaviour:
   m_ObjectHideFlags: 0

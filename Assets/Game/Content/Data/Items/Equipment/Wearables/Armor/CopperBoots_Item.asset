@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c870073cee61e43189d4c6df2d5b2835, type: 3}
-  m_Name: DiamondBoots_Item
+  m_Name: CopperBoots_Item
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ArmorItemSO
-  <ItemName>k__BackingField: Diamond Boots
+  <ItemName>k__BackingField: Copper Boots
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: 644692708, guid: af72724c96ecc40658e48b9f124fb21c, type: 3}
   <IsStackable>k__BackingField: 1
@@ -36,7 +36,7 @@ MonoBehaviour:
       <SortingOrder>k__BackingField: 1
       <Channel>k__BackingField: 2
   <ArmorPieceType>k__BackingField: 2
-  <Defense>k__BackingField: 5
+  <Defense>k__BackingField: 3
   _secondaryStats:
   - TargetStat: 0
     ModifierType: 1

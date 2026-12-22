@@ -352,7 +352,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Diamond_Icon
+      name: Copper_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -479,7 +479,7 @@ TextureImporter:
     nameFileIdTable:
       Berry_Icon: -2132018790
       CookedMeat_Icon: 1425448261
-      Diamond_Icon: -1198781535
+      Copper_Icon: -1198781535
       Dirt_Icon: -724094166
       GoldOre_Icon: 93287081
       Grass_Icon: -1501257001

@@ -352,7 +352,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: IronAnvil_World
+      name: CopperAnvil_World
       rect:
         serializedVersion: 2
         x: 512
@@ -541,7 +541,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      IronAnvil_World: -2063206996
+      CopperAnvil_World: -2063206996
       BerryBush_World: 581356180
       WoodChest_World: -67420636
       WoodDoor_World_Closed: 2078231749

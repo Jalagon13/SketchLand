@@ -36,7 +36,7 @@ MonoBehaviour:
       <SortingOrder>k__BackingField: 1
       <Channel>k__BackingField: 2
   <ArmorPieceType>k__BackingField: 2
-  <Defense>k__BackingField: 4
+  <Defense>k__BackingField: 5
   _secondaryStats:
   - TargetStat: 0
     ModifierType: 1

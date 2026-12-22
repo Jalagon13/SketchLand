@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24ddd890fc20042c7a954e03d6047e1a, type: 3}
-  m_Name: DiamondPickaxe_Recipe
+  m_Name: CopperAxe_Recipe
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.RecipeSO
-  <OutputItem>k__BackingField: {fileID: 11400000, guid: 6f1e7287ea0e1499b829c30a70407a9f, type: 2}
+  <OutputItem>k__BackingField: {fileID: 11400000, guid: d9ac6ea8ede1543ebae768c9b2bb3491, type: 2}
   <OutputAmonut>k__BackingField: 1
   <Recipe>k__BackingField:
   - _ingredient: {fileID: 11400000, guid: 5934598c0f4ae4fa3b56240e2c6645f3, type: 2}
