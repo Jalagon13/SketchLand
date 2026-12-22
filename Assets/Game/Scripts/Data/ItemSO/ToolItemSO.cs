@@ -12,8 +12,9 @@ namespace SketchLand
         [field: Tooltip("Higher values mine faster. Speed does not unlock higher tiers.")]
         [field: SerializeField, Min(0.01f)] public float ToolMiningSpeed { get; private set; } = 2f;
 
-        public bool CanHarvest(TileConfigSO tile) => tile != null && tile is not ForageableTileConfigSO && !tile.Indestructible
-            && ToolTier >= tile.RequiredMiningTier
+        public bool MeetsMiningTier(TileConfigSO tile) => ToolTier >= tile.RequiredMiningTier;
+
+        public bool CanStrike(TileConfigSO tile) => tile != null && tile is not ForageableTileConfigSO && !tile.Indestructible
             && (tile.RequiredHarvestType == HarvestType.None || HarvestType == tile.RequiredHarvestType);
 
         public override void OnPrimaryActionStarted(Player player) =>

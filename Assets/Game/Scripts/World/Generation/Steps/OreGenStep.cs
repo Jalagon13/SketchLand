@@ -18,6 +18,8 @@ namespace SketchLand
             public WorldZoneSO Zone;
             [Tooltip("Optional tile that veins can replace. Leave empty for any non-ore solid.")]
             public TileConfigSO HostTile;
+            [Tooltip("Restrict every vein tile to the lower half of this zone's background in its column.")]
+            public bool BottomHalfOfBackground;
             public int StartingDepth = 20;
             public int ChunkSize = 30;
             [Tooltip("Average vein attempts per full chunk. Fractional values give a chance of one extra vein.")]
@@ -71,6 +73,19 @@ namespace SketchLand
             int size = Mathf.Max(1, config.ChunkSize);
             ushort oreId = config.OreTile.GetId();
             ushort? hostId = config.HostTile?.GetId();
+            int[] ceilings = null;
+            if (config.BottomHalfOfBackground)
+            {
+                ceilings = new int[ctx.Width];
+                for (int column = 0; column < ctx.Width; column++)
+                {
+                    int end = bottom;
+                    while (end < ctx.Height && ctx.BgGrid[column, end].HasTile) end++;
+                    ceilings[column] = bottom + (end - bottom) / 2;
+                }
+                top = Mathf.Min(top, Mathf.Max(ceilings));
+            }
+
             var seeds = new List<Vector2Int>();
             for (int x = 0; x < ctx.Width; x += size)
             {
@@ -103,6 +118,7 @@ namespace SketchLand
             bool CanPlace(Vector2Int pos)
             {
                 if (!bounds.Contains(pos)) return false;
+                if (ceilings != null && pos.y >= ceilings[pos.x]) return false;
                 if (pos.y > ctx.SurfaceHeightMap[pos.x] - config.StartingDepth) return false;
                 var tile = ctx.FgGrid[pos.x, pos.y];
                 return !tile.IsAir && !oreIds.Contains(tile.TileId) &&

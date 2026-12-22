@@ -28,10 +28,10 @@ MonoBehaviour:
   - rid: 2783294373672517730
   - rid: 2783294373672517731
   - rid: 2783294373672517735
-  - rid: 2783294373672517732
   - rid: 2417915780188864747
   - rid: 2783294373672517734
   - rid: 5575534644221706716
+  - rid: 2783294373672517732
   - rid: 5575534722910519500
   - rid: 5575534722910519530
   - rid: 2783294373672517733
@@ -172,6 +172,7 @@ MonoBehaviour:
           MaxVeinSize: 10
         - OreTile: {fileID: 11400000, guid: 2b58cfe69bd5e4f60b5f4c566d0e67a9, type: 2}
           Zone: {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
+          BottomHalfOfBackground: 1
           HostTile: {fileID: 11400000, guid: de53f42a1a9254889bd3b400b4b4244a, type: 2}
           StartingDepth: 3
           ChunkSize: 25

@@ -28,7 +28,7 @@ namespace SketchLand
             if (grid == null) return false;
 
             tile = grid.GetTileData(cell.x, cell.y);
-            return tile.HasTile && tool.CanHarvest(tile.TileConfig);
+            return tile.HasTile && tool.CanStrike(tile.TileConfig);
         }
 
         public void PlayBreakingSound(TileConfigSO tile, Vector2Int cell)

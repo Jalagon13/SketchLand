@@ -238,6 +238,8 @@ namespace SketchLand
 
             double elapsed = now - _lastMiningUpdate;
             _lastMiningUpdate = now;
+            // Under-tier hits still swing and play impact audio, but never touch break progress.
+            if (!tool.MeetsMiningTier(tile.TileConfig)) return;
             if (grid.AdvanceBreakProgress(cell, elapsed, tool.ToolMiningSpeed, now))
                 StopMining();
         }

@@ -9132,6 +9132,7 @@ Transform:
   - {fileID: 188555075}
   - {fileID: 1132728924}
   - {fileID: 561956223}
+  - {fileID: 1924350011}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1924350005
@@ -9151,6 +9152,60 @@ MonoBehaviour:
   _foregroundDamage: {fileID: 1458897858}
   _backgroundObjects: {fileID: 1608990558}
   _backgroundDamage: {fileID: 407327315}
+--- !u!1 &1924350010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1924350011}
+  - component: {fileID: 1924350012}
+  m_Layer: 0
+  m_Name: Terrain Glints
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1924350011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1924350010}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1924350004}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1924350012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1924350010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7f11232abc945b6b276eac60cb48d77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.TerrainGlintRenderer
+  _camera: {fileID: 330585545}
+  _sprite: {fileID: 21300000, guid: 62ef57c4aa9ced8deb3e53298a525968, type: 3}
+  _tiles:
+  - {fileID: 11400000, guid: 4e2bfbab14d094112b62e2e38ba57c5f, type: 2}
+  - {fileID: 11400000, guid: 2b58cfe69bd5e4f60b5f4c566d0e67a9, type: 2}
+  - {fileID: 11400000, guid: bfb5d2ed56d834cbbace38fbd71f42cf, type: 2}
+  _interval: 1.4
+  _duration: 1
+  _size: 0.48
+  _tint: {r: 1, g: 0.98, b: 0.9, a: 0.5372549}
 --- !u!1 &1942002169
 GameObject:
   m_ObjectHideFlags: 0
