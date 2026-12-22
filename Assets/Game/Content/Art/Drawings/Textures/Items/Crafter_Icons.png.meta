@@ -176,7 +176,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafter_Icon_Slot04
+      name: CopperWorkbench_Icon
       rect:
         serializedVersion: 2
         x: 768
@@ -478,19 +478,19 @@ TextureImporter:
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
       CopperAnvil_Icon: 2114047488
-      Crafter_Icon_Slot11: 323351337
-      Crafter_Icon_Slot12: -1025198537
-      Crafter_Icon_Slot13: 550230151
-      Crafter_Icon_Slot14: 344767402
-      Crafter_Icon_Slot15: 1668276732
-      Crafter_Icon_Slot16: -963440698
-      Crafter_Icon_Slot04: 1906136589
+      CopperWorkbench_Icon: 1906136589
       Crafter_Icon_Slot05: -761154965
       Crafter_Icon_Slot06: 1415347412
       Crafter_Icon_Slot07: 1160464510
       Crafter_Icon_Slot08: 865953802
       Crafter_Icon_Slot09: 327752470
       Crafter_Icon_Slot10: 870733791
+      Crafter_Icon_Slot11: 323351337
+      Crafter_Icon_Slot12: -1025198537
+      Crafter_Icon_Slot13: 550230151
+      Crafter_Icon_Slot14: 344767402
+      Crafter_Icon_Slot15: 1668276732
+      Crafter_Icon_Slot16: -963440698
       Furnace_Icon: 2109044852
       Workbench_Icon: -1712070556
   mipmapLimitGroupName: 

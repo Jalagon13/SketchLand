@@ -227,7 +227,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6208680448429095837, guid: 356360d28944b4f9692f3f2d3753f9c3, type: 3}
       propertyPath: m_Name
-      value: ArmorSlotUI
+      value: ArmorSlot_UI
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 3174087706022003324, guid: 356360d28944b4f9692f3f2d3753f9c3, type: 3}

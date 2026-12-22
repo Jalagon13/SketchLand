@@ -115,10 +115,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 1024
-        width: 512
+        width: 256
         height: 256
-      alignment: 9
-      pivot: {x: 0.25, y: 0.5}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -514,7 +514,7 @@ TextureImporter:
         width: 256
         height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -523,6 +523,28 @@ TextureImporter:
       bones: []
       spriteID: ea45771649b874e538f145599b0a677f
       internalID: -1381061828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CopperWorkbench_World
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e7dadba00a7a4b4180240376370171d
+      internalID: -886337189
       vertices: []
       indices: 
       edges: []
@@ -541,20 +563,21 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      CopperAnvil_World: -2063206996
       BerryBush_World: 581356180
-      WoodChest_World: -67420636
-      WoodDoor_World_Closed: 2078231749
-      WoodDoor_World_Open: 1783058623
+      CopperAnvil_World: -2063206996
+      CopperWorkbench_World: -886337189
       Furnace_World_Off: -1407058181
       Furnace_World_On: 1025090947
-      WoodLadder_World: -817433417
       Mushroom_World: 513539437
       Poop_World: -1691803953
       Sapling_World: -1381061828
       Torch_World_Background: -227786942
       Torch_World_Floor: -144446906
       Torch_World_Wall: 1975926915
+      WoodChest_World: -67420636
+      WoodDoor_World_Closed: 2078231749
+      WoodDoor_World_Open: 1783058623
+      WoodLadder_World: -817433417
       WoodPlatform_World_Flanked: 171562524
       WoodPlatform_World_Left: 816464926
       WoodPlatform_World_Middle: -970438387

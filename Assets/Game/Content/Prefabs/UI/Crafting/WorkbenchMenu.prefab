@@ -866,7 +866,7 @@ MonoBehaviour:
   - Name: Crafting
     Recipes:
     - {fileID: 11400000, guid: f66fba809f0ce4b0485e7905e0247b1d, type: 2}
-    - {fileID: 11400000, guid: 599f71429747046e2aaaa5726fb2fbe3, type: 2}
+    - {fileID: 11400000, guid: fabe5e8d58074598856a724f07db5f62, type: 2}
   - Name: Base
     Recipes:
     - {fileID: 11400000, guid: 2f9ef216a9c4e4eba89412a9815cf8e2, type: 2}

@@ -176,7 +176,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: IronIngot_Icon
+      name: Ingot_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -352,7 +352,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Copper_Icon
+      name: CopperOre_Icon
       rect:
         serializedVersion: 2
         x: 0
@@ -479,11 +479,11 @@ TextureImporter:
     nameFileIdTable:
       Berry_Icon: -2132018790
       CookedMeat_Icon: 1425448261
-      Copper_Icon: -1198781535
+      CopperOre_Icon: -1198781535
       Dirt_Icon: -724094166
       GoldOre_Icon: 93287081
       Grass_Icon: -1501257001
-      IronIngot_Icon: -1134669434
+      Ingot_Icon: -1134669434
       IronOre_Icon: -63505906
       Mushroom_Icon: 38323398
       RawMeat_Icon: 597171210

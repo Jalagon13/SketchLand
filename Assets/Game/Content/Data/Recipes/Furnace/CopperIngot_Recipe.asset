@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ae35b33c93cac4d9f8222ee1e0940337, type: 3}
-  m_Name: IronIngot_Recipe
+  m_Name: CopperIngot_Recipe
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.FurnaceRecipeSO
   <InputItem>k__BackingField: {fileID: 11400000, guid: 8f118cc58053c4854aa4b9cb6b928fa7, type: 2}
   <OutputItem>k__BackingField: {fileID: 11400000, guid: 8d66a3e045bd243edaf2a0a22cec58f5, type: 2}

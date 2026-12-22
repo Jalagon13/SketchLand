@@ -855,22 +855,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.WorkbenchMenuUI
   _sections:
-  - Name: Gear
+  - Name: Equipment
     Recipes:
-    - {fileID: 11400000, guid: 12e907fb4497c4842b5efc82027ba7a6, type: 2}
-    - {fileID: 11400000, guid: bf9ddd77be50a4ac2ae48ae2bf043e96, type: 2}
-    - {fileID: 11400000, guid: c7587abfd52d942b497f43539f18439c, type: 2}
     - {fileID: 11400000, guid: 0772608bd9fc44129ca0304b17ea5a0b, type: 2}
     - {fileID: 11400000, guid: d506b26f1b374a0daeaa0240d36926e9, type: 2}
     - {fileID: 11400000, guid: e209a7b138e4494da1057ba38b170351, type: 2}
-  - Name: Crafting
+  - Name: Weapons
     Recipes:
-    - {fileID: 11400000, guid: 32f2a8d6efd894ce7a9cd6e0ac408b05, type: 2}
-    - {fileID: 11400000, guid: f66fba809f0ce4b0485e7905e0247b1d, type: 2}
-  - Name: Base
-    Recipes:
-    - {fileID: 11400000, guid: 2f9ef216a9c4e4eba89412a9815cf8e2, type: 2}
-    - {fileID: 11400000, guid: 8fa80f7554cc0491393cbd9343f9203f, type: 2}
+    - {fileID: 11400000, guid: 12e907fb4497c4842b5efc82027ba7a6, type: 2}
   _scroll: {fileID: 7951223736276346950}
   _sectionTemplate: {fileID: 6532635248569789957}
   _slotPrefab: {fileID: 203550622481330260, guid: 4140ee1e947a348499a044fd69cdf944, type: 3}
