@@ -132,7 +132,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tool_Icon_Slot02
+      name: WoodHammer_Icon
       rect:
         serializedVersion: 2
         x: 768
@@ -220,7 +220,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tool_Icon_Slot06
+      name: IronHammer_Icon
       rect:
         serializedVersion: 2
         x: 768
@@ -308,7 +308,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tool_Icon_Slot10
+      name: GoldHammer_Icon
       rect:
         serializedVersion: 2
         x: 768
@@ -440,7 +440,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tool_Icon_Slot16
+      name: CopperHammer_Icon
       rect:
         serializedVersion: 2
         x: 768
@@ -478,21 +478,21 @@ TextureImporter:
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
       CopperAxe_Icon: -1627728109
+      CopperHammer_Icon: 1831209003
       CopperPickaxe_Icon: 1603694149
       CopperSword_Icon: 43494115
       GoldAxe_Icon: 103005710
+      GoldHammer_Icon: 535580185
       GoldPickaxe_Icon: -1895852302
       GoldSword_Icon: -1795917388
       IronAxe_Icon: -1876535385
+      IronHammer_Icon: -10662500
       IronPickaxe_Icon: -1222669417
       IronSword_Icon: 28830913
       WoodAxe_Icon: -631927366
+      WoodHammer_Icon: -2144026015
       WoodPickaxe_Icon: -2002231663
       WoodSword_Icon: 387179986
-      Tool_Icon_Slot10: 535580185
-      Tool_Icon_Slot16: 1831209003
-      Tool_Icon_Slot06: -10662500
-      Tool_Icon_Slot02: -2144026015
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

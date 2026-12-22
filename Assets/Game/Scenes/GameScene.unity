@@ -4771,6 +4771,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5c192f0a753d43ffb44d0c0e14f69713, type: 2}
   - {fileID: 11400000, guid: 743d76104c99404f80d8a5befcdb865a, type: 2}
   - {fileID: 11400000, guid: 68da1e9f47a5407f94ed0e871bbcfb02, type: 2}
+  - {fileID: 11400000, guid: fd25f45fa1084989813cfc1e51731e56, type: 2}
+  - {fileID: 11400000, guid: 1ba459aa2ed64de9a42ae595583701c7, type: 2}
+  - {fileID: 11400000, guid: b856583db0ba41a4b67fef8ec2797c04, type: 2}
+  - {fileID: 11400000, guid: 4ac5fdcef6f74820ae36afa5a8036fbe, type: 2}
   _characters:
   - {fileID: 11400000, guid: 76fcdb0a11cdc4208923ac60fc98c916, type: 2}
   - {fileID: 11400000, guid: ba552acffae6b427b9ceaea56ab211f0, type: 2}

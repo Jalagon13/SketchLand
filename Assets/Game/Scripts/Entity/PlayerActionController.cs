@@ -184,7 +184,9 @@ namespace SketchLand
 
             Vector2 aimPoint = WorldManager.ReadMouseWorldPosition();
             bool hasTarget = mining.TryGetMineableTarget(actor, tool, aimPoint, out var cell, out var tile);
-            if (starting)
+            if (tool.TargetsBackground)
+                _toolUseMode = ToolUseMode.Mining;
+            else if (starting)
                 _toolUseMode = hasTarget ? ToolUseMode.Mining : ToolUseMode.Combat;
 
             if (IsSwinging && Item != tool) return;
@@ -206,7 +208,7 @@ namespace SketchLand
                 return;
             }
 
-            TileGrid grid = world.FgGrid;
+            TileGrid grid = world.GetGrid(tool.TargetLayer);
             var root = cell - new Vector2Int(tile.OffsetX, tile.OffsetY);
             double now = Time.timeAsDouble;
             if (_miningGrid != grid || _miningCell != root || _miningTileId != tile.TileId)

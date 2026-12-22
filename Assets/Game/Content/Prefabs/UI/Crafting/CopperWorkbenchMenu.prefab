@@ -858,6 +858,7 @@ MonoBehaviour:
   - Name: Gear
     Recipes:
     - {fileID: 11400000, guid: bf9ddd77be50a4ac2ae48ae2bf043e96, type: 2}
+    - {fileID: 11400000, guid: 151ae9e2a27d46a6a6c7792e4d6aa7f4, type: 2}
     - {fileID: 11400000, guid: c7587abfd52d942b497f43539f18439c, type: 2}
   - Name: Crafting
     Recipes:

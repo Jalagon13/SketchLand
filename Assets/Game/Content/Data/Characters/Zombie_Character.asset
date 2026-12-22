@@ -18,7 +18,7 @@ MonoBehaviour:
   <BaseDamage>k__BackingField: 8
   <KnockbackForce>k__BackingField: 0.15
   <BaseKbResist>k__BackingField: 0.75
-  <BaseSpeed>k__BackingField: 1.5
+  <BaseSpeed>k__BackingField: 1.05
   <BaseIFrameDuration>k__BackingField: 0.17
   <BaseTurnSharpness>k__BackingField: 5
   <CanBeKnockedBacked>k__BackingField: 1
@@ -31,6 +31,15 @@ MonoBehaviour:
   <SpawnCost>k__BackingField: 1
   EnableNaturalSpawning: 1
   SpawnRules:
+  - Name: Forest Daytime
+    Enabled: 1
+    Zones:
+    - {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
+    Phases: 7
+    Weight: 118.7048
+    Location: 0
+    RequireOpenBackground: 1
+    RequireSkyAccess: 0
   - Name: Forest Night
     Enabled: 1
     Zones:
@@ -67,7 +76,8 @@ MonoBehaviour:
     - rid: 2417915168950845619
       type: {class: ZombieRootState, ns: SketchLand, asm: Assembly-CSharp}
       data:
-        <MinJumpSpeed>k__BackingField: 10.25
+        <ShortJumpHeight>k__BackingField: 1
+        <HighJumpHeight>k__BackingField: 2
         <AirborneMoveSpeedMultiplier>k__BackingField: 0.65
         _minJumpTimerDuration: 2.5
         _maxJumpTimerDuration: 6

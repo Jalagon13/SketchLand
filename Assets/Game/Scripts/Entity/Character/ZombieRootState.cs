@@ -13,7 +13,8 @@ namespace SketchLand
         private static readonly int IsMoving = Animator.StringToHash("IsMoving");
 
         [field: Header("Jump Settings")]
-        [field: SerializeField] public float MinJumpSpeed { get; private set; }
+        [field: SerializeField, Min(0.1f)] public float ShortJumpHeight { get; private set; } = 1f;
+        [field: SerializeField, Min(0.1f)] public float HighJumpHeight { get; private set; } = 2f;
         [field: SerializeField] public float AirborneMoveSpeedMultiplier { get; private set; }
 
         [SerializeField, Min(0.1f), Tooltip("Minimum seconds between random jump attempts.")]
@@ -66,7 +67,8 @@ namespace SketchLand
         {
             return new ZombieRootState
             {
-                MinJumpSpeed = MinJumpSpeed,
+                ShortJumpHeight = ShortJumpHeight,
+                HighJumpHeight = HighJumpHeight,
                 AirborneMoveSpeedMultiplier = AirborneMoveSpeedMultiplier,
                 _minJumpTimerDuration = _minJumpTimerDuration,
                 _maxJumpTimerDuration = _maxJumpTimerDuration,
@@ -313,10 +315,13 @@ namespace SketchLand
             bool blockedAhead = (_ctx.DesiredDirection.x < 0f && _ctx.CollisionResult.TouchingLeft)
                 || (_ctx.DesiredDirection.x > 0f && _ctx.CollisionResult.TouchingRight);
             if (!_ctx.IsKnockedBack && !_ctx.CollisionResult.TouchingTop
-                && _ctx.Health.CurrentLifeState.Value != LifeState.Dead && root.MinJumpSpeed > 0f
+                && _ctx.Health.CurrentLifeState.Value != LifeState.Dead
                 && (root.RandomJumpReady || ((root.IsPursuing || root.IsLeaving) && blockedAhead)))
             {
-                _ctx.Velocity.y = root.MinJumpSpeed;
+                float height = UnityEngine.Random.Range(0, 2) == 0 ? root.ShortJumpHeight : root.HighJumpHeight;
+                // Gravity is applied before movement, including on the first airborne tick.
+                const float gravity = ServerCharacter.GravityForce;
+                _ctx.Velocity.y = Mathf.Sqrt(2f * gravity * height) + 0.5f * gravity * Time.fixedDeltaTime;
                 root.ResetJumpTimer();
                 return root.Airborne;
             }
