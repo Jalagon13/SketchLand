@@ -18,6 +18,7 @@ namespace SketchLand
         private Action _onSlotModified;
         private bool _isPlayerSlot;
         private bool _takeOnly;
+        private Predicate<ItemSO> _accepts;
         private TooltipHover _hover;
 
         private void OnDestroy()
@@ -42,13 +43,15 @@ namespace SketchLand
         }
 
         // Called for Chests or external containers
-        public void Initialize(InventorySlot slot, Action onSlotModified, bool takeOnly = false)
+        public void Initialize(InventorySlot slot, Action onSlotModified, bool takeOnly = false,
+            Predicate<ItemSO> accepts = null)
         {
             _slot = slot;
             _hotbarIndex = null;
             _isPlayerSlot = false;
             _onSlotModified = onSlotModified;
             _takeOnly = takeOnly;
+            _accepts = accepts;
             ConfigureTooltipHover();
 
             RefreshUI();
@@ -109,6 +112,7 @@ namespace SketchLand
             if (!rightClick && eventData.button != PointerEventData.InputButton.Left) return;
 
             var cursor = InventoryCursorManager.Instance;
+            if (_accepts != null && !cursor.CursorSlot.IsEmpty && !_accepts(cursor.CursorSlot.GetItemSO())) return;
             if (_takeOnly)
                 cursor.TakeFromSlot(_slot, rightClick, _onSlotModified);
             else if (rightClick)

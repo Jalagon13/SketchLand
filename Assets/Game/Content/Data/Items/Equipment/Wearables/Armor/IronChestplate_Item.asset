@@ -16,6 +16,9 @@ MonoBehaviour:
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: 422360216, guid: af72724c96ecc40658e48b9f124fb21c, type: 3}
   <IsStackable>k__BackingField: 1
+  <SalvageOutputs>k__BackingField:
+  - _ingredient: {fileID: 11400000, guid: 8d66a3e045bd243edaf2a0a22cec58f5, type: 2}
+    _amount: 3
   <HeldPosition>k__BackingField: {x: 0, y: 0, z: 0}
   <HeldRotation>k__BackingField: 0
   <HeldScale>k__BackingField: {x: 1, y: 1, z: 1}

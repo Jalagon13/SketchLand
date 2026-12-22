@@ -176,6 +176,28 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: SalvageStation_Icon
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff0bca81f30c4b55a1e03bc31b9bcdad
+      internalID: 1823764519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: CopperWorkbench_Icon
       rect:
         serializedVersion: 2
@@ -477,6 +499,7 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
+      SalvageStation_Icon: 1823764519
       CopperAnvil_Icon: 2114047488
       CopperWorkbench_Icon: 1906136589
       Crafter_Icon_Slot05: -761154965

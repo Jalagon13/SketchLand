@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3e6628b84a1d44278cce9fcc7e7ef62, type: 3}
+  m_Name: SalvageStation_TileConfig
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.SpriteTileConfigSO
+  <RequiredHarvestType>k__BackingField: 1
+  <RequiredMiningTier>k__BackingField: 0
+  <TileHardness>k__BackingField: 5
+  <LightLevel>k__BackingField: 0
+  <Indestructible>k__BackingField: 0
+  <IsSolid>k__BackingField: 0
+  <Size>k__BackingField: {x: 1, y: 1}
+  mapColor: {r: 0.729412, g: 0.776471, b: 0.847059, a: 1}
+  <TileHitSFX>k__BackingField:
+    Guid:
+      Data1: 385692146
+      Data2: 1168839885
+      Data3: -1768191065
+      Data4: -302468917
+    Path: event:/World/StoneHitSFX
+  <TileDestroyedSFX>k__BackingField:
+    Guid:
+      Data1: 367165706
+      Data2: 1225033850
+      Data3: 743236771
+      Data4: 1138547050
+    Path: event:/World/StoneDestroySFX
+  <InteractBehavior>k__BackingField:
+    rid: 5575534806676537704
+  LootDrops:
+  - _item: {fileID: 11400000, guid: 68da1e9f47a5407f94ed0e871bbcfb02, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 1
+  <BreakOnAttackHit>k__BackingField: 0
+  <RequiresSolidTileBelow>k__BackingField: 0
+  <DrawTile>k__BackingField: {fileID: 11400000, guid: 0113dd2176c64b199412285b69242a48, type: 2}
+  references:
+    version: 2
+    RefIds:
+    - rid: 5575534806676537704
+      type: {class: SalvageStationIB, ns: SketchLand, asm: Assembly-CSharp}
+      data:
+        <MenuPrefab>k__BackingField: {fileID: 4906693303074518786, guid: 256beee8cf6340aab5cd86d1407caad4, type: 3}

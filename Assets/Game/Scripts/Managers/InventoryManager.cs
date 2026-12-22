@@ -284,6 +284,67 @@ namespace SketchLand
             }
         }
 
+        internal bool TrySalvage(InventorySlot[] inputs)
+        {
+            var totals = new Dictionary<ushort, int>();
+            foreach (var input in inputs)
+            {
+                if (input.IsEmpty) continue;
+                var item = input.GetItemSO();
+                if (item == null || !item.IsSalvageable) return false;
+                foreach (var output in item.SalvageOutputs)
+                {
+                    if (output.Item == null || output.Amount <= 0) continue;
+                    ushort id = output.Item.GetId();
+                    totals.TryGetValue(id, out int count);
+                    long total = count + (long)output.Amount * input.Amount;
+                    if (id == 0 || total > int.MaxValue) return false;
+                    totals[id] = (int)total;
+                }
+            }
+            if (totals.Count == 0) return false;
+
+            // Reserve space for the entire batch before consuming any input.
+            var amounts = Array.ConvertAll(PlayerInventory, slot => slot.Amount);
+            var plan = new List<(ushort Id, InventorySlot Slot, int Amount)>();
+            foreach (var (id, total) in totals)
+            {
+                var deliveries = new List<(InventorySlot Slot, int Amount)>();
+                int limit = GetStackLimit(GameDataRegistry.Instance.GetItemSOFromItemId(id));
+                if (!PlanInventoryDelivery(id, total, limit, amounts, deliveries)) return false;
+                foreach (var (slot, amount) in deliveries)
+                    plan.Add((id, slot, amount));
+            }
+
+            foreach (var input in inputs) input.Clear();
+            foreach (var (id, slot, amount) in plan)
+                slot.AssignItem(id, slot.Amount + amount);
+            RefreshInventory();
+            foreach (var (id, total) in totals) PlayCollectFeedback(id, total);
+            return true;
+        }
+
+        internal void ReturnStationInputs(InventorySlot[] inputs, Vector2 position)
+        {
+            var amounts = Array.ConvertAll(PlayerInventory, slot => slot.Amount);
+            foreach (var input in inputs)
+            {
+                if (input.IsEmpty) continue;
+                var deliveries = new List<(InventorySlot Slot, int Amount)>();
+                var item = input.GetItemSO();
+                PlanInventoryDelivery(input.ItemId, input.Amount, GetStackLimit(item), amounts, deliveries);
+                int remainder = input.Amount;
+                foreach (var (slot, amount) in deliveries)
+                {
+                    slot.AssignItem(input.ItemId, slot.Amount + amount);
+                    remainder -= amount;
+                }
+                if (remainder > 0) GameManager.Instance.SpawnItem(item, remainder, position);
+                input.Clear();
+            }
+            RefreshInventory();
+        }
+
         private bool PlanInventoryDelivery(ushort itemId, int amount, int stackLimit, int[] plannedAmounts,
             List<(InventorySlot Slot, int Amount)> deliveries)
         {

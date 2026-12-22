@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SketchLand
@@ -10,6 +11,13 @@ namespace SketchLand
         [field: SerializeField, TextArea] public string Description { get; private set; }
         [field: SerializeField] public Sprite DisplayIcon { get; private set; }
         [field: SerializeField] public bool IsStackable { get; private set; } = true;
+
+        [field: Header("Salvage")]
+        [field: Tooltip("Materials returned per unit. Leave empty to prevent salvaging this item.")]
+        [field: SerializeField] public List<Ingredient> SalvageOutputs { get; private set; } = new();
+
+        public bool IsSalvageable => SalvageOutputs != null &&
+            SalvageOutputs.Exists(output => output.Item != null && output.Amount > 0);
 
         [field: Header("Held Item Pose")]
         [field: Tooltip("HeldItemSprite local position relative to ItemGrip, copied directly from its Transform.")]
