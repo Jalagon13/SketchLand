@@ -14,7 +14,8 @@ namespace SketchLand
         private Vector2 _idleDuration = new(0.35f, 1.15f);
 
         [Header("Shooting")]
-        [SerializeField, Min(0f)] private float _sightRange = 8f;
+        [SerializeField, Min(0f), Tooltip("Maximum distance in tiles to detect a player with clear line of sight.")]
+        private float _detectionRange = 12f;
         [SerializeField, Min(0f)] private float _windupSeconds = 0.42f;
         [SerializeField, Min(0f)] private float _standStillAfterShot = 0.65f;
         [SerializeField, Min(0f), Tooltip("Time spent wandering before another attack can start.")]
@@ -33,7 +34,7 @@ namespace SketchLand
         {
             _wanderDuration = _wanderDuration,
             _idleDuration = _idleDuration,
-            _sightRange = _sightRange,
+            _detectionRange = _detectionRange,
             _windupSeconds = _windupSeconds,
             _standStillAfterShot = _standStillAfterShot,
             _cooldownSeconds = _cooldownSeconds,
@@ -59,12 +60,13 @@ namespace SketchLand
         private ServerCharacter VisiblePlayer()
         {
             Vector2 mouth = _rig.Mouth;
-            float nearest = _sightRange * _sightRange;
+            float nearest = _detectionRange * _detectionRange;
             ServerCharacter target = null;
             var entities = EntityManager.Instance.Entities;
             for (int i = 0; i < entities.Count; i++)
             {
-                if (entities[i] is not ServerCharacter player || !player || player.gameObject.layer != 3 ||
+                if (entities[i] is not ServerCharacter player || !player || !player.isActiveAndEnabled ||
+                    player.gameObject.layer != 3 || !player.Health ||
                     player.Health.CurrentLifeState.Value != LifeState.Alive) continue;
 
                 Vector2 position = player.transform.position;
@@ -153,11 +155,17 @@ namespace SketchLand
             {
                 var ctx = _root._ctx;
                 ctx.Velocity.x = 0f;
+                var player = _fired ? null : _root.VisiblePlayer();
+                if (!_fired && !player)
+                {
+                    Machine.ChangeState(this, _root._wander);
+                    return;
+                }
                 _remaining -= dt;
                 if (_remaining > 0f) return;
 
                 if (!_fired && !ctx.IsKnockedBack && ctx.CollisionResult.TouchingBottom &&
-                    _root.VisiblePlayer() is { } player && _root._rock.ProjectilePrefab is RockProjectile rock)
+                    _root._rock.ProjectilePrefab is RockProjectile rock)
                 {
                     Vector2 mouth = _root._rig.Mouth;
                     Vector2 delta = (Vector2)player.transform.position - mouth;

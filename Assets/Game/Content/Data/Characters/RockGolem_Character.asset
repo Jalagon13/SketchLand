@@ -69,7 +69,7 @@ MonoBehaviour:
       data:
         _wanderDuration: {x: 1.2, y: 3}
         _idleDuration: {x: 0.35, y: 1.15}
-        _sightRange: 8
+        _detectionRange: 12
         _windupSeconds: 0.42
         _standStillAfterShot: 0.65
         _cooldownSeconds: 2.4

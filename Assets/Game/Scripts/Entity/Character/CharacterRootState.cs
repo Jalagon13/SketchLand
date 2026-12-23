@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace SketchLand
 {
@@ -36,6 +37,22 @@ namespace SketchLand
                 _ctx.Health.OnDamaged -= OnDamaged;
 
             _ctx = null;
+        }
+
+        protected bool TryDetectPlayer(float range, out Vector2 delta)
+        {
+            delta = default;
+            var player = Player.Instance != null ? Player.Instance.Character : null;
+            if (!player || !player.isActiveAndEnabled || !player.Health ||
+                player.Health.CurrentLifeState.Value != LifeState.Alive) return false;
+
+            Vector2 origin = _ctx.transform.position;
+            Vector2 target = player.transform.position;
+            if ((target - origin).sqrMagnitude > range * range) return false;
+            var world = WorldManager.Instance;
+            if (!world || world.FgGrid == null || !world.FgGrid.HasLineOfSight(origin, target)) return false;
+            delta = target - origin;
+            return true;
         }
 
         protected virtual void OnDamaged() { }

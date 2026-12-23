@@ -9,6 +9,9 @@ namespace SketchLand
         public override bool SteersVertically => true;
         public override bool CanFollowGround => false;
 
+        [SerializeField, Min(0f), Tooltip("Maximum distance in tiles to detect a player with clear line of sight.")]
+        private float _detectionRange = 12f;
+
         [SerializeField, Range(0f, 1f), Tooltip("Fraction of speed the fly keeps after bouncing off a tile.")]
         private float _bounceDamping = 0.65f;
 
@@ -17,6 +20,8 @@ namespace SketchLand
 
         private readonly FlyingNpcMovement _movement = new();
         private float _approachSide;
+        private float _roamTimer;
+        private Vector2 _roamDirection;
         private float _bestDistance = float.PositiveInfinity;
         private float _stalledTime;
         private float _wanderRemaining;
@@ -24,6 +29,7 @@ namespace SketchLand
 
         public override CharacterRootState CreateInstance() => new FlyRootState
         {
+            _detectionRange = _detectionRange,
             _bounceDamping = _bounceDamping,
             _bounceSteeringRecovery = _bounceSteeringRecovery,
         };
@@ -45,23 +51,32 @@ namespace SketchLand
             }
 
             _movement.Tick(deltaTime);
-            Vector2 desiredVelocity = GetPursuitDirection(deltaTime) * _ctx.Stats.MoveSpeed.GetFloatValue();
+            Vector2 desiredVelocity = GetMovementDirection(deltaTime) * _ctx.Stats.MoveSpeed.GetFloatValue();
             _ctx.Velocity = _movement.Steer(_ctx.Velocity, desiredVelocity, _ctx.Data.BaseTurnSharpness, deltaTime);
 
+            if (desiredVelocity == Vector2.zero && _ctx.Velocity.sqrMagnitude < 0.01f)
+                _ctx.Velocity = Vector2.zero;
             _ctx.DesiredDirection = _ctx.Velocity.normalized;
         }
 
-        private Vector2 GetPursuitDirection(float deltaTime)
+        private Vector2 GetMovementDirection(float deltaTime)
         {
-            var player = Player.Instance != null ? Player.Instance.Character : null;
-            if (player == null || !player.gameObject.activeInHierarchy || player.Health == null
-                || player.Health.CurrentLifeState.Value == LifeState.Dead)
+            if (TryDetectPlayer(_detectionRange, out var delta))
             {
-                ResetProgress();
-                return Vector2.zero;
+                _roamTimer = 0f;
+                _roamDirection = Vector2.zero;
+                return GetFlightDirection(delta, deltaTime);
             }
 
-            return GetFlightDirection(player.transform.position - _ctx.transform.position, deltaTime);
+            ResetProgress();
+            _roamTimer -= deltaTime;
+            if (_roamTimer <= 0f)
+            {
+                bool move = _roamDirection == Vector2.zero;
+                _roamDirection = move ? UnityEngine.Random.insideUnitCircle.normalized : Vector2.zero;
+                _roamTimer = move ? UnityEngine.Random.Range(1.5f, 3f) : UnityEngine.Random.Range(1f, 2.5f);
+            }
+            return _roamDirection;
         }
 
         private void ResetProgress()
@@ -110,6 +125,8 @@ namespace SketchLand
             _ctx.Velocity = reflected;
             if (_wanderRemaining > 0f && reflected.sqrMagnitude > 0f)
                 _wanderDirection = reflected.normalized;
+            if (_roamDirection != Vector2.zero && reflected.sqrMagnitude > 0f)
+                _roamDirection = reflected.normalized;
             _approachSide = -_approachSide;
         }
 

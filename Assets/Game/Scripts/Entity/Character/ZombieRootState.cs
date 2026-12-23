@@ -23,6 +23,8 @@ namespace SketchLand
         private float _maxJumpTimerDuration = 6f;
 
         [Header("AI Settings")]
+        [SerializeField, Min(0f), Tooltip("Maximum distance in tiles to detect a player with clear line of sight.")]
+        private float _detectionRange = 12f;
         [SerializeField, Tooltip("Minimum seconds without forward progress before idling and wandering.")]
         private float _minStuckTime = 1.5f;
         [SerializeField, Tooltip("Maximum seconds without forward progress before idling and wandering.")]
@@ -33,8 +35,6 @@ namespace SketchLand
         [SerializeField, Min(0.1f)] private float _maxIdleTime = 2.5f;
         [SerializeField, Min(0.1f)] private float _minWanderTime = 1.5f;
         [SerializeField, Min(0.1f)] private float _maxWanderTime = 3f;
-        [SerializeField, Min(0f), Tooltip("Seeing the player again within this range can restart pursuit early.")]
-        private float _sightRange = 16f;
 
         [Header("Departure")]
         [SerializeField, Min(0.1f), Tooltip("Seconds without dealing or receiving damage before walking away and despawning.")]
@@ -53,7 +53,6 @@ namespace SketchLand
         private float _retryTimer;
         private float _wanderTimer;
         private float _wanderDirection;
-        private bool _playerWasVisible;
         private float _timeSinceCombat;
         private float _departureTimer;
         private float _departureDirection;
@@ -80,7 +79,7 @@ namespace SketchLand
                 _maxIdleTime = _maxIdleTime,
                 _minWanderTime = _minWanderTime,
                 _maxWanderTime = _maxWanderTime,
-                _sightRange = _sightRange,
+                _detectionRange = _detectionRange,
                 _combatInactivityTimeout = _combatInactivityTimeout
             };
         }
@@ -110,7 +109,8 @@ namespace SketchLand
             _timeSinceCombat = 0f;
             _departureTimer = 0f;
             ResetJumpTimer();
-            BeginPursuit();
+            IsPursuing = false;
+            _retryTimer = _wanderTimer = _wanderDirection = 0f;
             UpdateAI(0f);
         }
 
@@ -167,7 +167,8 @@ namespace SketchLand
             if (!IsLeaving) return;
             IsLeaving = false;
             _departureTimer = 0f;
-            BeginPursuit();
+            _retryTimer = 0f;
+            UpdateAI(0f);
         }
 
         public void UpdateHorizontalMovement(float fixedDeltaTime, float speedMultiplier = 1f)
@@ -190,6 +191,7 @@ namespace SketchLand
         private void BeginPursuit()
         {
             IsPursuing = true;
+            _wanderTimer = _wanderDirection = 0f;
             _stuckTimer = 0f;
             _stuckTime = UnityEngine.Random.Range(_minStuckTime, Mathf.Max(_minStuckTime, _maxStuckTime));
             _progressX = _ctx.transform.position.x;
@@ -203,40 +205,18 @@ namespace SketchLand
                 _ctx.DesiredDirection = Vector2.right * _departureDirection;
                 return;
             }
-            var player = Player.Instance != null ? Player.Instance.Character : null;
-            if (player == null)
+            bool visible = TryDetectPlayer(_detectionRange, out var delta);
+            // Keep the stuck cooldown only while the same target stays in sight.
+            _retryTimer = visible ? Mathf.Max(0f, _retryTimer - deltaTime) : 0f;
+            if (!visible || _retryTimer > 0f)
             {
-                _ctx.DesiredDirection = Vector2.zero;
+                IsPursuing = false;
+                Wander(deltaTime);
                 return;
             }
 
-            if (!IsPursuing)
-            {
-                _retryTimer -= deltaTime;
-                bool visible = CanSeePlayer(player.transform.position);
-                // A player who stayed visible behind an obstacle must not cancel the break immediately.
-                bool spottedPlayer = visible && !_playerWasVisible;
-                _playerWasVisible = visible;
-                if (_retryTimer <= 0f || spottedPlayer)
-                    BeginPursuit();
-                else
-                {
-                    _wanderTimer -= deltaTime;
-                    bool blocked = (_wanderDirection < 0f && _ctx.CollisionResult.TouchingLeft)
-                        || (_wanderDirection > 0f && _ctx.CollisionResult.TouchingRight);
-                    if (_wanderTimer <= 0f || blocked)
-                    {
-                        _wanderDirection = _wanderDirection == 0f ? (UnityEngine.Random.value < 0.5f ? -1f : 1f) : 0f;
-                        _wanderTimer = _wanderDirection == 0f
-                            ? UnityEngine.Random.Range(_minIdleTime, Mathf.Max(_minIdleTime, _maxIdleTime))
-                            : UnityEngine.Random.Range(_minWanderTime, Mathf.Max(_minWanderTime, _maxWanderTime));
-                    }
-                    _ctx.DesiredDirection = Vector2.right * _wanderDirection;
-                    return;
-                }
-            }
-
-            float distance = player.transform.position.x - _ctx.transform.position.x;
+            if (!IsPursuing) BeginPursuit();
+            float distance = delta.x;
             _ctx.DesiredDirection = Mathf.Abs(distance) > 0.1f ? Vector2.right * Mathf.Sign(distance) : Vector2.zero;
             float direction = _ctx.DesiredDirection.x;
             // Measure horizontal travel, so jumping in place cannot reset the stuck timer.
@@ -255,30 +235,22 @@ namespace SketchLand
             _retryTimer = UnityEngine.Random.Range(_minRetryTime, Mathf.Max(_minRetryTime, _maxRetryTime));
             _wanderDirection = 0f;
             _wanderTimer = UnityEngine.Random.Range(_minIdleTime, Mathf.Max(_minIdleTime, _maxIdleTime));
-            _playerWasVisible = CanSeePlayer(player.transform.position);
             _ctx.DesiredDirection = Vector2.zero;
         }
 
-        private bool CanSeePlayer(Vector2 playerPosition)
+        private void Wander(float deltaTime)
         {
-            Vector2 position = _ctx.transform.position;
-            if ((playerPosition - position).sqrMagnitude > _sightRange * _sightRange) return false;
-
-            // Check the foreground tiles along the line between the zombie and player.
-            Vector2Int tile = Vector2Int.FloorToInt(position);
-            Vector2Int end = Vector2Int.FloorToInt(playerPosition);
-            int dx = Mathf.Abs(end.x - tile.x), dy = Mathf.Abs(end.y - tile.y);
-            int stepX = tile.x < end.x ? 1 : -1, stepY = tile.y < end.y ? 1 : -1;
-            int error = dx - dy;
-            while (true)
+            _wanderTimer -= deltaTime;
+            bool blocked = (_wanderDirection < 0f && _ctx.CollisionResult.TouchingLeft)
+                || (_wanderDirection > 0f && _ctx.CollisionResult.TouchingRight);
+            if (_wanderTimer <= 0f || blocked)
             {
-                var data = WorldManager.Instance.FgGrid.GetTileData(tile.x, tile.y);
-                if (data.IsOutOfBounds || (data.HasTile && data.IsSolid)) return false;
-                if (tile == end) return true;
-                int twiceError = error * 2;
-                if (twiceError > -dy) { error -= dy; tile.x += stepX; }
-                if (twiceError < dx) { error += dx; tile.y += stepY; }
+                _wanderDirection = _wanderDirection == 0f ? (UnityEngine.Random.value < 0.5f ? -1f : 1f) : 0f;
+                _wanderTimer = _wanderDirection == 0f
+                    ? UnityEngine.Random.Range(_minIdleTime, Mathf.Max(_minIdleTime, _maxIdleTime))
+                    : UnityEngine.Random.Range(_minWanderTime, Mathf.Max(_minWanderTime, _maxWanderTime));
             }
+            _ctx.DesiredDirection = Vector2.right * _wanderDirection;
         }
     }
 
@@ -316,7 +288,7 @@ namespace SketchLand
                 || (_ctx.DesiredDirection.x > 0f && _ctx.CollisionResult.TouchingRight);
             if (!_ctx.IsKnockedBack && !_ctx.CollisionResult.TouchingTop
                 && _ctx.Health.CurrentLifeState.Value != LifeState.Dead
-                && (root.RandomJumpReady || ((root.IsPursuing || root.IsLeaving) && blockedAhead)))
+                && ((root.RandomJumpReady && _ctx.DesiredDirection.x != 0f) || ((root.IsPursuing || root.IsLeaving) && blockedAhead)))
             {
                 float height = UnityEngine.Random.Range(0, 2) == 0 ? root.ShortJumpHeight : root.HighJumpHeight;
                 // Gravity is applied before movement, including on the first airborne tick.

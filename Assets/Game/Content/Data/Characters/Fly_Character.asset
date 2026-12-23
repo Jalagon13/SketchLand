@@ -66,5 +66,6 @@ MonoBehaviour:
     - rid: 5575534508880167005
       type: {class: FlyRootState, ns: SketchLand, asm: Assembly-CSharp}
       data:
+        _detectionRange: 12
         _bounceDamping: 0.65
         _bounceSteeringRecovery: 0.4

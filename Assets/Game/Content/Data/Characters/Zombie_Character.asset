@@ -91,5 +91,5 @@ MonoBehaviour:
         _maxIdleTime: 2.5
         _minWanderTime: 2
         _maxWanderTime: 5
-        _sightRange: 16
+        _detectionRange: 12
         _combatInactivityTimeout: 120

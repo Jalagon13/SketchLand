@@ -56,8 +56,8 @@ namespace SketchLand
         [field: SerializeField] public EventReference CharacterDeathSFX { get; private set; }
 
         [field: Header("Drops")]
-        [field: SerializeField, Min(0)] public int MinXP { get; private set; }
-        [field: SerializeField, Min(0)] public int MaxXP { get; private set; }
+        [field: SerializeField, MinValue(0)] public int MinXP { get; private set; }
+        [field: SerializeField, MinValue(0)] public int MaxXP { get; private set; }
         [field: SerializeField] public List<LootDropEntry> LootDrops = new();
 
         public void DropLoot(Vector2 position)

@@ -67,6 +67,7 @@ MonoBehaviour:
     - rid: 5575534806676537511
       type: {class: WormRootState, ns: SketchLand, asm: Assembly-CSharp}
       data:
+        _detectionRange: 12
         _passDistance: 3.4
         _turnCooldown: 0.6
         _hopInterval: 2.94

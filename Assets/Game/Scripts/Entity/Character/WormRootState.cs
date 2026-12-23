@@ -9,6 +9,8 @@ namespace SketchLand
     public sealed class WormRootState : CharacterRootState
     {
         [Header("Pursuit")]
+        [SerializeField, Min(0f), Tooltip("Maximum distance in tiles to detect a player with clear line of sight.")]
+        private float _detectionRange = 12f;
         [SerializeField, MinValue(0f), Tooltip("Tiles to travel past the player before turning back on the ground. Set travel speed under Core Stats > Base Speed.")]
         private float _passDistance = 3.4f;
         [SerializeField, Min(0f), Tooltip("Seconds after a turn before the worm can turn back toward the player. Walls can still force a turn.")]
@@ -66,6 +68,9 @@ namespace SketchLand
         private float _stalledTime;
         private float _wanderRemaining;
         private float _wanderTurn;
+        private float _roamTimer;
+        private bool _resting;
+        private bool _hasTarget;
 
         public override CharacterRootState CreateInstance() => new WormRootState { _settingsSource = Settings };
 
@@ -75,7 +80,10 @@ namespace SketchLand
             ResetProgress();
             _turnLock = 0f;
             _heading = 1f;
-            if (TryGetTarget(out var delta)) FaceTarget(delta.x);
+            _roamTimer = 0f;
+            _resting = true;
+            _hasTarget = TryGetTarget(out var delta);
+            if (_hasTarget) FaceTarget(delta.x);
             _nextHop = Settings._hopInterval;
             ctx.SetFacing(_heading);
             if (!ctx.TryGetComponent(out _body) || !_body.ResetChain(ctx, Settings))
@@ -98,14 +106,22 @@ namespace SketchLand
             if (_body != null) _body.Follow(_ctx, _stepDuration);
         }
 
-        private bool TryGetTarget(out Vector2 delta)
+        private bool TryGetTarget(out Vector2 delta) => TryDetectPlayer(Settings._detectionRange, out delta);
+
+        private void Roam(float dt, bool grounded)
         {
-            var player = Player.Instance != null ? Player.Instance.Character : null;
-            delta = default;
-            if (player == null || !player.isActiveAndEnabled || player.Health == null ||
-                player.Health.CurrentLifeState.Value != LifeState.Alive) return false;
-            delta = player.transform.position - _ctx.transform.position;
-            return true;
+            _roamTimer -= dt;
+            if (!grounded || _roamTimer > 0f) return;
+            if (_resting)
+            {
+                _heading = Random.value < 0.5f ? -1f : 1f;
+                _roamTimer = SampleSeconds(Settings._wanderDuration);
+            }
+            else
+            {
+                _roamTimer = Random.Range(1f, 2.5f);
+            }
+            _resting = !_resting;
         }
 
         private void FaceTarget(float dx)
@@ -182,8 +198,29 @@ namespace SketchLand
             bool chase = TryGetTarget(out var delta);
             var contact = _ctx.CollisionResult;
             bool grounded = contact.TouchingBottom && _ctx.Velocity.y <= 0f;
-            if (!chase) ResetProgress();
-            else if (!_ctx.IsKnockedBack) UpdatePursuit(delta, grounded, dt);
+            if (chase != _hasTarget)
+            {
+                ResetProgress();
+                _hasTarget = chase;
+                _turnLock = 0f;
+                _roamTimer = 0f;
+                _resting = !chase;
+                if (chase) FaceTarget(delta.x);
+            }
+            if (!_ctx.IsKnockedBack)
+            {
+                if (chase) UpdatePursuit(delta, grounded, dt);
+                else
+                {
+                    Roam(dt, grounded);
+                    if (grounded && _resting)
+                    {
+                        _ctx.DesiredDirection = Vector2.zero;
+                        _ctx.Velocity = Vector2.down * 0.1f;
+                        return;
+                    }
+                }
+            }
 
             bool wall = _heading > 0 ? contact.TouchingRight : contact.TouchingLeft;
             bool turn = grounded && chase && _wanderRemaining <= 0f && _turnLock <= 0f
