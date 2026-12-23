@@ -177,6 +177,7 @@ namespace SketchLand
                 Character.DesiredDirection = Vector2.zero;
                 Character.Velocity = Vector2.zero;
                 Food?.ClearOnDeath();
+                XPManager.Instance.LoseHalfOnDeath();
             }
             
             if(previousValue == LifeState.Dead && newValue == LifeState.Alive)

@@ -56,10 +56,21 @@ namespace SketchLand
         [field: SerializeField] public EventReference CharacterDeathSFX { get; private set; }
 
         [field: Header("Drops")]
+        [field: SerializeField, Min(0)] public int MinXP { get; private set; }
+        [field: SerializeField, Min(0)] public int MaxXP { get; private set; }
         [field: SerializeField] public List<LootDropEntry> LootDrops = new();
 
         public void DropLoot(Vector2 position)
         {
+            int min = Mathf.Max(0, MinXP);
+            int max = Mathf.Max(min, MaxXP);
+            if (max > 0)
+            {
+                // Roll an inclusive range without overflowing at int.MaxValue.
+                int amount = min == max ? min : Random.Range(min - 1, max) + 1;
+                XPManager.Instance.Drop(position, amount);
+            }
+
             if (LootDrops == null) return;
 
             for (int i = 0; i < LootDrops.Count; i++)

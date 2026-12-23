@@ -57,6 +57,8 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  <MinXP>k__BackingField: 2
+  <MaxXP>k__BackingField: 4
   LootDrops: []
   references:
     version: 2

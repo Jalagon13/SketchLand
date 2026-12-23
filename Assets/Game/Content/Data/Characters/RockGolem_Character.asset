@@ -58,6 +58,8 @@ MonoBehaviour:
       Data3: 743236771
       Data4: 1138547050
     Path: event:/World/StoneDestroySFX
+  <MinXP>k__BackingField: 10
+  <MaxXP>k__BackingField: 16
   LootDrops: []
   references:
     version: 2

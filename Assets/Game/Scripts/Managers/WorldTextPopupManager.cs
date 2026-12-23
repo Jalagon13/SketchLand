@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,12 +21,18 @@ namespace SketchLand
         [SerializeField] private Color _plainTextColor = Color.white;
         [SerializeField, Min(1f)] private float _plainTextFontSize = 8f;
 
+        [Header("XP Collect Popup")]
+        [SerializeField] private Color _xpCollectColor = new(0.3f, 1f, 0.35f);
+        [SerializeField, Min(1f)] private float _xpCollectFontSize = 65f;
+
         [Header("Item Collect Popup")]
         [SerializeField] private ItemCollectWorldPopup _itemCollectPopupPrefab;
         [SerializeField] private Color _itemCollectTextColor = Color.white;
         [SerializeField, Min(1f)] private float _itemCollectFontSize = 20f;
 
-        private readonly Dictionary<ushort, ItemCollectWorldPopup> _activeItemPopups = new();
+        // Item IDs are unsigned. XP shares the popup stack without needing an inventory item.
+        private const int XPKey = -1;
+        private readonly Dictionary<int, ItemCollectWorldPopup> _activePopups = new();
 
         private void Awake()
         {
@@ -68,6 +73,12 @@ namespace SketchLand
             popup.Play();
         }
 
+        public void SpawnXPCollectPopup(Vector3 position, int amount)
+        {
+            if (amount <= 0) return;
+            ShowPickup(XPKey, "XP", amount, position, _xpCollectColor, _xpCollectFontSize);
+        }
+
         public void SpawnItemCollectPopup(ItemSO item, int amount)
         {
             if (item == null)
@@ -82,40 +93,38 @@ namespace SketchLand
                 return;
             }
 
-            Vector3 spawnPosition = Player.Instance.Character.transform.position;
+            ShowPickup(item.GetId(), item.ItemName, amount, Player.Instance.Character.transform.position,
+                _itemCollectTextColor, _itemCollectFontSize);
+        }
 
-            if (!CanSpawnAt(spawnPosition))
+        private void ShowPickup(int key, string label, int amount, Vector3 position, Color color, float fontSize)
+        {
+            if (!CanSpawnAt(position)) return;
+
+            if (!_activePopups.TryGetValue(key, out var popup) || popup == null)
             {
-                return;
+                popup = Instantiate(_itemCollectPopupPrefab, position, Quaternion.identity);
+                _activePopups[key] = popup;
+                popup.AnimationCompleted += completed =>
+                {
+                    if (_activePopups.TryGetValue(key, out var current) && current == completed)
+                        _activePopups.Remove(key);
+                };
             }
 
-            ushort itemId = item.GetId();
-            int totalAmount = amount;
+            popup.Show(position, label, amount, color, fontSize, key == XPKey);
 
-            if (_activeItemPopups.TryGetValue(itemId, out ItemCollectWorldPopup existingPopup))
+            // An item may arrive after XP, including later in the same frame.
+            if (!_activePopups.TryGetValue(XPKey, out var xp) || xp == null) return;
+            if (key == XPKey)
             {
-                _activeItemPopups.Remove(itemId);
-
-                if (existingPopup != null)
-                {
-                    totalAmount += existingPopup.DisplayAmount;
-                    Destroy(existingPopup.gameObject);
-                }
+                foreach (var item in _activePopups.Values)
+                    if (item != null && item != xp) xp.MoveAbove(item);
             }
-
-            ItemCollectWorldPopup popup = Instantiate(_itemCollectPopupPrefab, spawnPosition, Quaternion.identity);
-
-            popup.Initialize(item, totalAmount, _itemCollectTextColor, _itemCollectFontSize);
-            popup.AnimationCompleted += completedPopup =>
+            else
             {
-                if (_activeItemPopups.TryGetValue(itemId, out ItemCollectWorldPopup currentPopup) && currentPopup == completedPopup)
-                {
-                    _activeItemPopups.Remove(itemId);
-                }
-            };
-
-            _activeItemPopups.Add(itemId, popup);
-            popup.Play();
+                xp.MoveAbove(popup);
+            }
         }
 
         private bool CanSpawnAt(Vector3 worldPosition)

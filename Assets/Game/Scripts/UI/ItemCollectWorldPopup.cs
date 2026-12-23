@@ -24,7 +24,8 @@ namespace SketchLand
         private Sequence _sequence;
         private Vector3 _initialPlateLocalPosition;
         private Vector3 _initialPlateLocalScale;
-        private bool _hasPlayed;
+        private bool _isXP;
+        private Vector2 _labelSize;
 
         public int DisplayAmount { get; private set; }
         public event Action<ItemCollectWorldPopup> AnimationCompleted;
@@ -40,6 +41,9 @@ namespace SketchLand
 
             _initialPlateLocalPosition = _plateToMove.localPosition;
             _initialPlateLocalScale = _plateToMove.localScale;
+            // Measure before the animation scales the label down to zero.
+            var rect = _itemText.rectTransform;
+            _labelSize = Vector2.Scale(rect.rect.size, rect.lossyScale);
         }
 
         private void OnDestroy()
@@ -48,43 +52,26 @@ namespace SketchLand
             AnimationCompleted = null;
         }
 
-        public void Initialize(ItemSO item, int amount, Color textColor, float fontSize)
+        public void Show(Vector3 position, string label, int amount, Color color, float fontSize, bool isXP)
         {
-            if (item == null)
-            {
-                Debug.LogError("Cannot initialize an item collect popup with a null item.", this);
-                return;
-            }
-
-            if (amount <= 0)
-            {
-                Debug.LogError($"Cannot initialize an item collect popup with amount {amount}.", this);
-                return;
-            }
-
-            DisplayAmount = amount;
-            
-            _itemText.text = $"+{DisplayAmount} {item.ItemName}";
-            _itemText.color = textColor;
+            // Reuse the live popup so a burst of pickups only has one label and one timer.
+            _sequence?.Kill();
+            _isXP = isXP;
+            DisplayAmount += amount;
+            _itemText.text = $"+{DisplayAmount} {label}";
+            _itemText.color = color;
             _itemText.fontSize = fontSize;
-        }
 
-        public void Play()
-        {
-            if (_hasPlayed)
-            {
-                return;
-            }
-
-            _hasPlayed = true;
-
-            float verticalOffset = FindVerticalOffset();
+            transform.position = position;
+            float verticalOffset = isXP ? _levitateHeight : FindVerticalOffset();
             Vector3 targetLocalPosition = _initialPlateLocalPosition;
 
             transform.position += Vector3.up * verticalOffset;
-            _plateToMove.localPosition = _initialPlateLocalPosition - Vector3.up * verticalOffset;
+            // XP rises within its row instead of passing through the item labels.
+            float rise = isXP ? Mathf.Min(verticalOffset, _verticalSpacing) : verticalOffset;
+            _plateToMove.localPosition = _initialPlateLocalPosition - Vector3.up * rise;
             _plateToMove.localScale = Vector3.zero;
-            Physics2D.SyncTransforms();
+            if (!isXP) Physics2D.SyncTransforms();
 
             _sequence = DOTween.Sequence()
                 .SetLink(gameObject, LinkBehaviour.KillOnDestroy)
@@ -97,6 +84,17 @@ namespace SketchLand
                     AnimationCompleted?.Invoke(this);
                     Destroy(gameObject);
                 });
+        }
+
+        public void MoveAbove(ItemCollectWorldPopup item)
+        {
+            Vector3 position = transform.position;
+            Vector3 other = item.transform.position;
+            Vector2 separation = (_labelSize + item._labelSize) * 0.5f;
+            if (Mathf.Abs(position.x - other.x) >= separation.x) return;
+
+            position.y = Mathf.Max(position.y, other.y + separation.y + _verticalSpacing);
+            transform.position = position;
         }
 
         private float FindVerticalOffset()
@@ -128,7 +126,7 @@ namespace SketchLand
             {
                 ItemCollectWorldPopup otherPopup = overlappingCollider.GetComponentInParent<ItemCollectWorldPopup>();
 
-                if (otherPopup != null && otherPopup != this)
+                if (otherPopup != null && otherPopup != this && !otherPopup._isXP)
                 {
                     return false;
                 }

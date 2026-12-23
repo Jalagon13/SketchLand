@@ -48,6 +48,8 @@ MonoBehaviour:
       Data3: -700748148
       Data4: 1759758874
     Path: event:/Player/PlayerHurtSFX
+  <MinXP>k__BackingField: 0
+  <MaxXP>k__BackingField: 0
   LootDrops: []
   references:
     version: 2

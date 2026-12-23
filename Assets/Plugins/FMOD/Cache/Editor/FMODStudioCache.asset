@@ -27,33 +27,6 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
---- !u!114 &-9082670671657809726
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/SandDestroyedSFX
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/SandDestroyedSFX
-  Guid:
-    Data1: -1423510184
-    Data2: 1266889974
-    Data3: 1737393593
-    Data4: -848103714
-  Banks:
-  - {fileID: -8982631441875359115}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
 --- !u!114 &-8982631441875359115
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69,10 +42,10 @@ MonoBehaviour:
   Path: Assets/Game/Content/Audio/SketchLandFmod/Build/Desktop/World.bank
   Name: World
   StudioPath: bank:/World
-  lastModified: 639333557958916758
+  lastModified: 639336108451299829
   FileSizes:
   - Name: Desktop
-    Value: 5803520
+    Value: 5810880
   Exists: 1
 --- !u!114 &-8424686170783769712
 MonoBehaviour:
@@ -94,6 +67,33 @@ MonoBehaviour:
     Data4: 1708618978
   Banks:
   - {fileID: 3577887858702865261}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-8126046774928761117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/World/KelpHitSFX
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/World/KelpHitSFX
+  Guid:
+    Data1: 1763498630
+    Data2: 1324331639
+    Data3: 1787901594
+    Data4: 1854606365
+  Banks:
+  - {fileID: -8982631441875359115}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -182,60 +182,6 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
---- !u!114 &-7244856045112001981
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/WoodDestroyedSFX
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/WoodDestroyedSFX
-  Guid:
-    Data1: -1391175195
-    Data2: 1120500594
-    Data3: 1478287533
-    Data4: 380314682
-  Banks:
-  - {fileID: -8982631441875359115}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &-7153193879969977625
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/DoorOpenSFX
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/DoorOpenSFX
-  Guid:
-    Data1: -119070837
-    Data2: 1073744737
-    Data3: -2008671564
-    Data4: -1395580817
-  Banks:
-  - {fileID: -8982631441875359115}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
 --- !u!114 &-5572229154658685041
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -317,6 +263,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
+--- !u!114 &-4907228132907090652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/World/StoneDestroySFX
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/World/StoneDestroySFX
+  Guid:
+    Data1: 367165706
+    Data2: 1225033850
+    Data3: 743236771
+    Data4: 1138547050
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &-4768077998354109219
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -344,7 +317,7 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
---- !u!114 &-4462881947711337222
+--- !u!114 &-4355812487125181831
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -354,14 +327,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/Ambience/UnderwaterAMB
+  m_Name: event:/Ambience/BeachAMB
   m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/Ambience/UnderwaterAMB
+  Path: event:/Ambience/BeachAMB
   Guid:
-    Data1: -62627153
-    Data2: 1211437410
-    Data3: -433738342
-    Data4: 2006587476
+    Data1: 995689372
+    Data2: 1176779951
+    Data3: 1183494566
+    Data4: 229374135
   Banks:
   - {fileID: -8982631441875359115}
   IsStream: 1
@@ -370,7 +343,61 @@ MonoBehaviour:
   Parameters: []
   MinDistance: 1
   MaxDistance: 20
-  Length: 120048
+  Length: 26841
+--- !u!114 &-4200854545504467362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/World/SandDestroyedSFX
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/World/SandDestroyedSFX
+  Guid:
+    Data1: -1423510184
+    Data2: 1266889974
+    Data3: 1737393593
+    Data4: -848103714
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-3364509703825552467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/World/StoneHitSFX
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/World/StoneHitSFX
+  Guid:
+    Data1: 385692146
+    Data2: 1168839885
+    Data3: -1768191065
+    Data4: -302468917
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &-3019884686379359991
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -413,11 +440,92 @@ MonoBehaviour:
   Path: Assets/Game/Content/Audio/SketchLandFmod/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639333557958922699
+  lastModified: 639336108403002542
   FileSizes:
   - Name: Desktop
-    Value: 2640
+    Value: 2684
   Exists: 1
+--- !u!114 &-1406313277726101932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/World/WoodHitSFX
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/World/WoodHitSFX
+  Guid:
+    Data1: 663265361
+    Data2: 1341010617
+    Data3: 18740408
+    Data4: 275038047
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-779314686828043938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/World/WoodDestroyedSFX
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/World/WoodDestroyedSFX
+  Guid:
+    Data1: -1391175195
+    Data2: 1120500594
+    Data3: 1478287533
+    Data4: 380314682
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-692498262517791984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/World/XPCollectSFX
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/World/XPCollectSFX
+  Guid:
+    Data1: -612764485
+    Data2: 1118650644
+    Data3: -200566100
+    Data4: -101932408
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &-566181306087128266
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -472,6 +580,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
+--- !u!114 &-264546476118143146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Ambience/UnderwaterAMB
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Ambience/UnderwaterAMB
+  Guid:
+    Data1: -62627153
+    Data2: 1211437410
+    Data3: -433738342
+    Data4: 2006587476
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 1
+  Is3D: 0
+  IsOneShot: 0
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 120048
 --- !u!114 &-190063996927762502
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -499,6 +634,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
+--- !u!114 &-165068679500922020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Ambience/ForestAMB
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Ambience/ForestAMB
+  Guid:
+    Data1: -285468547
+    Data2: 1081422540
+    Data3: 1595198123
+    Data4: 1431236662
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 1
+  Is3D: 0
+  IsOneShot: 0
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 30171
 --- !u!114 &-41482348850798246
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -519,33 +681,6 @@ MonoBehaviour:
     Data4: -1438792589
   Banks:
   - {fileID: 3577887858702865261}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &-10300795804262074
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/SandHitSFX
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/SandHitSFX
-  Guid:
-    Data1: 2070957096
-    Data2: 1079413369
-    Data3: -2118459249
-    Data4: -142417729
-  Banks:
-  - {fileID: -8982631441875359115}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -584,37 +719,38 @@ MonoBehaviour:
   - {fileID: -5165982065052179726}
   - {fileID: -3019884686379359991}
   - {fileID: -7319096536405057105}
-  - {fileID: 5063794651847670332}
-  - {fileID: -7153193879969977625}
-  - {fileID: -4462881947711337222}
-  - {fileID: 3412126794930083884}
-  - {fileID: -7244856045112001981}
-  - {fileID: 7154433745198557922}
-  - {fileID: 8006722257869562558}
-  - {fileID: 4432863096188550666}
-  - {fileID: 4992623391973922254}
   - {fileID: 5889885681609198114}
   - {fileID: -41482348850798246}
-  - {fileID: -10300795804262074}
-  - {fileID: 8784048187313166457}
-  - {fileID: -9082670671657809726}
-  - {fileID: 1946753427569621067}
   - {fileID: -9117670225872358134}
-  - {fileID: 8751255753524379710}
   - {fileID: -529346698122091719}
   - {fileID: -4768077998354109219}
   - {fileID: -7362452079675181944}
-  - {fileID: 2532699624637513635}
   - {fileID: -8424686170783769712}
   - {fileID: 7521341096817836189}
+  - {fileID: -4907228132907090652}
+  - {fileID: 4432349794743532833}
+  - {fileID: 4208186866092918126}
+  - {fileID: 1875698395030447003}
+  - {fileID: -1406313277726101932}
+  - {fileID: -4200854545504467362}
+  - {fileID: -165068679500922020}
+  - {fileID: -8126046774928761117}
+  - {fileID: 4031012113144314098}
+  - {fileID: 5079600358865886907}
+  - {fileID: -4355812487125181831}
+  - {fileID: -264546476118143146}
+  - {fileID: 5645018173139467528}
+  - {fileID: -692498262517791984}
+  - {fileID: -779314686828043938}
+  - {fileID: -3364509703825552467}
   EditorParameters: []
   MasterBanks:
   - {fileID: 7085332518744053529}
   StringsBanks:
   - {fileID: -2037089612849682014}
-  cacheTime: 639333557958922699
+  cacheTime: 639336108451299829
   cacheVersion: 131637
---- !u!114 &1946753427569621067
+--- !u!114 &1875698395030447003
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -624,14 +760,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/KelpDestroyedSFX
+  m_Name: event:/World/SandHitSFX
   m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/KelpDestroyedSFX
+  Path: event:/World/SandHitSFX
   Guid:
-    Data1: -2114601077
-    Data2: 1192694919
-    Data3: -1420537167
-    Data4: -1139276887
+    Data1: 2070957096
+    Data2: 1079413369
+    Data3: -2118459249
+    Data4: -142417729
   Banks:
   - {fileID: -8982631441875359115}
   IsStream: 0
@@ -668,33 +804,6 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
---- !u!114 &2532699624637513635
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/Ambience/ForestAMB
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/Ambience/ForestAMB
-  Guid:
-    Data1: -285468547
-    Data2: 1081422540
-    Data3: 1595198123
-    Data4: 1431236662
-  Banks:
-  - {fileID: -8982631441875359115}
-  IsStream: 1
-  Is3D: 0
-  IsOneShot: 0
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 30171
 --- !u!114 &2853801950772342492
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -722,33 +831,6 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
---- !u!114 &3412126794930083884
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/WoodHitSFX
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/WoodHitSFX
-  Guid:
-    Data1: 663265361
-    Data2: 1341010617
-    Data3: 18740408
-    Data4: 275038047
-  Banks:
-  - {fileID: -8982631441875359115}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
 --- !u!114 &3577887858702865261
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -764,12 +846,12 @@ MonoBehaviour:
   Path: Assets/Game/Content/Audio/SketchLandFmod/Build/Desktop/Entity.bank
   Name: Entity
   StudioPath: bank:/Entity
-  lastModified: 639292086914986733
+  lastModified: 639336108402895988
   FileSizes:
   - Name: Desktop
-    Value: 220608
+    Value: 220640
   Exists: 1
---- !u!114 &4432863096188550666
+--- !u!114 &4031012113144314098
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -779,14 +861,68 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/OreHitSFX
+  m_Name: event:/World/DoorOpenSFX
   m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/OreHitSFX
+  Path: event:/World/DoorOpenSFX
   Guid:
-    Data1: -1551361867
-    Data2: 1282066334
-    Data3: -307415668
-    Data4: 2119187964
+    Data1: -119070837
+    Data2: 1073744737
+    Data3: -2008671564
+    Data4: -1395580817
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &4208186866092918126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/World/OreDestroySFX
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/World/OreDestroySFX
+  Guid:
+    Data1: 1290448922
+    Data2: 1153340809
+    Data3: -829409151
+    Data4: -349986138
+  Banks:
+  - {fileID: -8982631441875359115}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &4432349794743532833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/World/DoorClosedSFX
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/World/DoorClosedSFX
+  Guid:
+    Data1: 1187741970
+    Data2: 1115079145
+    Data3: 191581827
+    Data4: 174573057
   Banks:
   - {fileID: -8982631441875359115}
   IsStream: 0
@@ -811,12 +947,12 @@ MonoBehaviour:
   Path: Assets/Game/Content/Audio/SketchLandFmod/Build/Desktop/UI.bank
   Name: UI
   StudioPath: bank:/UI
-  lastModified: 639274774776515494
+  lastModified: 639336108403842522
   FileSizes:
   - Name: Desktop
     Value: 39616
   Exists: 1
---- !u!114 &4992623391973922254
+--- !u!114 &5079600358865886907
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -826,14 +962,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/StoneHitSFX
+  m_Name: event:/World/KelpDestroyedSFX
   m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/StoneHitSFX
+  Path: event:/World/KelpDestroyedSFX
   Guid:
-    Data1: 385692146
-    Data2: 1168839885
-    Data3: -1768191065
-    Data4: -302468917
+    Data1: -2114601077
+    Data2: 1192694919
+    Data3: -1420537167
+    Data4: -1139276887
   Banks:
   - {fileID: -8982631441875359115}
   IsStream: 0
@@ -843,7 +979,7 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
---- !u!114 &5063794651847670332
+--- !u!114 &5645018173139467528
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -853,14 +989,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/DoorClosedSFX
+  m_Name: event:/World/OreHitSFX
   m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/DoorClosedSFX
+  Path: event:/World/OreHitSFX
   Guid:
-    Data1: 1187741970
-    Data2: 1115079145
-    Data3: 191581827
-    Data4: 174573057
+    Data1: -1551361867
+    Data2: 1282066334
+    Data3: -307415668
+    Data4: 2119187964
   Banks:
   - {fileID: -8982631441875359115}
   IsStream: 0
@@ -939,38 +1075,11 @@ MonoBehaviour:
   Path: Assets/Game/Content/Audio/SketchLandFmod/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639323162043365234
+  lastModified: 639336108402991360
   FileSizes:
   - Name: Desktop
     Value: 1036
   Exists: 1
---- !u!114 &7154433745198557922
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/StoneDestroySFX
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/StoneDestroySFX
-  Guid:
-    Data1: 367165706
-    Data2: 1225033850
-    Data3: 743236771
-    Data4: 1138547050
-  Banks:
-  - {fileID: -8982631441875359115}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
 --- !u!114 &7521341096817836189
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1018,87 +1127,6 @@ MonoBehaviour:
     Data4: 138174823
   Banks:
   - {fileID: 4885350717350460927}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &8006722257869562558
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/OreDestroySFX
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/OreDestroySFX
-  Guid:
-    Data1: 1290448922
-    Data2: 1153340809
-    Data3: -829409151
-    Data4: -349986138
-  Banks:
-  - {fileID: -8982631441875359115}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &8751255753524379710
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/Ambience/BeachAMB
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/Ambience/BeachAMB
-  Guid:
-    Data1: 995689372
-    Data2: 1176779951
-    Data3: 1183494566
-    Data4: 229374135
-  Banks:
-  - {fileID: -8982631441875359115}
-  IsStream: 1
-  Is3D: 0
-  IsOneShot: 0
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 26841
---- !u!114 &8784048187313166457
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/World/KelpHitSFX
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/World/KelpHitSFX
-  Guid:
-    Data1: 1763498630
-    Data2: 1324331639
-    Data3: 1787901594
-    Data4: 1854606365
-  Banks:
-  - {fileID: -8982631441875359115}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1

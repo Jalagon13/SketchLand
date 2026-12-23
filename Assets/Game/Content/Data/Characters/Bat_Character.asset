@@ -56,6 +56,8 @@ MonoBehaviour:
       Data3: -2133570171
       Data4: -1438792589
     Path: event:/Character/DeepOneDeathSFX
+  <MinXP>k__BackingField: 4
+  <MaxXP>k__BackingField: 8
   LootDrops: []
   references:
     version: 2
