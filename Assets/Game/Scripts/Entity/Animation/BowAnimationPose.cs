@@ -33,13 +33,12 @@ namespace SketchLand
         private Vector2 _drawHandControlPosition => _profile.Bow.DrawHandControlPosition;
         private Vector2 _drawnHandPosition => _profile.Bow.DrawnHandPosition;
         private AnimationCurve _drawCurve => _profile.Bow.DrawCurve;
-        private float _raiseDuration => Mathf.Max(0.01f, _profile.Bow.RaiseDuration);
+        private float _raiseDuration;
         private float _releaseDuration => Mathf.Max(0.01f, _profile.Bow.ReleaseDuration);
         private float _returnDuration => Mathf.Max(0.01f, _profile.Bow.ReturnDuration);
 
         private PlayerHeldItemDisplay _heldItemDisplay;
         private float _charge;
-        private float _minimumCharge;
         private float _poseTime;
         private float _releaseTime;
         private float _releaseCharge;
@@ -85,7 +84,7 @@ namespace SketchLand
             UpdateAim();
         }
 
-        public void BeginDraw(BowItemSO bow, ArrowItemSO arrow, PlayerAnimationProfile profile, Vector2 direction)
+        public void BeginDraw(BowItemSO bow, PlayerAnimationProfile profile, Vector2 direction)
         {
             _profile = profile;
             AimDirection = direction;
@@ -93,7 +92,8 @@ namespace SketchLand
             _isReleasing = false;
             _isReturning = false;
             _charge = 0f;
-            _minimumCharge = bow.MinimumCharge;
+            // Keep the raise proportional to the original 0.4-second draw. Release uses profile timing.
+            _raiseDuration = Mathf.Max(0.01f, profile.Bow.RaiseDuration) * (bow.ChargeDuration / 0.4f);
             _poseTime = 0f;
             _releaseTime = 0f;
             _arrowSprite.enabled = false;
@@ -101,8 +101,8 @@ namespace SketchLand
             
             // Keep the authored sprite transform; only the selected bow supplies the artwork.
             _bowSprite.sprite = bow.DrawnSprite;
-            var source = arrow.Projectile.ProjectilePrefab.GetComponentInChildren<SpriteRenderer>();
-            _arrowSprite.sprite = source != null ? source.sprite : arrow.DisplayIcon;
+            var source = bow.Projectile.ProjectilePrefab.GetComponentInChildren<SpriteRenderer>(true);
+            _arrowSprite.sprite = source != null ? source.sprite : null;
             _arrowSprite.transform.localRotation = source != null ? source.transform.localRotation : Quaternion.identity;
             _arrowSprite.transform.localScale = source != null ? source.transform.localScale : Vector3.one;
             _arrowSprite.transform.localPosition = source != null ? source.transform.localPosition : Vector3.zero;
@@ -242,9 +242,8 @@ namespace SketchLand
 
             _arrowRoot.localPosition = (Vector3)nock - _arrowTailOffset;
             
-            // Reveal only after raising and the minimum hold; quick taps never flash an arrow.
             _arrowSprite.enabled = IsActive && !_isReleasing && _poseTime >= _raiseDuration
-                && _charge >= _minimumCharge && _arrowSprite.sprite != null;
+                && _arrowSprite.sprite != null;
         }
 
         public void ResetPose()

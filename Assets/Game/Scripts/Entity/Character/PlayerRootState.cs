@@ -146,12 +146,14 @@ namespace SketchLand
                 && (horizontalInput > 0f ? _ctx.CollisionResult.TouchingRight : _ctx.CollisionResult.TouchingLeft);
             _sprintIdleSeconds = _isSprinting && !hasMoveInput ? _sprintIdleSeconds + fixedDeltaTime : 0f;
 
-            bool canSprint = _ctx.IsOwner && !input.IsGameplayInputBlocked && !walkOnly && !pushingWall
+            // Drawing a bow limits speed without clearing an existing sprint or starting a new one.
+            bool preserveSprint = walkOnly && player.Actions.IsCharging && _isSprinting;
+            bool canSprint = _ctx.IsOwner && !input.IsGameplayInputBlocked && (!walkOnly || preserveSprint) && !pushingWall
                 && _ctx.Health.CurrentLifeState.Value != LifeState.Dead && !_ctx.IsKnockedBack && !IsClimbingLadder;
             bool sprintRequested = hasMoveInput && (sprintPressed || input.SprintHeld);
             _isSprinting = canSprint && (_isSprinting || sprintRequested) && _sprintIdleSeconds < SprintStopGraceSeconds;
 
-            float targetSpeed = _isSprinting ? player.SprintSpeed : _ctx.Data.BaseSpeed;
+            float targetSpeed = _isSprinting && !walkOnly ? player.SprintSpeed : _ctx.Data.BaseSpeed;
             float blend = 1f - Mathf.Exp(-player.SprintTransitionSharpness * fixedDeltaTime);
             
             MovementSpeed = Mathf.Lerp(MovementSpeed, targetSpeed, blend);

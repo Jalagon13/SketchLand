@@ -36,7 +36,6 @@ namespace SketchLand
         public Vector2 ProjectileOrigin => (Vector2)transform.position + _projectileOriginOffset;
         public Vector2 MeleeOrigin => (Vector2)transform.position + _meleeOriginOffset;
         public ItemSO Item { get; private set; }
-        public ArrowItemSO Arrow { get; private set; }
         public bool IsCharging => Kind == PlayerActionKind.BowCharge;
         public bool IsSwinging => Kind == PlayerActionKind.Swing;
         public bool IsMining => Kind == PlayerActionKind.Mining;
@@ -56,6 +55,10 @@ namespace SketchLand
         private InventorySlot _sourceSlot;
         private readonly PlayerActionClock _swingClock = new();
         private double _nextSwingAt;
+        private bool _repeatBow;
+        private bool _automaticDraw;
+        private bool _queuedDraw;
+        private double _drawStartedAt;
         private enum ToolUseMode { None, Combat, Mining }
         // The input can stay held after its current tile or swing ends.
         private ToolUseMode _toolUseMode;
@@ -111,11 +114,9 @@ namespace SketchLand
                 if (_swingClock.AdvanceTo(Time.time - StartedAt)) ResolveImpact();
                 if (_swingClock.IsComplete) Cancel();
             }
-            else if (IsCharging)
+            else if (IsCharging || Kind == PlayerActionKind.BowReleased)
             {
-                if (!CanContinueCharge()) { Cancel(); return; }
-                var bow = (BowItemSO)Item;
-                Charge = Mathf.Clamp01((Time.time - StartedAt) / Mathf.Max(0.01f, bow.ChargeDuration));
+                UpdateBow((BowItemSO)Item);
             }
             else if (IsEating)
             {
@@ -129,7 +130,6 @@ namespace SketchLand
                     Cancel();
                 }
             }
-            else if (Kind == PlayerActionKind.BowReleased && !IsSameItemSelected()) Cancel();
         }
 
         public void StartEating(Player actor, ConsumableItemSO food)
@@ -260,33 +260,73 @@ namespace SketchLand
 
         public void StartCharge(Player actor, BowItemSO bow, Vector2 aimPoint)
         {
-            if (!CanAct || IsSwinging || IsCharging || actor == null || actor.Character != _character || bow == null) return;
-            ArrowItemSO arrow = FindArrow();
-            if (arrow == null) return;
+            if (!CanAct || IsSwinging || actor == null || actor.Character != _character || bow == null) return;
+            if (IsCharging)
+            {
+                if (Item == bow && IsSameItemSelected()) _repeatBow = true;
+                return;
+            }
+            if (Kind == PlayerActionKind.BowReleased && Item == bow && IsSameItemSelected()
+                && Time.timeAsDouble < _drawStartedAt + bow.ShotInterval)
+            {
+                // A tap during release waits for the next draw instead of bypassing the fire rate.
+                _queuedDraw = true;
+                _repeatBow = true;
+                return;
+            }
             Cancel();
+            BeginDraw(actor, bow, aimPoint, Time.timeAsDouble, false);
+            _repeatBow = IsCharging;
+        }
+
+        public void StopBowRepeat()
+        {
+            _repeatBow = false;
+            // A click commits its first arrow. Releasing during a later draw stops immediately.
+            if (IsCharging && _automaticDraw) Cancel();
+        }
+
+        private void BeginDraw(Player actor, BowItemSO bow, Vector2 aimPoint, double start, bool automatic)
+        {
+            if (!bow.HasValidProjectile) { Cancel(); return; }
             _actor = actor;
             Item = bow;
-            Arrow = arrow;
             _sourceSlot = InventoryInputManager.Instance.GetActiveInvSlot();
+            _automaticDraw = automatic;
+            _queuedDraw = false;
+            _drawStartedAt = start;
             Begin(PlayerActionKind.BowCharge);
+            StartedAt = (float)start;
             SetAimPoint(aimPoint);
         }
 
-        public void ReleaseCharge(BowItemSO bow, Vector2 aimPoint)
+        private void UpdateBow(BowItemSO bow)
         {
-            if (!IsCharging || Item != bow) return;
-            Charge = Mathf.Clamp01((Time.time - StartedAt) / Mathf.Max(0.01f, bow.ChargeDuration));
-            if (!CanAct || !CanContinueCharge() || WorldManager.Instance.MouseOverUI || Charge < bow.MinimumCharge)
+            if (!IsSameItemSelected() || GameInput.Instance.IsGameplayInputBlocked
+                || !WorldManager.Instance.IsWorldReady || WorldManager.Instance.MouseOverUI)
             { Cancel(); return; }
-            SetAimPoint(aimPoint);
+
+            if (!IsCharging)
+            {
+                double now = Time.timeAsDouble;
+                double nextDrawAt = _drawStartedAt + Mathf.Max(bow.ShotInterval, bow.ChargeDuration);
+                if ((!_queuedDraw && !_repeatBow) || now < nextDrawAt) return;
+                // Carry normal frame overshoot forward, but never skip a draw after a stall.
+                double start = now - nextDrawAt < bow.ChargeDuration ? nextDrawAt : now;
+                BeginDraw(_actor, bow, WorldManager.MouseWorldPosition, start, !_queuedDraw);
+                return;
+            }
+
+            if (!bow.HasValidProjectile) { Cancel(); return; }
+            Charge = Mathf.Clamp01((float)((Time.timeAsDouble - _drawStartedAt) / bow.ChargeDuration));
+            if (Charge < 1f) return;
+
+            SetAimPoint(WorldManager.MouseWorldPosition);
             Vector2 origin = ProjectileOrigin;
-            if (SpawnOverlapsTerrain(origin, Arrow.Projectile)) { Cancel(); return; }
-            int damage = Mathf.RoundToInt(Mathf.Lerp(Arrow.Projectile.MinBaseDamage, Arrow.Projectile.MaxBaseDamage, Charge));
-            float knockback = Mathf.Lerp(Arrow.Projectile.MinBaseKnockbackForce, Arrow.Projectile.MaxBaseKnockbackForce, Charge);
-            var projectile = ProjectileManager.SpawnProjectile(Arrow.Projectile, origin,
-                AimDirection * bow.GetLaunchSpeed(Charge), _character, damage, knockback);
+            if (SpawnOverlapsTerrain(origin, bow.Projectile)) { Cancel(); return; }
+            var projectile = ProjectileManager.SpawnProjectile(bow.Projectile, origin,
+                AimDirection * bow.LaunchSpeed, _character);
             if (projectile == null) { Cancel(); return; }
-            InventoryManager.Instance.RemoveItem(Arrow, 1);
             Kind = PlayerActionKind.BowReleased;
             ReleasedAt = Time.time;
             ShotSequence++;
@@ -376,9 +416,9 @@ namespace SketchLand
         {
             _miningGrid = null;
             if (Kind == PlayerActionKind.None) return;
+            _repeatBow = _queuedDraw = _automaticDraw = false;
             Kind = PlayerActionKind.None;
             Item = null;
-            Arrow = null;
             _sourceSlot = null;
             _actor = null;
             Charge = 0f;
@@ -391,18 +431,6 @@ namespace SketchLand
         {
             var slot = InventoryInputManager.Instance.GetActiveInvSlot();
             return slot != null && slot == _sourceSlot && !slot.IsEmpty && slot.GetItemSO() == Item;
-        }
-
-        private bool CanContinueCharge() => IsSameItemSelected() && Arrow != null
-            && Arrow.Projectile != null && Arrow.Projectile.ProjectilePrefab != null
-            && InventoryManager.Instance.GetTotalItemCount(Arrow) > 0;
-
-        private static ArrowItemSO FindArrow()
-        {
-            foreach (var slot in InventoryManager.Instance.PlayerInventory)
-                if (!slot.IsEmpty && slot.GetItemSO() is ArrowItemSO arrow
-                    && arrow.Projectile != null && arrow.Projectile.ProjectilePrefab != null) return arrow;
-            return null;
         }
 
         private void OnDisable()

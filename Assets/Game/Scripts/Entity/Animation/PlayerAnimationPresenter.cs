@@ -128,7 +128,7 @@ namespace SketchLand
                 else if (_actions.Kind == PlayerActionKind.BowCharge || _actions.Kind == PlayerActionKind.BowReleased)
                 {
                     var profile = ProfileFor(_actions.Item, _defaultBow);
-                    if (profile != null) _bow.BeginDraw((BowItemSO)_actions.Item, _actions.Arrow, profile, _actions.AimDirection);
+                    if (profile != null) _bow.BeginDraw((BowItemSO)_actions.Item, profile, _actions.AimDirection);
                 }
                 else if (_actions.IsEating)
                 {

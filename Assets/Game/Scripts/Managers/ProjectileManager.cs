@@ -10,8 +10,6 @@ namespace SketchLand
             Vector2 position,
             Vector2 initialVelocity,
             Entity sourceEntity = null,
-            int? damageOverride = null,
-            float? knockbackOverride = null,
             ProjectileFaction? factionOverride = null)
         {
             if (projectileSO == null || projectileSO.ProjectilePrefab == null)
@@ -30,15 +28,12 @@ namespace SketchLand
             // Resolve faction (infer from source entity if not explicitly provided)
             ProjectileFaction faction = factionOverride ?? InferFaction(sourceEntity, projectileSO.DefaultFaction);
 
-            int damage = damageOverride ?? projectileSO.MaxBaseDamage;
-
-            // Initialize stats (SO defaults + optional weapon overrides)
             projectile.Initialize(
                 so: projectileSO,
                 initialVelocity: initialVelocity,
                 source: sourceEntity,
-                damage: damage,
-                knockback: knockbackOverride ?? projectileSO.MaxBaseKnockbackForce,
+                damage: projectileSO.BaseDamage,
+                knockback: projectileSO.BaseKnockbackForce,
                 faction: faction
             );
 

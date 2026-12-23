@@ -1,6 +1,5 @@
 using FMODUnity;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace SketchLand
 {
@@ -14,14 +13,10 @@ namespace SketchLand
 
         [field: Header("Combat Stats")]
         [field: SerializeField] public ProjectileFaction DefaultFaction { get; private set; } = ProjectileFaction.Friendly;
-        [field: SerializeField] public int MinBaseDamage { get; private set; } = 10;
-        [field: SerializeField] public int MaxBaseDamage { get; private set; } = 10;
+        [field: SerializeField, Min(0)] public int BaseDamage { get; private set; } = 10;
         [field: SerializeField] public int BasePenetration { get; private set; } = 1; // 1 = dies on first hit, -1 = infinite
-        [field: Tooltip("Minimum fraction of global knockback speed, used at minimum bow charge.")]
-        [field: SerializeField, Range(0f, 1f)] public float MinBaseKnockbackForce { get; private set; } = 0.07f;
-        [field: Tooltip("Maximum fraction of global knockback speed, used at full bow charge or for uncharged projectiles.")]
-        [field: FormerlySerializedAs("<BaseKnockbackForce>k__BackingField")]
-        [field: SerializeField, Range(0f, 1f)] public float MaxBaseKnockbackForce { get; private set; } = 0.07f;
+        [field: Tooltip("Fraction of global knockback speed.")]
+        [field: SerializeField, Range(0f, 1f)] public float BaseKnockbackForce { get; private set; } = 0.07f;
 
         [field: Header("Feel")]
         [field: SerializeField] public GameObject HitImpactPrefab { get; private set; }
@@ -32,10 +27,8 @@ namespace SketchLand
 
         private void OnValidate()
         {
-            MinBaseDamage = Mathf.Max(0, MinBaseDamage);
-            MaxBaseDamage = Mathf.Max(MinBaseDamage, MaxBaseDamage);
-            MinBaseKnockbackForce = Mathf.Clamp01(MinBaseKnockbackForce);
-            MaxBaseKnockbackForce = Mathf.Clamp(MaxBaseKnockbackForce, MinBaseKnockbackForce, 1f);
+            BaseDamage = Mathf.Max(0, BaseDamage);
+            BaseKnockbackForce = Mathf.Clamp01(BaseKnockbackForce);
         }
     }
 }

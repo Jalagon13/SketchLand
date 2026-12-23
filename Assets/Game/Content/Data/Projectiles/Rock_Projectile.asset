@@ -16,11 +16,9 @@ MonoBehaviour:
   <BaseLifetime>k__BackingField: 5
   <IgnoreTileCollision>k__BackingField: 0
   <DefaultFaction>k__BackingField: 1
-  <MinBaseDamage>k__BackingField: 10
-  <MaxBaseDamage>k__BackingField: 10
+  <BaseDamage>k__BackingField: 10
   <BasePenetration>k__BackingField: 1
-  <MinBaseKnockbackForce>k__BackingField: 0.07
-  <MaxBaseKnockbackForce>k__BackingField: 0.07
+  <BaseKnockbackForce>k__BackingField: 0.07
   <HitImpactPrefab>k__BackingField: {fileID: 0}
   <ImpactSFX>k__BackingField:
     Guid:

@@ -867,6 +867,7 @@ MonoBehaviour:
   - Name: Weapons
     Recipes:
     - {fileID: 11400000, guid: 12e907fb4497c4842b5efc82027ba7a6, type: 2}
+    - {fileID: 11400000, guid: efc663112aead4e4e9252ca776bef4ed, type: 2}
   _scroll: {fileID: 7951223736276346950}
   _sectionTemplate: {fileID: 6532635248569789957}
   _slotPrefab: {fileID: 203550622481330260, guid: 4140ee1e947a348499a044fd69cdf944, type: 3}
