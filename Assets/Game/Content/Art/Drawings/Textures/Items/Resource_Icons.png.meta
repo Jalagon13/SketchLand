@@ -440,7 +440,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Resource_Icon_Slot16
+      name: Sand_Icon
       rect:
         serializedVersion: 2
         x: 768
@@ -487,7 +487,7 @@ TextureImporter:
       IronOre_Icon: -63505906
       Mushroom_Icon: 38323398
       RawMeat_Icon: 597171210
-      Resource_Icon_Slot16: 1889336526
+      Sand_Icon: 1889336526
       SketchNote_Icon: 304760144
       Stone_Icon: 184825950
       Wood_Icon: -1327560853

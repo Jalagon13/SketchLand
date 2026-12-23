@@ -122,7 +122,8 @@ namespace SketchLand
                 if (pos.y > ctx.SurfaceHeightMap[pos.x] - config.StartingDepth) return false;
                 var tile = ctx.FgGrid[pos.x, pos.y];
                 return !tile.IsAir && !oreIds.Contains(tile.TileId) &&
-                       (!hostId.HasValue || tile.TileId == hostId.Value);
+                       (!hostId.HasValue || tile.TileId == hostId.Value ||
+                        (ctx.ClumpHosts.TryGetValue(pos, out ushort host) && host == hostId.Value));
             }
         }
 

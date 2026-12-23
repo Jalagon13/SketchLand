@@ -36,6 +36,9 @@ namespace SketchLand
         private MapManager _source;
         private Texture2D _texture => _source.Texture;
         private TMP_Text _fogLabel;
+#if UNITY_EDITOR
+        private Vector2Int? _teleportCell;
+#endif
 
         private bool _openAfterReload;
         private bool _open;
@@ -74,6 +77,10 @@ namespace SketchLand
             {
                 if (toggle)
                 {
+#if UNITY_EDITOR
+                    if (_teleportCell is Vector2Int cell && IsLocalHost() && Player.Instance != null)
+                        Player.Instance.TeleportFromMap(cell);
+#endif
                     Close();
                     return;
                 }
@@ -143,6 +150,10 @@ namespace SketchLand
 
             _open = false;
             _dragging = false;
+#if UNITY_EDITOR
+            _teleportCell = null;
+            if (_status != null) _status.text = "";
+#endif
             if (IsLocalHost()) Time.timeScale = _previousTimeScale;
             if (!_regenerating && _input != null) _input.SetGameplayInputBlocked(false);
 
@@ -217,13 +228,30 @@ namespace SketchLand
             Vector2Int cell = Vector2Int.FloorToInt((pointer - _origin) / _zoom);
             bool overWorld = overViewport && _world.FgGrid.IsInBounds(cell.x, cell.y);
             _coordinates.text = overWorld ? $"Tile  {cell.x}, {cell.y}" : "Tile  —";
+#if UNITY_EDITOR
+            if (overWorld && mouse.rightButton.wasPressedThisFrame && IsLocalHost())
+            {
+                bool valid = Player.Instance.TryGetMapDestination(cell, out _);
+                _teleportCell = valid ? cell : null;
+                _status.text = valid
+                    ? $"M to teleport to {cell.x}, {cell.y}"
+                    : "Can't teleport there. Choose an open tile.";
+            }
+#endif
         }
 
         private void UpdatePlayerMarker()
         {
             var player = Player.Instance.Character;
             if (player != null)
-                _playerMarker.anchoredPosition = _origin + (Vector2)player.transform.position * _zoom;
+            {
+                Vector2 position = player.transform.position;
+#if UNITY_EDITOR
+                if (_teleportCell is Vector2Int cell)
+                    position = cell + Vector2.one * 0.5f;
+#endif
+                _playerMarker.anchoredPosition = _origin + position * _zoom;
+            }
 
             _playerMarker.gameObject.SetActive(player != null && _viewport.rect.Contains(_playerMarker.anchoredPosition));
         }
@@ -326,7 +354,8 @@ namespace SketchLand
                 MakeButton(panel, "Generate From Seed", 358f, GenerateFromSeed);
                 MakeButton(panel, "Generate Random World", 398f,
                     () => BeginRegeneration(UnityEngine.Random.Range(0, int.MaxValue)));
-                _status = MakeLabel(Row(panel, "Status", 442f, 58f), "", 16f, SecondaryText);
+                MakeLabel(Row(panel, "Teleport", 442f, 26f), "Right-click to set teleport", 16f, Color.white);
+                _status = MakeLabel(Row(panel, "Status", 472f, 58f), "", 16f, SecondaryText);
                 _status.textWrappingMode = TextWrappingModes.Normal;
                 _status.alignment = TextAlignmentOptions.TopLeft;
             }

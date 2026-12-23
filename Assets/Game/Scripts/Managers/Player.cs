@@ -122,6 +122,35 @@ namespace SketchLand
             _hasInitialSpawn = true;
         }
 
+#if UNITY_EDITOR
+        internal bool TryGetMapDestination(Vector2Int cell, out Vector3 destination)
+        {
+            destination = default;
+            if (Character == null || Character.Health.CurrentLifeState.Value != LifeState.Alive)
+                return false;
+
+            // The selected tile is where the player's feet go.
+            destination = new Vector3(cell.x + 0.5f, cell.y + Character.ColliderSize.y * 0.5f,
+                Character.transform.position.z);
+            return WorldManager.Instance.IsSpawnAreaClear(destination, Character.ColliderSize);
+        }
+
+        internal void TeleportFromMap(Vector2Int cell)
+        {
+            if (!TryGetMapDestination(cell, out var destination)) return;
+
+            Character.Velocity = Vector2.zero;
+            Character.DesiredDirection = Vector2.zero;
+            Character.ClearKnockback();
+            Character.ResetFallTracking();
+            JumpPressed = false;
+            if (Character.TryGetComponent(out ClientNetworkTransform networkTransform) && networkTransform.IsSpawned)
+                networkTransform.Teleport(destination, Character.transform.rotation, Character.transform.localScale);
+            else
+                Character.transform.position = destination;
+        }
+#endif
+
         public void BindCharacter(ServerCharacter character)
         {
             if (Character == character) return;

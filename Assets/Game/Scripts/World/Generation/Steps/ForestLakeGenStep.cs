@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
@@ -18,6 +19,12 @@ namespace SketchLand
         public Vector2Int MediumWidth = new(18, 32);
         public Vector2Int MediumDepth = new(5, 9);
         [Range(0, 1)] public float MediumShelfChance = 0.4f;
+
+        [Header("Sand deposits")]
+        public TerrainTileConfigSO SandTile;
+        public Vector2Int DepositsPerLake = new(2, 4);
+        [Tooltip("Target tiles per patch, limited by available solid terrain.")]
+        public Vector2Int TilesPerDeposit = new(4, 8);
 
         public override IEnumerator Execute(WorldGenContext ctx)
         {
@@ -58,8 +65,51 @@ namespace SketchLand
                     ctx.SurfaceHeightMap[i] = floor;
                     ctx.PoolColumns.Add(i);
                 }
+                GenerateLakeSand(ctx, x, width, line);
                 x += width + Mathf.Max(1, MinimumSpacing) - 1;
                 small = random.NextDouble() < SmallLakeChance;
+            }
+        }
+
+        private void GenerateLakeSand(WorldGenContext ctx, int start, int width, int line)
+        {
+            if (SandTile == null) return;
+            // Keep sand tuning independent of the lake layout and other lakes' patches.
+            var random = new System.Random(ctx.Seed ^ 0x53616e64 ^ start);
+            var sand = new TileData(SandTile.GetId());
+            int span = width + 2; // Include both dry banks.
+            int count = Pick(DepositsPerLake, random, 0, (span + 1) / 2);
+            if (count == 0) return;
+            int shore = random.Next(2) == 0 ? 0 : count - 1;
+            var frontier = new List<Vector2Int>();
+            for (int i = 0; i < count; i++)
+            {
+                // Reserve one untouched column between patches, even on narrow ponds.
+                int left = start - 1 + i * (span + 1) / count;
+                int right = start - 1 + (i + 1) * (span + 1) / count - 2;
+                int x = i == shore ? (i == 0 ? left : right) : random.Next(left, right + 1);
+                int y = x < start || x >= start + width ? line : ctx.SurfaceHeightMap[x];
+                int target = Pick(TilesPerDeposit, random, 1, span * 4);
+
+                // Grow from a water-facing tile without crossing air or filling caves.
+                frontier.Clear();
+                frontier.Add(new Vector2Int(x, y));
+                while (target > 0 && frontier.Count > 0)
+                {
+                    int index = random.Next(frontier.Count);
+                    var p = frontier[index];
+                    frontier.RemoveAt(index);
+                    if (p.x < left || p.x > right || p.y < ctx.Zones[0].MinY || p.y >= ctx.Height ||
+                        Mathf.Abs(p.x - x) > 2 || Mathf.Abs(p.y - y) > 2) continue;
+                    var tile = ctx.FgGrid[p.x, p.y];
+                    if (!tile.IsSolid || tile.TileConfig is not TerrainTileConfigSO terrain || terrain == SandTile) continue;
+                    ctx.FgGrid[p.x, p.y] = sand;
+                    target--;
+                    frontier.Add(p + Vector2Int.left);
+                    frontier.Add(p + Vector2Int.right);
+                    frontier.Add(p + Vector2Int.up);
+                    frontier.Add(p + Vector2Int.down);
+                }
             }
         }
 

@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2b0488c44e6342c98721959b16e8839, type: 3}
+  m_Name: Sand_TileConfig
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.TerrainTileConfigSO
+  <RequiredHarvestType>k__BackingField: 1
+  <TileHardness>k__BackingField: 1.25
+  <LightLevel>k__BackingField: 0
+  <Indestructible>k__BackingField: 0
+  <IsSolid>k__BackingField: 1
+  <Size>k__BackingField: {x: 1, y: 1}
+  mapColor: {r: 0.94, g: 0.79, b: 0.51, a: 1}
+  <TileHitSFX>k__BackingField:
+    Guid:
+      Data1: 2070957096
+      Data2: 1079413369
+      Data3: -2118459249
+      Data4: -142417729
+    Path: event:/World/SandHitSFX
+  <TileDestroyedSFX>k__BackingField:
+    Guid:
+      Data1: -1423510184
+      Data2: 1266889974
+      Data3: 1737393593
+      Data4: -848103714
+    Path: event:/World/SandDestroyedSFX
+  <InteractBehavior>k__BackingField:
+    rid: -2
+  LootDrops:
+  - _item: {fileID: 11400000, guid: b7029544b9d54cd3b4383c1c686d6276, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 1
+  FillTexture: {fileID: 2800000, guid: d1530a9bd05444919d8ccc59a3e392b6, type: 3}
+  FillTint: {r: 1, g: 1, b: 1, a: 1}
+  TextureWorldSize: {x: 4, y: 4}
+  TextureOffset: {x: 0, y: 0}
+  OutlineColor: {r: 0, g: 0, b: 0, a: 1}
+  OutlineWidth: 0.08
+  OutlineWobble: 0.0487
+  OutlineWavelength: 0.95
+  CornerSoftness: 0.6
+  DiagonalJoinPriority: 5
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }

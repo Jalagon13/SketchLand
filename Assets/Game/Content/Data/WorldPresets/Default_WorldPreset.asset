@@ -27,11 +27,12 @@ MonoBehaviour:
   Steps:
   - rid: 2783294373672517730
   - rid: 2783294373672517731
-  - rid: 2783294373672517735
   - rid: 2417915780188864747
   - rid: 2783294373672517734
-  - rid: 5575534644221706716
+  - rid: 5575534722910519531
   - rid: 2783294373672517732
+  - rid: 2783294373672517735
+  - rid: 5575534644221706716
   - rid: 5575534722910519500
   - rid: 5575534722910519530
   - rid: 2783294373672517733
@@ -117,6 +118,8 @@ MonoBehaviour:
         _oreConfigs:
         - OreTile: {fileID: 11400000, guid: 4e2bfbab14d094112b62e2e38ba57c5f, type: 2}
           Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
+          HostTile: {fileID: 0}
+          BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
           VeinsPerChunk: 2.025
@@ -126,6 +129,8 @@ MonoBehaviour:
           MaxVeinSize: 10
         - OreTile: {fileID: 11400000, guid: 4e2bfbab14d094112b62e2e38ba57c5f, type: 2}
           Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
+          HostTile: {fileID: 0}
+          BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
           VeinsPerChunk: 0.45
@@ -135,6 +140,8 @@ MonoBehaviour:
           MaxVeinSize: 10
         - OreTile: {fileID: 11400000, guid: 2b58cfe69bd5e4f60b5f4c566d0e67a9, type: 2}
           Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
+          HostTile: {fileID: 0}
+          BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
           VeinsPerChunk: 0.9
@@ -144,6 +151,8 @@ MonoBehaviour:
           MaxVeinSize: 9
         - OreTile: {fileID: 11400000, guid: 2b58cfe69bd5e4f60b5f4c566d0e67a9, type: 2}
           Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
+          HostTile: {fileID: 0}
+          BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
           VeinsPerChunk: 1.08
@@ -153,6 +162,8 @@ MonoBehaviour:
           MaxVeinSize: 9
         - OreTile: {fileID: 11400000, guid: bfb5d2ed56d834cbbace38fbd71f42cf, type: 2}
           Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
+          HostTile: {fileID: 0}
+          BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
           VeinsPerChunk: 1.1475
@@ -163,6 +174,7 @@ MonoBehaviour:
         - OreTile: {fileID: 11400000, guid: 4e2bfbab14d094112b62e2e38ba57c5f, type: 2}
           Zone: {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
           HostTile: {fileID: 11400000, guid: de53f42a1a9254889bd3b400b4b4244a, type: 2}
+          BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
           VeinsPerChunk: 2.025
@@ -172,8 +184,8 @@ MonoBehaviour:
           MaxVeinSize: 10
         - OreTile: {fileID: 11400000, guid: 2b58cfe69bd5e4f60b5f4c566d0e67a9, type: 2}
           Zone: {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
-          BottomHalfOfBackground: 1
           HostTile: {fileID: 11400000, guid: de53f42a1a9254889bd3b400b4b4244a, type: 2}
+          BottomHalfOfBackground: 1
           StartingDepth: 3
           ChunkSize: 25
           VeinsPerChunk: 0.45
@@ -183,6 +195,8 @@ MonoBehaviour:
           MaxVeinSize: 9
         - OreTile: {fileID: 11400000, guid: bfb5d2ed56d834cbbace38fbd71f42cf, type: 2}
           Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
+          HostTile: {fileID: 0}
+          BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
           VeinsPerChunk: 0.1
@@ -243,6 +257,9 @@ MonoBehaviour:
         MediumWidth: {x: 15, y: 28}
         MediumDepth: {x: 7, y: 11}
         MediumShelfChance: 0.4
+        SandTile: {fileID: 11400000, guid: 65a319fd757640d68eeb0ccb13d7cd5c, type: 2}
+        DepositsPerLake: {x: 2, y: 4}
+        TilesPerDeposit: {x: 4, y: 8}
     - rid: 5575534722910519500
       type: {class: CaveWaterGenStep, ns: SketchLand, asm: Assembly-CSharp}
       data:
@@ -267,3 +284,28 @@ MonoBehaviour:
         Volume: {x: 10, y: 250}
         LavaChance: 0.8
         MixedBasinChance: 0.05
+    - rid: 5575534722910519531
+      type: {class: TerrainClumpGenStep, ns: SketchLand, asm: Assembly-CSharp}
+      data:
+        RunStep: 1
+        Stone: {fileID: 11400000, guid: de53f42a1a9254889bd3b400b4b4244a, type: 2}
+        StartingDepth: 9
+        Dirt:
+          Tile: {fileID: 11400000, guid: b63dc996a25c44ec7b9a9572bf76ccca, type: 2}
+          Zones:
+          - {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
+          - {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
+          - {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
+          ChunkSize: 40
+          ClumpsPerChunk: 1
+          TilesPerClump: {x: 15, y: 25}
+          EdgeNoise: 0.5
+        Sand:
+          Tile: {fileID: 11400000, guid: 65a319fd757640d68eeb0ccb13d7cd5c, type: 2}
+          Zones:
+          - {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
+          - {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
+          ChunkSize: 40
+          ClumpsPerChunk: 1
+          TilesPerClump: {x: 15, y: 25}
+          EdgeNoise: 0.5
