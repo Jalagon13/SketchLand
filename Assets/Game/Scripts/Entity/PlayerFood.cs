@@ -16,7 +16,7 @@ namespace SketchLand
 
         private struct Meal
         {
-            public ConsumableItemSO Food;
+            public FoodItemSO Food;
             public float End;
         }
 
@@ -28,9 +28,9 @@ namespace SketchLand
         public float Remaining(int index) => index >= 0 && index < Count
             ? Mathf.Max(0, _meals[index].End - Time.time) : 0;
 
-        public ConsumableItemSO At(int index) => Remaining(index) > 0 ? _meals[index].Food : null;
+        public FoodItemSO At(int index) => Remaining(index) > 0 ? _meals[index].Food : null;
 
-        private int FindFood(ConsumableItemSO food)
+        private int FindFood(FoodItemSO food)
         {
             for (int i = 0; i < _meals.Count; i++)
                 if (_meals[i].Food == food) return i;
@@ -43,7 +43,7 @@ namespace SketchLand
                 if (_meals[i].End <= Time.time) _meals.RemoveAt(i);
         }
 
-        public bool CanEat(ConsumableItemSO food)
+        public bool CanEat(FoodItemSO food)
         {
             if (!IsSinglePlayer || food == null || _character.Health.CurrentLifeState.Value == LifeState.Dead)
                 return false;
@@ -58,7 +58,7 @@ namespace SketchLand
             return active < _maxActiveFoods;
         }
 
-        public void Eat(InventorySlot slot, ConsumableItemSO food)
+        public void Eat(InventorySlot slot, FoodItemSO food)
         {
             if (slot == null || slot.IsEmpty || slot.GetItemSO() != food || !CanEat(food)) return;
             RemoveExpired();
@@ -72,7 +72,7 @@ namespace SketchLand
             if (!food.ConsumeSFX.IsNull) AudioManager.Instance.PlayOneShot(food.ConsumeSFX, transform.position);
         }
 
-        public void Remove(ConsumableItemSO food)
+        public void Remove(FoodItemSO food)
         {
             if (!IsSinglePlayer) return;
             int index = FindFood(food);

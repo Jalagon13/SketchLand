@@ -43,7 +43,7 @@ namespace SketchLand
         public bool IsAiming => IsCharging || IsSwinging || IsMining;
         public bool IsEating => Kind == PlayerActionKind.Eating;
         public bool BlocksSprint => IsCharging || IsEating;
-        public float EatingProgress => IsEating && Item is ConsumableItemSO food
+        public float EatingProgress => IsEating && Item is FoodItemSO food
             ? Mathf.Clamp01((Time.time - StartedAt) / Mathf.Max(0.01f, food.EatDuration)) : 0f;
 
         // Optional semantic gameplay cues, e.g. "Interact". Presentation chooses how to show them.
@@ -120,7 +120,7 @@ namespace SketchLand
             }
             else if (IsEating)
             {
-                var food = (ConsumableItemSO)Item;
+                var food = (FoodItemSO)Item;
                 if (!GameInput.Instance.PrimaryActionHeld || WorldManager.Instance.MouseOverUI
                     || !WorldManager.Instance.IsWorldReady || !IsSameItemSelected() || !_actor.Food.CanEat(food))
                 { Cancel(); return; }
@@ -132,7 +132,7 @@ namespace SketchLand
             }
         }
 
-        public void StartEating(Player actor, ConsumableItemSO food)
+        public void StartEating(Player actor, FoodItemSO food)
         {
             if (!CanAct || IsSwinging || IsEating || actor == null || actor.Character != _character
                 || actor.Food == null || !actor.Food.CanEat(food)) return;

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SketchLand
 {
     [CreateAssetMenu(fileName = "Food", menuName = "OceanGame/Item/Food")]
-    public class ConsumableItemSO : ItemSO
+    public class FoodItemSO : ItemSO
     {
         [field: Header("Eating")]
         [field: Tooltip("Hold primary action continuously for this many seconds to consume one item.")]

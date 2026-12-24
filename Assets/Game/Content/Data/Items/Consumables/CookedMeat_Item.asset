@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 694fa9d06789c488a9efbe0d8d65ee87, type: 3}
   m_Name: CookedMeat_Item
-  m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ConsumableItemSO
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.FoodItemSO
   <ItemName>k__BackingField: cooked meat
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: 1425448261, guid: 9e2d18de5ad924e289edcfd83e0dd806, type: 3}

@@ -10,9 +10,9 @@ namespace SketchLand
         [SerializeField] private TextMeshProUGUI _durationText;
         [SerializeField] private Button _remove;
         private int _seconds = -1;
-        public ConsumableItemSO Food { get; private set; }
+        public FoodItemSO Food { get; private set; }
 
-        public void Bind(ConsumableItemSO food)
+        public void Bind(FoodItemSO food)
         {
             Food = food;
             _icon.sprite = food.DisplayIcon;

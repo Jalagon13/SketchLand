@@ -145,7 +145,7 @@ namespace SketchLand
         {
             foreach (var binding in _itemAnimations)
                 if (binding.Item == item && binding.Animation != null && binding.Animation.Style ==
-                    (item is ConsumableItemSO ? PlayerAnimationStyle.Eating : item is BowItemSO ? PlayerAnimationStyle.Bow : PlayerAnimationStyle.Swing))
+                    (item is FoodItemSO ? PlayerAnimationStyle.Eating : item is BowItemSO ? PlayerAnimationStyle.Bow : PlayerAnimationStyle.Swing))
                     return binding.Animation;
             return fallback;
         }

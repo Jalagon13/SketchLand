@@ -40,6 +40,7 @@ namespace SketchLand
         public float DamageInterval { get; private set; } = 1f;
 
         public PlayerFood Food { get; private set; }
+        public PlayerHealing Healing { get; private set; }
 
 
         public bool JumpPressed { get; set; }
@@ -159,6 +160,7 @@ namespace SketchLand
 
             Character = character;
             Food = character.GetComponent<PlayerFood>();
+            Healing = character.GetComponent<PlayerHealing>();
             Character.Health.CurrentLifeState.OnValueChanged += OnLifeStateChanged;
 
             Equipment = Character.GetComponent<PlayerEquipment>();

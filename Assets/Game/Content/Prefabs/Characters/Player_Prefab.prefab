@@ -460,6 +460,7 @@ GameObject:
   - component: {fileID: 7356393502635589802}
   - component: {fileID: 7404199140877888337}
   - component: {fileID: 441940328834578257}
+  - component: {fileID: 441940328834578258}
   - component: {fileID: 1260414927922091770}
   - component: {fileID: 3163120524498341536}
   - component: {fileID: 8320316462856433193}
@@ -582,6 +583,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.PlayerFood
   _maxActiveFoods: 10
+--- !u!114 &441940328834578258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2708704097900981217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceae6f204a3ee4efeb491d33dbe394d1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.PlayerHealing
+  _cooldownSeconds: 30
 --- !u!114 &1260414927922091770
 MonoBehaviour:
   m_ObjectHideFlags: 0
