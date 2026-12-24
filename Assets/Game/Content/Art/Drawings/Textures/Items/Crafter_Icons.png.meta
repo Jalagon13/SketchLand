@@ -242,7 +242,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Crafter_Icon_Slot06
+      name: CookingPot_Icon
       rect:
         serializedVersion: 2
         x: 256
@@ -503,7 +503,7 @@ TextureImporter:
       CopperAnvil_Icon: 2114047488
       CopperWorkbench_Icon: 1906136589
       Crafter_Icon_Slot05: -761154965
-      Crafter_Icon_Slot06: 1415347412
+      CookingPot_Icon: 1415347412
       Crafter_Icon_Slot07: 1160464510
       Crafter_Icon_Slot08: 865953802
       Crafter_Icon_Slot09: 327752470

@@ -396,6 +396,28 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: CookingPot_World
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 150a463961bc41b08c104c1f100366f5
+      internalID: 1826714503
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: WoodLadder_World
       rect:
         serializedVersion: 2
@@ -586,6 +608,7 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       SalvageStation_World: 1654932076
+      CookingPot_World: 1826714503
       BerryBush_World: 581356180
       CopperAnvil_World: -2063206996
       CopperWorkbench_World: -886337189
