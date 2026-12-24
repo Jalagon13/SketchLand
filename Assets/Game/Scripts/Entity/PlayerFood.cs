@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SketchLand
@@ -7,9 +7,10 @@ namespace SketchLand
     [RequireComponent(typeof(ServerCharacter))]
     public class PlayerFood : MonoBehaviour
     {
-        public const int Capacity = 3;
+        [SerializeField, Min(1)] private int _maxActiveFoods = 10;
+        public int Count => IsSinglePlayer ? _meals.Count : 0;
         public int BaseHealth => _character.Data.BaseMaxHealth;
-        private readonly Meal[] _meals = new Meal[Capacity];
+        private readonly List<Meal> _meals = new();
         private ServerCharacter _character;
         private float _healing;
 
@@ -24,46 +25,65 @@ namespace SketchLand
 
         private void Awake() => _character = GetComponent<ServerCharacter>();
 
-        public float Remaining(int index) => IsSinglePlayer && index >= 0 && index < Capacity
+        public float Remaining(int index) => index >= 0 && index < Count
             ? Mathf.Max(0, _meals[index].End - Time.time) : 0;
 
         public ConsumableItemSO At(int index) => Remaining(index) > 0 ? _meals[index].Food : null;
 
-        private int AvailableSlot(ConsumableItemSO food)
+        private int FindFood(ConsumableItemSO food)
         {
-            int empty = -1;
-            for (int i = 0; i < Capacity; i++)
-            {
-                var active = At(i);
-                if (active == food) return -1;
-                if (active == null && empty < 0) empty = i;
-            }
-            return empty;
+            for (int i = 0; i < _meals.Count; i++)
+                if (_meals[i].Food == food) return i;
+            return -1;
         }
 
-        public bool CanEat(ConsumableItemSO food) => IsSinglePlayer && food != null &&
-            _character.Health.CurrentLifeState.Value != LifeState.Dead && AvailableSlot(food) >= 0;
+        private void RemoveExpired()
+        {
+            for (int i = _meals.Count - 1; i >= 0; i--)
+                if (_meals[i].End <= Time.time) _meals.RemoveAt(i);
+        }
+
+        public bool CanEat(ConsumableItemSO food)
+        {
+            if (!IsSinglePlayer || food == null || _character.Health.CurrentLifeState.Value == LifeState.Dead)
+                return false;
+
+            int active = 0;
+            foreach (var meal in _meals)
+            {
+                if (meal.End <= Time.time) continue;
+                if (meal.Food == food) return true;
+                active++;
+            }
+            return active < _maxActiveFoods;
+        }
 
         public void Eat(InventorySlot slot, ConsumableItemSO food)
         {
             if (slot == null || slot.IsEmpty || slot.GetItemSO() != food || !CanEat(food)) return;
-            _meals[AvailableSlot(food)] = new Meal { Food = food, End = Time.time + food.Duration };
+            RemoveExpired();
+            int index = FindFood(food);
+            var meal = new Meal { Food = food, End = Time.time + food.Duration };
+            if (index >= 0) _meals[index] = meal;
+            else _meals.Add(meal);
             slot.RemoveFromCurrentAmount(1);
             ApplyLimits();
             InventoryManager.Instance.RefreshInventory();
             if (!food.ConsumeSFX.IsNull) AudioManager.Instance.PlayOneShot(food.ConsumeSFX, transform.position);
         }
 
-        public void Remove(int index)
+        public void Remove(ConsumableItemSO food)
         {
-            if (!IsSinglePlayer || index < 0 || index >= Capacity) return;
-            _meals[index] = default;
+            if (!IsSinglePlayer) return;
+            int index = FindFood(food);
+            if (index < 0) return;
+            _meals.RemoveAt(index);
             ApplyLimits();
         }
 
         internal void ClearOnDeath()
         {
-            Array.Clear(_meals, 0, _meals.Length);
+            _meals.Clear();
             _healing = 0;
         }
 
@@ -72,7 +92,7 @@ namespace SketchLand
             get
             {
                 int total = 0;
-                for (int i = 0; i < Capacity; i++) total += At(i)?.Health ?? 0;
+                for (int i = 0; i < _meals.Count; i++) total += At(i)?.Health ?? 0;
                 return total;
             }
         }
@@ -82,7 +102,7 @@ namespace SketchLand
             get
             {
                 int total = 0;
-                for (int i = 0; i < Capacity; i++) total += At(i)?.BonusJumpHeightTiles ?? 0;
+                for (int i = 0; i < _meals.Count; i++) total += At(i)?.BonusJumpHeightTiles ?? 0;
                 return total;
             }
         }
@@ -92,7 +112,7 @@ namespace SketchLand
             get
             {
                 float highest = 0f;
-                for (int i = 0; i < Capacity; i++)
+                for (int i = 0; i < _meals.Count; i++)
                     highest = Mathf.Max(highest, At(i)?.BonusMovementSpeedPercentage ?? 0f);
                 return highest;
             }
@@ -101,6 +121,7 @@ namespace SketchLand
         private void Update()
         {
             if (!IsSinglePlayer) return;
+            RemoveExpired();
             ApplyLimits();
             var health = _character.Health;
             if (health.CurrentLifeState.Value == LifeState.Dead || health.CurrentHealth.Value >= health.Maximum)
@@ -109,7 +130,7 @@ namespace SketchLand
                 return;
             }
             float rate = Player.Instance.BaseHealthRegen;
-            for (int i = 0; i < Capacity; i++) rate += At(i)?.HealthRegen ?? 0;
+            for (int i = 0; i < _meals.Count; i++) rate += At(i)?.HealthRegen ?? 0;
             _healing += rate * Time.deltaTime;
             int whole = Mathf.FloorToInt(_healing);
             if (whole > 0)

@@ -580,7 +580,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 018c09c7f1757408ab23f46a62174694, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::OceanGame.NetworkPlayerBinding
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.PlayerFood
+  _maxActiveFoods: 10
 --- !u!114 &1260414927922091770
 MonoBehaviour:
   m_ObjectHideFlags: 0

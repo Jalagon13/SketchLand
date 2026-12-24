@@ -8,49 +8,31 @@ namespace SketchLand
     {
         [SerializeField] private Image _icon;
         [SerializeField] private TextMeshProUGUI _durationText;
-        [SerializeField, Range(0, PlayerFood.Capacity - 1)] private int _index;
         [SerializeField] private Button _remove;
         private int _seconds = -1;
-        private TooltipHover _hover;
-        private Graphic _hoverTarget;
-        private ConsumableItemSO _currentFood;
+        public ConsumableItemSO Food { get; private set; }
 
-        private void Awake()
+        public void Bind(ConsumableItemSO food)
         {
+            Food = food;
+            _icon.sprite = food.DisplayIcon;
+            _icon.enabled = true;
+            _durationText.enabled = true;
             _remove.onClick.AddListener(RemoveFood);
-            _hoverTarget = GetComponent<Graphic>();
-            _hover = GetComponent<TooltipHover>();
-            if (_hover == null) _hover = gameObject.AddComponent<TooltipHover>();
-            _hover.OnHoverEnter = ShowFoodTooltip;
-        }
-
-        private void ShowFoodTooltip()
-        {
-            var food = Player.Instance?.Food?.At(_index);
-            if (food != null) Tooltip.ItemDescriptionDisplay(food, 1);
-            else Tooltip.HideUI();
+            var hover = GetComponent<TooltipHover>();
+            if (hover == null) hover = gameObject.AddComponent<TooltipHover>();
+            hover.OnHoverEnter = () => Tooltip.ItemDescriptionDisplay(Food, 1);
         }
 
         private void RemoveFood()
         {
-            if (InventoryInputManager.Instance.IsInventoryOpen) Player.Instance.Food?.Remove(_index);
+            if (InventoryInputManager.Instance.IsInventoryOpen) Player.Instance.Food?.Remove(Food);
         }
 
-        private void LateUpdate()
+        public void Display(float remaining, bool inventoryOpen)
         {
-            var foods = Player.Instance?.Food;
-            var food = foods != null ? foods.At(_index) : null;
-            _icon.enabled = food != null;
-            _icon.sprite = food != null ? food.DisplayIcon : null;
-            _durationText.enabled = food != null;
-            _remove.gameObject.SetActive(food != null && InventoryInputManager.Instance.IsInventoryOpen);
-            if (_hoverTarget != null) _hoverTarget.raycastTarget = food != null;
-            if (_currentFood != food)
-            {
-                _currentFood = food;
-                _hover.RefreshTooltip();
-            }
-            int seconds = food != null ? Mathf.CeilToInt(foods.Remaining(_index)) : 0;
+            _remove.gameObject.SetActive(inventoryOpen);
+            int seconds = Mathf.CeilToInt(remaining);
             if (seconds == _seconds) return;
             _seconds = seconds;
             _durationText.text = $"{seconds / 60}:{seconds % 60:00}";
