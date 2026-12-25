@@ -10,7 +10,8 @@ namespace SketchLand
         public override void OnPrimaryActionStarted(Player player)
         {
             if (player == null || player.Healing == null) return;
-            player.Healing.TryDrink(InventoryInputManager.Instance.GetActiveInvSlot(), this);
+            if (player.Healing.TryDrink(InventoryInputManager.Instance.GetActiveInvSlot(), this))
+                player.Actions?.ReportConsumed(this);
         }
 
         public override string GetDescription()

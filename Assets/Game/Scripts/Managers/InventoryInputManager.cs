@@ -82,7 +82,7 @@ namespace SketchLand
             if (_startAfterSwing)
             {
                 _startAfterSwing = false;
-                if (!ActiveSlot.IsEmpty && ActiveSlot.GetItemSO() is not ToolItemSO)
+                if (!ActiveSlot.IsEmpty && ActiveSlot.GetItemSO() is not (ToolItemSO or FoodItemSO or DrinkItemSO))
                     StartSelectedItem(ActiveSlot);
                 return;
             }
@@ -199,8 +199,8 @@ namespace SketchLand
             if (_usingSecondaryAction) CancelItemUse();
             if (TryForage(Player.Instance)) return;
             var slot = GetActiveInvSlot();
-            // A tool can start checking for a mining target while its swing is still recovering.
-            if (Player.Instance.Actions.IsSwinging && (slot.IsEmpty || slot.GetItemSO() is not ToolItemSO))
+            // Consumables apply once on press even during recovery. A tool can start checking for a mining target while its swing is still recovering.
+            if (Player.Instance.Actions.IsSwinging && (slot.IsEmpty || slot.GetItemSO() is not (ToolItemSO or FoodItemSO or DrinkItemSO)))
             {
                 _startAfterSwing = true;
                 return;

@@ -30,8 +30,6 @@ namespace SketchLand
     {
         [Tooltip("Mouth position relative to the Animator root, aligned to the head bone.")]
         public Vector2 MouthOffset = new(0.19f, 0.15f);
-        [Min(0.01f)] public float RaiseDuration = 0.18f;
-        [Min(0f)] public float BiteFrequency = 4.5f;
         [Min(0f)] public float HandBob = 0.025f;
         [Range(0f, 20f)] public float HeadNod = 4f;
     }

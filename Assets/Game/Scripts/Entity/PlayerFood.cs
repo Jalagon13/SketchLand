@@ -58,9 +58,9 @@ namespace SketchLand
             return active < _maxActiveFoods;
         }
 
-        public void Eat(InventorySlot slot, FoodItemSO food)
+        public bool TryEat(InventorySlot slot, FoodItemSO food)
         {
-            if (slot == null || slot.IsEmpty || slot.GetItemSO() != food || !CanEat(food)) return;
+            if (slot == null || slot.IsEmpty || slot.GetItemSO() != food || !CanEat(food)) return false;
             RemoveExpired();
             int index = FindFood(food);
             var meal = new Meal { Food = food, End = Time.time + food.Duration };
@@ -70,6 +70,7 @@ namespace SketchLand
             ApplyLimits();
             InventoryManager.Instance.RefreshInventory();
             if (!food.ConsumeSFX.IsNull) AudioManager.Instance.PlayOneShot(food.ConsumeSFX, transform.position);
+            return true;
         }
 
         public void Remove(FoodItemSO food)

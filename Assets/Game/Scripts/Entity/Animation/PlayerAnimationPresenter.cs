@@ -19,6 +19,7 @@ namespace SketchLand
         private PlayerActionController _actions;
         private ServerCharacter _character;
         private PlayerClipLayer _clips;
+        private ItemSO _pendingConsume;
         private uint _revision, _shot, _impact;
         private bool _initialized, _wasAirborne;
         private readonly Queue<string> _cues = new();
@@ -43,14 +44,26 @@ namespace SketchLand
             _clips = new PlayerClipLayer();
             _clips.InitializeMask(_character.Animator.transform);
             _clips.Initialize(_character.Animator);
+            _actions.Consumed += OnConsumed;
             _actions.Cue += OnCue;
             _character.Health.OnDamaged += OnDamaged;
             _revision = uint.MaxValue;
             _shot = _actions.ShotSequence;
             _impact = _actions.ImpactSequence;
         }
+        private void OnConsumed(ItemSO item) => _pendingConsume = item;
+        private void InterruptConsume()
+        {
+            _pendingConsume = null;
+            _eating.ResetPose();
+        }
+
         private void OnCue(string cue) => _cues.Enqueue(cue);
-        private void OnDamaged() => _cues.Enqueue("Damaged");
+        private void OnDamaged()
+        {
+            InterruptConsume();
+            _cues.Enqueue("Damaged");
+        }
 
         private void Update()
         {
@@ -82,7 +95,11 @@ namespace SketchLand
                 foreach (var binding in _cueAnimations)
                     if (binding.Cue == cue && binding.Animation != null && binding.Animation.Style == PlayerAnimationStyle.Clip)
                     {
-                        if (!_actions.IsAiming && !_actions.IsEating) _clips.Play(binding.Animation);
+                        if (!_actions.IsAiming)
+                        {
+                            InterruptConsume();
+                            _clips.Play(binding.Animation);
+                        }
                         handled = true;
                         break;
                     }
@@ -112,13 +129,17 @@ namespace SketchLand
             {
                 if (_actions.Kind is (PlayerActionKind.None or PlayerActionKind.Mining)
                     && _character.Health.CurrentLifeState.Value != LifeState.Dead
-                    && _swing.FinishMiningStroke()) return;
+                    && _swing.FinishMiningStroke())
+                {
+                    _pendingConsume = null;
+                    return;
+                }
 
                 _swing.ResetPose();
                 _bow.ResetPose();
                 _eating.ResetPose();
                 _revision = _actions.Revision;
-                if (_actions.IsAiming || _actions.IsEating) _clips.Stop();
+                if (_actions.IsAiming) _clips.Stop();
                 if (_actions.IsSwinging)
                 {
                     var profile = ProfileFor(_actions.Item, _defaultSwing);
@@ -130,28 +151,40 @@ namespace SketchLand
                     var profile = ProfileFor(_actions.Item, _defaultBow);
                     if (profile != null) _bow.BeginDraw((BowItemSO)_actions.Item, profile, _actions.AimDirection);
                 }
-                else if (_actions.IsEating)
+            }
+
+            // An action always owns the arm. Never queue a bite behind a swing.
+            var consumed = _pendingConsume;
+            _pendingConsume = null;
+            if (_actions.Kind == PlayerActionKind.None)
+            {
+                if (_character.Health.CurrentLifeState.Value == LifeState.Dead)
                 {
-                    var profile = ProfileFor(_actions.Item, _defaultEating);
-                    if (profile != null) _eating.Begin(profile);
+                    _eating.ResetPose();
+                    return;
                 }
+                if (consumed != null && _defaultEating != null)
+                    _eating.Begin(_defaultEating, consumed);
+                _eating.Sample();
+                return;
             }
             if (_actions.IsSwinging) _swing.Sample(_actions);
             else if (_actions.IsMining) _swing.SampleMining(_actions);
-            else if (_actions.IsEating) _eating.Sample(_actions);
             else _bow.Sample(_actions);
         }
         private PlayerAnimationProfile ProfileFor(ItemSO item, PlayerAnimationProfile fallback)
         {
             foreach (var binding in _itemAnimations)
                 if (binding.Item == item && binding.Animation != null && binding.Animation.Style ==
-                    (item is FoodItemSO ? PlayerAnimationStyle.Eating : item is BowItemSO ? PlayerAnimationStyle.Bow : PlayerAnimationStyle.Swing))
+                    (item is BowItemSO ? PlayerAnimationStyle.Bow : PlayerAnimationStyle.Swing))
                     return binding.Animation;
             return fallback;
         }
         private void OnDisable()
         {
             if (!_initialized) return;
+            _actions.Consumed -= OnConsumed;
+            _pendingConsume = null;
             _actions.Cue -= OnCue;
             _character.Health.OnDamaged -= OnDamaged;
             _swing.ResetPose();

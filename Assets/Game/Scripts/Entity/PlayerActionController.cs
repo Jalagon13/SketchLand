@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SketchLand
 {
-    public enum PlayerActionKind { None, Swing, BowCharge, BowReleased, Eating, Mining }
+    public enum PlayerActionKind { None, Swing, BowCharge, BowReleased, Mining }
 
     /// <summary>Gameplay only. No Animator, bones, IK, tween, or animation profile dependencies.</summary>
     [DefaultExecutionOrder(-50)]
@@ -41,10 +41,9 @@ namespace SketchLand
         public bool IsMining => Kind == PlayerActionKind.Mining;
         internal bool IsMiningHeld => _toolUseMode == ToolUseMode.Mining;
         public bool IsAiming => IsCharging || IsSwinging || IsMining;
-        public bool IsEating => Kind == PlayerActionKind.Eating;
-        public bool BlocksSprint => IsCharging || IsEating;
-        public float EatingProgress => IsEating && Item is FoodItemSO food
-            ? Mathf.Clamp01((Time.time - StartedAt) / Mathf.Max(0.01f, food.EatDuration)) : 0f;
+        public bool BlocksSprint => IsCharging;
+        public event Action<ItemSO> Consumed;
+        public void ReportConsumed(ItemSO item) => Consumed?.Invoke(item);
 
         // Optional semantic gameplay cues, e.g. "Interact". Presentation chooses how to show them.
         public event Action<string> Cue;
@@ -118,31 +117,6 @@ namespace SketchLand
             {
                 UpdateBow((BowItemSO)Item);
             }
-            else if (IsEating)
-            {
-                var food = (FoodItemSO)Item;
-                if (!GameInput.Instance.PrimaryActionHeld || WorldManager.Instance.MouseOverUI
-                    || !WorldManager.Instance.IsWorldReady || !IsSameItemSelected() || !_actor.Food.CanEat(food))
-                { Cancel(); return; }
-                if (EatingProgress >= 1f)
-                {
-                    _actor.Food.Eat(_sourceSlot, food);
-                    Cancel();
-                }
-            }
-        }
-
-        public void StartEating(Player actor, FoodItemSO food)
-        {
-            if (!CanAct || IsSwinging || IsEating || actor == null || actor.Character != _character
-                || actor.Food == null || !actor.Food.CanEat(food)) return;
-            var slot = InventoryInputManager.Instance.GetActiveInvSlot();
-            if (slot == null || slot.IsEmpty || slot.GetItemSO() != food) return;
-            Cancel();
-            _actor = actor;
-            Item = food;
-            _sourceSlot = slot;
-            Begin(PlayerActionKind.Eating);
         }
 
         public bool TrySwing(Player actor, SwingItemSO item, Vector2 aimPoint)
@@ -443,7 +417,7 @@ namespace SketchLand
         {
             if (focused) return;
             EndToolUse();
-            if (IsCharging || IsEating) Cancel();
+            if (IsCharging) Cancel();
         }
 #if UNITY_EDITOR
         private void OnDrawGizmos()

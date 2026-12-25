@@ -20,7 +20,7 @@ namespace SketchLand
         private ServerCharacter _character;
         private ItemSO _selectedItem;
         private bool _bowPoseActive;
-        private bool _eatingPoseActive;
+        private ItemSO _consumedItem;
         private float _eatingTilt;
         private Transform _spriteParent;
         private Vector3 _defaultSpritePosition;
@@ -75,7 +75,7 @@ namespace SketchLand
             }
 
             _selectedItem = selected;
-            if (_pose == ItemPose.Held)
+            if (_pose == ItemPose.Held && _consumedItem == null)
                 ShowItem(_selectedItem);
         }
 
@@ -98,13 +98,16 @@ namespace SketchLand
             ShowItem(_selectedItem);
         }
 
-        public void SetEatingPose(bool active, float tilt = 0f)
+        public void SetEatingPose(ItemSO item, float tilt = 0f, bool visible = true)
         {
-            if (active != _eatingPoseActive)
-                _heldItemSprite.transform.SetParent(active ? _character.Animator.transform : _spriteParent, false);
-            _eatingPoseActive = active;
+            if (_consumedItem != item)
+            {
+                _consumedItem = item;
+                _heldItemSprite.transform.SetParent(item != null ? _character.Animator.transform : _spriteParent, false);
+                ShowItem(item != null ? item : _selectedItem);
+            }
+            if (item != null) _heldItemSprite.enabled = visible && item.DisplayIcon != null;
             _eatingTilt = tilt;
-            if (!active) ShowItem(_selectedItem);
         }
 
         public void BeginSwing(ItemSO item, bool blendFromHeld)
@@ -159,13 +162,13 @@ namespace SketchLand
 
         private void LateUpdate()
         {
-            if (_eatingPoseActive && _selectedItem != null)
+            if (_consumedItem != null)
             {
                 // Keep food upright near the mouth while the hand bends independently beneath it.
                 Transform rig = _character.Animator.transform;
-                _heldItemSprite.transform.position = _handMount.position + rig.TransformVector(_selectedItem.HeldPosition);
-                _heldItemSprite.transform.localRotation = Quaternion.Euler(0f, 0f, _selectedItem.HeldRotation + _eatingTilt);
-                _heldItemSprite.transform.localScale = _selectedItem.HeldScale;
+                _heldItemSprite.transform.position = _handMount.position + rig.TransformVector(_consumedItem.HeldPosition);
+                _heldItemSprite.transform.localRotation = Quaternion.Euler(0f, 0f, _consumedItem.HeldRotation + _eatingTilt);
+                _heldItemSprite.transform.localScale = _consumedItem.HeldScale;
                 return;
             }
             if (_swingItem == null) return;

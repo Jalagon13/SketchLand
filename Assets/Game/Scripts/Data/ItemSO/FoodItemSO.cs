@@ -7,10 +7,6 @@ namespace SketchLand
     [CreateAssetMenu(fileName = "Food", menuName = "OceanGame/Item/Food")]
     public class FoodItemSO : ItemSO
     {
-        [field: Header("Eating")]
-        [field: Tooltip("Hold primary action continuously for this many seconds to consume one item.")]
-        [field: SerializeField, Min(0.01f)] public float EatDuration { get; private set; } = 1.5f;
-
         [field: Header("Food contributions (zero leaves a stat unchanged)")]
         [field: SerializeField, Min(0.01f)] public float Duration { get; private set; } = 200;
         [field: SerializeField, Min(0)] public int Health { get; private set; }
@@ -25,14 +21,9 @@ namespace SketchLand
 
         public override void OnPrimaryActionStarted(Player player)
         {
-            if (player == null || player.Actions == null) return;
-            player.Actions.StartEating(player, this);
-        }
-
-        public override void OnPrimaryActionRelease(Player player)
-        {
-            if (player != null && player.Actions != null && player.Actions.IsEating && player.Actions.Item == this)
-                player.Actions.Cancel();
+            if (player == null || player.Food == null) return;
+            if (player.Food.TryEat(InventoryInputManager.Instance.GetActiveInvSlot(), this))
+                player.Actions?.ReportConsumed(this);
         }
 
         public override string GetDescription()

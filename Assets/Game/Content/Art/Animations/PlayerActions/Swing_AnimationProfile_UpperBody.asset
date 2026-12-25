@@ -114,8 +114,6 @@ MonoBehaviour:
     ReturnDuration: 0.12
   Eating:
     MouthOffset: {x: 0.19, y: 0.15}
-    RaiseDuration: 0.18
-    BiteFrequency: 4.5
     HandBob: 0.025
     HeadNod: 4
   Clip: {fileID: 0}

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace SketchLand
 {
-    /// <summary>Shows gameplay's eating progress. Never consumes food or advances an action clock.</summary>
+    /// <summary>One interruptible hand-to-mouth gesture shared by food and drinks.</summary>
     [System.Serializable]
     public sealed class EatingAnimationPose
     {
@@ -11,6 +11,8 @@ namespace SketchLand
         private Transform _rig, _target;
         private PlayerHeldItemDisplay _display;
         private PlayerAnimationProfile _profile;
+        private ItemSO _item;
+        private float _startedAt;
         private Quaternion _headBase;
         private bool _headApplied;
         public bool IsActive { get; private set; }
@@ -21,8 +23,11 @@ namespace SketchLand
             _rig = rig;
         }
 
-        public void Begin(PlayerAnimationProfile profile)
+        public void Begin(PlayerAnimationProfile profile, ItemSO item)
         {
+            ResetPose();
+            _startedAt = Time.time;
+            _item = item;
             _profile = profile;
             if (_head == null || _hand == null) return;
             if (_target == null)
@@ -32,7 +37,7 @@ namespace SketchLand
             }
             _target.SetPositionAndRotation(_hand.AnimatedTarget.position, _hand.AnimatedTarget.rotation);
             IsActive = true;
-            _display.SetEatingPose(true);
+            _display.SetEatingPose(item);
             _hand.BeginGrip(_target, true);
         }
 
@@ -43,14 +48,21 @@ namespace SketchLand
             _headApplied = false;
         }
 
-        public void Sample(PlayerActionController state)
+        public void Sample()
         {
             if (!IsActive) return;
+            float elapsed = Time.time - _startedAt;
+            if (elapsed >= 0.5f)
+            {
+                ResetPose();
+                return;
+            }
+
+            // Raise, take one bite, then return to the moving locomotion target.
             var settings = _profile.Eating;
-            float elapsed = Mathf.Max(0f, Time.time - state.StartedAt);
-            float raise = Mathf.SmoothStep(0f, 1f, elapsed / Mathf.Max(0.01f, settings.RaiseDuration));
-            float biteTime = Mathf.Max(0f, elapsed - settings.RaiseDuration);
-            float bite = Mathf.Sin(biteTime * settings.BiteFrequency * Mathf.PI * 2f);
+            float raise = Mathf.SmoothStep(0f, 1f, elapsed / 0.16f)
+                * Mathf.SmoothStep(1f, 0f, (elapsed - 0.30f) / 0.20f);
+            float bite = Mathf.Sin(Mathf.PI * Mathf.Clamp01((elapsed - 0.16f) / 0.14f));
             float intensity = _profile.Intensity * raise;
             _headBase = _head.localRotation;
             _headApplied = true;
@@ -59,7 +71,8 @@ namespace SketchLand
                 settings.MouthOffset + new Vector2(-settings.HandBob * bite, settings.HandBob * Mathf.Abs(bite)) * intensity);
             _target.position = Vector3.Lerp(_hand.AnimatedTarget.position, mouth, raise);
             _target.rotation = _hand.AnimatedTarget.rotation;
-            _display.SetEatingPose(true, bite * 3f * intensity);
+            // The sprite disappears at contact even if more items remain in the stack.
+            _display.SetEatingPose(_item, bite * 12f * intensity, elapsed < 0.25f);
         }
 
         public void ResetPose()
@@ -68,7 +81,8 @@ namespace SketchLand
             if (!IsActive) return;
             IsActive = false;
             _hand.ResetGrip();
-            _display.SetEatingPose(false);
+            _item = null;
+            _display.SetEatingPose(null);
         }
     }
 }
