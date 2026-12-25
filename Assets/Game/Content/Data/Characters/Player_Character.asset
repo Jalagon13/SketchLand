@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Player_Character
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.CharacterSO
   <BodyColliderSize>k__BackingField: {x: 0.75, y: 1.75}
-  <BaseMaxHealth>k__BackingField: 25
+  <BaseMaxHealth>k__BackingField: 100
   <BaseDefense>k__BackingField: 0
   <BaseDamage>k__BackingField: 0
   <KnockbackForce>k__BackingField: 0
