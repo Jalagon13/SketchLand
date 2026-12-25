@@ -32,7 +32,7 @@ MonoBehaviour:
   EnableNaturalSpawning: 1
   SpawnRules:
   - Name: Forest Daytime
-    Enabled: 1
+    Enabled: 0
     Zones:
     - {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
     Phases: 7
@@ -48,7 +48,7 @@ MonoBehaviour:
     Weight: 50
     Location: 0
     RequireOpenBackground: 1
-    RequireSkyAccess: 0
+    RequireSkyAccess: 1
   RootState:
     rid: 2417915168950845619
   <CharacterDamagedSFX>k__BackingField:

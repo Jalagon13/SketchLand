@@ -10,7 +10,7 @@ namespace SketchLand
     public class MushroomGenStep : WorldGenStep
     {
         [SerializeField] private ForageableTileConfigSO _mushroom;
-        [SerializeField] private ForageableTileConfigSO _poop;
+        [SerializeField] private SpriteTileConfigSO _poop;
         [SerializeField, Range(0f, 1f), FormerlySerializedAs("_placementChance"), FormerlySerializedAs("_mushroomPlacementChance")]
         [Tooltip("Target cave floor coverage in daylight zones. Underground zones use half this density.")]
         private float _mushroomDensity = 0.075f;

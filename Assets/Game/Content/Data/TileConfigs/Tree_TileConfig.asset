@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Tree_TileConfig
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.TreeTileConfigSO
   <RequiredHarvestType>k__BackingField: 2
+  <RequiredMiningTier>k__BackingField: 0
   <TileHardness>k__BackingField: 4
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
@@ -44,6 +45,10 @@ MonoBehaviour:
     _minAmount: 1
     _maxAmount: 1
     _dropChance: 0.4
+  - _item: {fileID: 11400000, guid: a76ba1086b24840afb1ba423bb9128b3, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 0.25
   <BreakOnAttackHit>k__BackingField: 0
   <RequiresSolidTileBelow>k__BackingField: 0
   <DrawTile>k__BackingField: {fileID: 11400000, guid: db9af0ae5bd824755a35ec9dcf9b0fa5, type: 2}

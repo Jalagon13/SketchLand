@@ -9,11 +9,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e85fdc84c4d1f4f9ba5129937be6032f, type: 3}
+  m_Script: {fileID: 11500000, guid: e3e6628b84a1d44278cce9fcc7e7ef62, type: 3}
   m_Name: Poop_TileConfig
-  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.ForageableTileConfigSO
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.SpriteTileConfigSO
   <RequiredHarvestType>k__BackingField: 0
-  <TileHardness>k__BackingField: 0.5
+  <RequiredMiningTier>k__BackingField: 0
+  <TileHardness>k__BackingField: 1.25
   <LightLevel>k__BackingField: 0
   <Indestructible>k__BackingField: 0
   <IsSolid>k__BackingField: 0
@@ -37,17 +38,17 @@ MonoBehaviour:
     rid: -2
   LootDrops:
   - _item: {fileID: 11400000, guid: a76ba1086b24840afb1ba423bb9128b3, type: 2}
-    _minAmount: 0
+    _minAmount: 1
     _maxAmount: 1
-    _dropChance: 1
-  - _item: {fileID: 11400000, guid: 8c377e693b66541769c33cd05e18d275, type: 2}
-    _minAmount: 0
-    _maxAmount: 2
-    _dropChance: 1
-  - _item: {fileID: 11400000, guid: 1c2c9103005254e2096a71428bc94070, type: 2}
-    _minAmount: 0
-    _maxAmount: 2
-    _dropChance: 1
+    _dropChance: 0.85
+  - _item: {fileID: 11400000, guid: c29a32bad8f4a484485126bc47cc3459, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 0.824
+  - _item: {fileID: 11400000, guid: a32a0bd6b80e46c0ad022bae89da418e, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 0.467
   <BreakOnAttackHit>k__BackingField: 0
   <RequiresSolidTileBelow>k__BackingField: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 215d05589af004235b74389bf4deaa77, type: 2}

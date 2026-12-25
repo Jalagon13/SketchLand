@@ -10,12 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 694fa9d06789c488a9efbe0d8d65ee87, type: 3}
-  m_Name: Berry_Item
+  m_Name: Apple_Item
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.FoodItemSO
-  <ItemName>k__BackingField: berry
+  <ItemName>k__BackingField: apple
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: -2132018790, guid: 9e2d18de5ad924e289edcfd83e0dd806, type: 3}
   <IsStackable>k__BackingField: 1
+  <SalvageOutputs>k__BackingField: []
   <HeldPosition>k__BackingField: {x: 0, y: 0, z: 0}
   <HeldRotation>k__BackingField: 0
   <HeldScale>k__BackingField: {x: 0.5, y: 0.5, z: 0.5}

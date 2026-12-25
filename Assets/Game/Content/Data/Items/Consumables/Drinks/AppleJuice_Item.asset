@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: abed318108f9149ccb2ba4edde3cb9b1, type: 3}
-  m_Name: BerryJuice_Item
+  m_Name: AppleJuice_Item
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.DrinkItemSO
-  <ItemName>k__BackingField: Berry Juice
+  <ItemName>k__BackingField: Apple Juice
   <Description>k__BackingField: 
-  <DisplayIcon>k__BackingField: {fileID: 1325304661, guid: 94345ad774ca844d39021d9d58cf6543, type: 3}
+  <DisplayIcon>k__BackingField: {fileID: 304760144, guid: 9e2d18de5ad924e289edcfd83e0dd806, type: 3}
   <IsStackable>k__BackingField: 1
   <SalvageOutputs>k__BackingField: []
   <HeldPosition>k__BackingField: {x: 0, y: 0, z: 0}

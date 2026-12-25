@@ -286,7 +286,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: BerryBush_World
+      name: TallGrass_World
       rect:
         serializedVersion: 2
         x: 768
@@ -406,7 +406,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -414,7 +414,7 @@ TextureImporter:
       spriteID: 150a463961bc41b08c104c1f100366f5
       internalID: 1826714503
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -607,16 +607,16 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      SalvageStation_World: 1654932076
       CookingPot_World: 1826714503
-      BerryBush_World: 581356180
       CopperAnvil_World: -2063206996
       CopperWorkbench_World: -886337189
       Furnace_World_Off: -1407058181
       Furnace_World_On: 1025090947
       Mushroom_World: 513539437
       Poop_World: -1691803953
+      SalvageStation_World: 1654932076
       Sapling_World: -1381061828
+      TallGrass_World: 581356180
       Torch_World_Background: -227786942
       Torch_World_Floor: -144446906
       Torch_World_Wall: 1975926915

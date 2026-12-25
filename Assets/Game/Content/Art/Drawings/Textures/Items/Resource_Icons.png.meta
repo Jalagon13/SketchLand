@@ -242,7 +242,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Berry_Icon
+      name: Apple_Icon
       rect:
         serializedVersion: 2
         x: 768
@@ -308,7 +308,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: SketchNote_Icon
+      name: AppleJuice_Icon
       rect:
         serializedVersion: 2
         x: 512
@@ -477,7 +477,8 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
-      Berry_Icon: -2132018790
+      AppleJuice_Icon: 304760144
+      Apple_Icon: -2132018790
       CookedMeat_Icon: 1425448261
       CopperOre_Icon: -1198781535
       Dirt_Icon: -724094166
@@ -488,7 +489,6 @@ TextureImporter:
       Mushroom_Icon: 38323398
       RawMeat_Icon: 597171210
       Sand_Icon: 1889336526
-      SketchNote_Icon: 304760144
       Stone_Icon: 184825950
       Wood_Icon: -1327560853
       WoodenPlanks_Icon: 1633050589
