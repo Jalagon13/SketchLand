@@ -47,7 +47,7 @@ namespace SketchLand
         {
             // A death-only rig can be inactive on the live character.
             var skins = source.GetComponentsInChildren<SpriteSkin>(!source.gameObject.activeSelf);
-            if (skins.Length == 0 || WorldManager.Instance == null) return false;
+            if (WorldManager.Instance == null) return false;
 
             var root = new GameObject(source.name + " corpse (visual)");
             root.SetActive(false);
@@ -62,6 +62,23 @@ namespace SketchLand
             CopyRenderers(transforms);
 
             var bones = new Dictionary<Transform, Bone>();
+            void AddBone(Transform original, float length)
+            {
+                Vector2 start = original.position;
+                Vector2 offset = original.TransformVector(Vector3.right * Mathf.Max(0.05f, length));
+                var bone = new Bone
+                {
+                    Transform = transforms[original], Start = start, End = start + offset,
+                    Length = offset.magnitude, Radius = settings.BoneRadius,
+                    BendLimit = 125f, InitialAngle = Angle(offset),
+                    InitialRotation = original.rotation, Z = original.position.z
+                };
+                foreach (var tuning in overrides)
+                    if (tuning.Bone == original)
+                    { bone.Radius = tuning.Radius; bone.BendLimit = tuning.BendLimit; break; }
+                bones.Add(original, bone);
+            }
+
             foreach (SpriteSkin skin in skins)
             {
                 var renderer = skin.GetComponent<SpriteRenderer>();
@@ -87,21 +104,17 @@ namespace SketchLand
                     // independent physics body amplifies tiny contact errors into large rotations.
                     // Keep them bound to the skin, following their parent's physical bone instead.
                     if (spriteBones[i].length < 0.02f && !HasBoneChild(original, skin.boneTransforms)) continue;
-                    Vector2 start = original.position;
-                    Vector2 offset = original.TransformVector(Vector3.right * Mathf.Max(0.05f, spriteBones[i].length));
-                    var bone = new Bone
-                    {
-                        Transform = mapped[i], Start = start, End = start + offset,
-                        Length = offset.magnitude, Radius = settings.BoneRadius,
-                        BendLimit = 125f, InitialAngle = Angle(offset),
-                        InitialRotation = original.rotation, Z = original.position.z
-                    };
-                    foreach (var tuning in overrides)
-                        if (tuning.Bone == original)
-                        { bone.Radius = tuning.Radius; bone.BendLimit = tuning.BendLimit; break; }
-                    bones.Add(original, bone);
+                    AddBone(original, spriteBones[i].length);
                 }
             }
+
+            // Rigid sprites already follow the copied transforms. Supply their joint
+            // lengths explicitly when there is no skin to provide the bind pose.
+            if (skins.Length == 0)
+                foreach (var joint in overrides)
+                    if (joint.Length > 0f && joint.Bone != null && transforms.ContainsKey(joint.Bone)
+                        && !bones.ContainsKey(joint.Bone))
+                        AddBone(joint.Bone, joint.Length);
 
             if (bones.Count == 0) { Destroy(root); return false; }
             foreach (var curves in source.GetComponentsInChildren<StickFigureCurveRenderer>(true))

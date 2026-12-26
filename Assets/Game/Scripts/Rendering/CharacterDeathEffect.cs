@@ -26,6 +26,8 @@ namespace SketchLand
         public struct BoneOverride
         {
             public Transform Bone;
+            [Min(0f), Tooltip("For rigs without a SpriteSkin, set the bone length in local units. Zero leaves this transform attached to its parent.")]
+            public float Length;
             [Range(0.02f, 0.3f)] public float Radius;
             [Tooltip("Maximum bend away from the captured pose, relative to its parent bone.")]
             [Range(0f, 180f)] public float BendLimit;

@@ -59,6 +59,49 @@ namespace SketchLand
             Instance = this;
         }
 
+#if UNITY_EDITOR
+        [Header("Playtest Spawning")]
+        [SerializeField, Tooltip("Press G in Play Mode to spawn this character at the mouse cursor. Leave empty to disable the shortcut.")]
+        private CharacterSO _cursorSpawnCharacter;
+
+        // Temporary playtest shortcut. Remove this block when cursor spawning is no longer needed.
+        private void Update()
+        {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (keyboard == null || mouse == null || !keyboard.gKey.wasPressedThisFrame || Time.timeScale <= 0f)
+                return;
+            if (WorldManager.Instance == null || !WorldManager.Instance.IsWorldReady
+                || NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
+                return;
+            if (_cursorSpawnCharacter == null) return;
+
+            var prefab = _cursorSpawnCharacter.CharacterPrefab;
+            if (prefab == null)
+            {
+                // After a prefab reimport the managed component can be stale even
+                // though the serialized reference still points to the live asset.
+                using var data = new UnityEditor.SerializedObject(_cursorSpawnCharacter);
+                prefab = data.FindProperty("<CharacterPrefab>k__BackingField")?.objectReferenceValue as ServerCharacter;
+            }
+            if (prefab == null)
+            {
+                Debug.LogWarning($"Cannot spawn {_cursorSpawnCharacter.name}: missing character prefab.", _cursorSpawnCharacter);
+                return;
+            }
+
+            var player = Player.Instance != null ? Player.Instance.Character : null;
+            var camera = Camera.main;
+            if (player == null || camera == null) return;
+            var owner = _spawners.Find(spawner => spawner.Host == player);
+            if (owner == null) return;
+
+            Vector2 position = camera.ScreenToWorldPoint(mouse.position.ReadValue());
+            // Manual spawns skip population limits but still use normal lifetime tracking.
+            SpawnCharacter(owner, prefab, position, out _);
+        }
+#endif
+
         private void OnDrawGizmos()
         {
             if (_spawners == null || _spawners.Count == 0) return;

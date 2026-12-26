@@ -60,19 +60,25 @@ namespace SketchLand
 
         public void Sample(PlayerActionController state)
         {
+            Sample(state.AimDirection, state.Charge, Time.time - state.StartedAt,
+                state.Kind == PlayerActionKind.BowReleased ? Time.time - state.ReleasedAt : -1f);
+        }
+
+        public void Sample(Vector2 direction, float charge, float elapsed, float releasedFor)
+        {
             if (!IsActive) return;
-            _poseTime = Time.time - state.StartedAt;
-            _charge = state.Charge;
-            AimDirection = state.AimDirection;
-            if (state.Kind == PlayerActionKind.BowReleased)
+            _poseTime = elapsed;
+            _charge = charge;
+            AimDirection = direction;
+            if (releasedFor >= 0f)
             {
                 _isReleasing = true;
-                _releaseTime = Time.time - state.ReleasedAt;
-                _releaseCharge = state.Charge;
+                _releaseTime = releasedFor;
+                _releaseCharge = charge;
                 if (!_isReturning && _releaseTime >= _releaseDuration)
                 {
                     _isReturning = true;
-                    _leftHand.ReleaseGrip();
+                    if (_heldItemDisplay != null) _leftHand.ReleaseGrip();
                     _rightHand.ReleaseGrip();
                 }
                 if (_releaseTime >= _releaseDuration + Mathf.Max(_returnDuration, _leftHand.BlendDuration, _rightHand.BlendDuration))
@@ -82,6 +88,23 @@ namespace SketchLand
                 }
             }
             UpdateAim();
+        }
+
+        // Keep the resting grip in front of the ribs, clear of the swinging walk cycle.
+        private Vector3 CarryPosition => _shoulder.position + _aimRoot.parent.TransformVector(0.335f, -0.29f, 0f);
+
+        public void Carry(BowItemSO bow)
+        {
+            if (IsActive) ResetPose();
+            _aimRoot.gameObject.SetActive(true);
+            _aimRoot.position = CarryPosition;
+            _aimRoot.localRotation = Quaternion.Euler(0f, 0f, -12f);
+            _bowGrip.localPosition = Vector3.zero;
+            _leftHand.SnapToGrip();
+            _bowSprite.sprite = bow.DrawnSprite;
+            _arrowSprite.enabled = false;
+            _nock.position = (_upperStringTip.position + _lowerStringTip.position) * 0.5f;
+            UpdateString();
         }
 
         public void BeginDraw(BowItemSO bow, PlayerAnimationProfile profile, Vector2 direction)
@@ -123,7 +146,7 @@ namespace SketchLand
                 _arrowTailOffset = new Vector3(min.x, (min.y + max.y) * 0.5f, 0f);
             }
             
-            _heldItemDisplay.SetBowPoseActive(true);
+            _heldItemDisplay?.SetBowPoseActive(true);
             
             UpdateAim();
             ApplyPose();
@@ -225,7 +248,8 @@ namespace SketchLand
 
             // The bow itself rises from the animated left hand, independently of solved bones.
             float raise = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_poseTime / _raiseDuration));
-            Vector3 restingGrip = _aimRoot.InverseTransformPoint(_leftHand.AnimatedTarget.position);
+            Vector3 restingGrip = _aimRoot.InverseTransformPoint(_heldItemDisplay != null
+                ? _leftHand.AnimatedTarget.position : CarryPosition);
             
             if (_isReturning)
                 raise = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((_releaseTime - _releaseDuration) / _returnDuration));
@@ -235,15 +259,20 @@ namespace SketchLand
             _nock.localPosition = nock;
 
             // Attachment transforms live beneath the sprite so Inspector pose edits carry the string tips.
-            _string.positionCount = 3;
-            _string.SetPosition(0, _string.transform.InverseTransformPoint(_upperStringTip.position));
-            _string.SetPosition(1, _string.transform.InverseTransformPoint(_nock.position));
-            _string.SetPosition(2, _string.transform.InverseTransformPoint(_lowerStringTip.position));
+            UpdateString();
 
             _arrowRoot.localPosition = (Vector3)nock - _arrowTailOffset;
             
             _arrowSprite.enabled = IsActive && !_isReleasing && _poseTime >= _raiseDuration
                 && _arrowSprite.sprite != null;
+        }
+
+        private void UpdateString()
+        {
+            _string.positionCount = 3;
+            _string.SetPosition(0, _string.transform.InverseTransformPoint(_upperStringTip.position));
+            _string.SetPosition(1, _string.transform.InverseTransformPoint(_nock.position));
+            _string.SetPosition(2, _string.transform.InverseTransformPoint(_lowerStringTip.position));
         }
 
         public void ResetPose()
@@ -256,7 +285,7 @@ namespace SketchLand
             _leftHand.ResetGrip();
             _rightHand.ResetGrip();
             _aimRoot.gameObject.SetActive(false);
-            _heldItemDisplay.SetBowPoseActive(false);
+            _heldItemDisplay?.SetBowPoseActive(false);
         }
     }
 }
