@@ -38,13 +38,13 @@ MonoBehaviour:
     rid: -2
   LootDrops:
   - _item: {fileID: 11400000, guid: 51a18c7f193f74c8fa7e9ff44f719f73, type: 2}
-    _minAmount: 0
+    _minAmount: 1
     _maxAmount: 2
-    _dropChance: 1
+    _dropChance: 0.5
   - _item: {fileID: 11400000, guid: 5c0ad3ffdc23441c197e3a50fa7728e8, type: 2}
-    _minAmount: 0
+    _minAmount: 1
     _maxAmount: 1
-    _dropChance: 1
+    _dropChance: 0.5
   <BreakOnAttackHit>k__BackingField: 0
   <RequiresSolidTileBelow>k__BackingField: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 782e00bcfd8ad40a68a908cd0902311b, type: 2}
