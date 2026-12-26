@@ -39,7 +39,7 @@ namespace SketchLand
         public bool IsCharging => Kind == PlayerActionKind.BowCharge;
         public bool IsSwinging => Kind == PlayerActionKind.Swing;
         public bool IsMining => Kind == PlayerActionKind.Mining;
-        internal bool IsMiningHeld => _toolUseMode == ToolUseMode.Mining;
+        internal bool IsMiningHeld => _toolUseMode is ToolUseMode.Mining or ToolUseMode.MiningFromSwing;
         public bool IsAiming => IsCharging || IsSwinging || IsMining;
         public bool BlocksSprint => IsCharging;
         public event Action<ItemSO> Consumed;
@@ -58,7 +58,7 @@ namespace SketchLand
         private bool _automaticDraw;
         private bool _queuedDraw;
         private double _drawStartedAt;
-        private enum ToolUseMode { None, Combat, Mining }
+        private enum ToolUseMode { None, Combat, Mining, MiningFromSwing }
         // The input can stay held after its current tile or swing ends.
         private ToolUseMode _toolUseMode;
         private TileGrid _miningGrid;
@@ -165,6 +165,13 @@ namespace SketchLand
 
             if (IsSwinging && Item != tool) return;
 
+            // A swing can briefly cross a mineable tile. Only return to swinging
+            // if this press began in combat; pure mining still waits for a target.
+            if (!hasTarget && _toolUseMode == ToolUseMode.MiningFromSwing)
+            {
+                StopMining();
+                _toolUseMode = ToolUseMode.Combat;
+            }
             bool switchingFromCombat = IsSwinging || (!starting && _toolUseMode == ToolUseMode.Combat);
             if (_toolUseMode == ToolUseMode.Combat)
             {
@@ -173,7 +180,7 @@ namespace SketchLand
                     TrySwing(actor, tool, aimPoint);
                     return;
                 }
-                _toolUseMode = ToolUseMode.Mining;
+                _toolUseMode = ToolUseMode.MiningFromSwing;
             }
 
             if (!hasTarget)
@@ -260,6 +267,22 @@ namespace SketchLand
             if (IsCharging && _automaticDraw) Cancel();
         }
 
+        internal void ResumeHeldBow(Player actor, BowItemSO bow)
+        {
+            if (!_repeatBow || Kind != PlayerActionKind.None || !CanAct || actor.Character != _character
+                || !bow.HasValidProjectile || SpawnOverlapsTerrain(ProjectileOrigin, bow.Projectile)) return;
+            BeginDraw(actor, bow, WorldManager.MouseWorldPosition, Time.timeAsDouble, true);
+        }
+
+        private void InterruptDraw()
+        {
+            // Clear the pose but retain the held press. Explicit cancellation
+            // (right click, changing items, etc.) always clears repeat instead.
+            bool resume = _repeatBow && GameInput.Instance.PrimaryActionHeld;
+            Cancel();
+            _repeatBow = resume;
+        }
+
         private void BeginDraw(Player actor, BowItemSO bow, Vector2 aimPoint, double start, bool automatic)
         {
             if (!bow.HasValidProjectile) { Cancel(); return; }
@@ -277,8 +300,14 @@ namespace SketchLand
         private void UpdateBow(BowItemSO bow)
         {
             if (!IsSameItemSelected() || GameInput.Instance.IsGameplayInputBlocked
-                || !WorldManager.Instance.IsWorldReady || WorldManager.Instance.MouseOverUI)
+                || !WorldManager.Instance.IsWorldReady)
             { Cancel(); return; }
+            if (WorldManager.Instance.MouseOverUI)
+            {
+                if (IsCharging) InterruptDraw();
+                else _queuedDraw = false;
+                return;
+            }
 
             if (!IsCharging)
             {
@@ -297,7 +326,7 @@ namespace SketchLand
 
             SetAimPoint(WorldManager.MouseWorldPosition);
             Vector2 origin = ProjectileOrigin;
-            if (SpawnOverlapsTerrain(origin, bow.Projectile)) { Cancel(); return; }
+            if (SpawnOverlapsTerrain(origin, bow.Projectile)) { InterruptDraw(); return; }
             var projectile = ProjectileManager.SpawnProjectile(bow.Projectile, origin,
                 AimDirection * bow.LaunchSpeed, _character);
             if (projectile == null) { Cancel(); return; }
@@ -389,8 +418,8 @@ namespace SketchLand
         public void Cancel()
         {
             _miningGrid = null;
-            if (Kind == PlayerActionKind.None) return;
             _repeatBow = _queuedDraw = _automaticDraw = false;
+            if (Kind == PlayerActionKind.None) return;
             Kind = PlayerActionKind.None;
             Item = null;
             _sourceSlot = null;

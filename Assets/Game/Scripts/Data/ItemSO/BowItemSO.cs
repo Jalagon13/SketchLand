@@ -24,6 +24,7 @@ namespace SketchLand
         [field: SerializeField] public EventReference ShootSFX { get; private set; }
 
         public override void OnPrimaryActionStarted(Player player) => player.Actions.StartCharge(player, this, WorldManager.MouseWorldPosition);
+        public override void OnPrimaryActionHeld(Player player) => player.Actions.ResumeHeldBow(player, this);
         public override void OnPrimaryActionRelease(Player player) => player.Actions.StopBowRepeat();
         public override void OnPrimaryActionCancelled(Player player) => player.Actions.Cancel();
 

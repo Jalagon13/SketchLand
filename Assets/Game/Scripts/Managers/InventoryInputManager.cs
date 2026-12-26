@@ -218,15 +218,20 @@ namespace SketchLand
             if (_plantedThisPress.Contains(cell)) return true;
             var grid = WorldManager.Instance.FgGrid;
             var tile = grid.GetTileData(cell.x, cell.y);
-            if (!tile.HasTile || tile.TileConfig is not ForageableTileConfigSO { Indestructible: false })
+            if (!tile.HasTile || tile.TileConfig is not ForageableTileConfigSO { Indestructible: false }
+                || Vector2.Distance(player.Character.transform.position, point) > player.InteractRange)
             {
                 if (!_foragingHeld) return false;
 
-                // Resume tools between harvests without triggering placement or consuming items.
+                // Only continuous actions can take over a harvest press. A melee swing
+                // may still be recovering, so let Update start it when recovery ends.
                 var slot = GetActiveInvSlot();
-                if (!slot.IsEmpty && slot.GetItemSO() is ToolItemSO &&
-                    (!_cursorItemUseHeld || slot == InventoryCursorManager.Instance.CursorSlot))
+                if (slot.IsEmpty || (_cursorItemUseHeld && slot != InventoryCursorManager.Instance.CursorSlot))
+                    return true;
+                var item = slot.GetItemSO();
+                if (item is ToolItemSO || item.CanStartWhilePrimaryHeld)
                 {
+                    if (player.Actions.IsSwinging && item is not ToolItemSO) return true;
                     _foragingHeld = false;
                     StartSelectedItem(slot);
                 }
@@ -240,7 +245,7 @@ namespace SketchLand
             }
 
             double now = Time.timeAsDouble;
-            if (now >= _nextHarvestAt && Vector2.Distance(player.Character.transform.position, point) <= player.InteractRange)
+            if (now >= _nextHarvestAt)
             {
                 _nextHarvestAt = now + HarvestCooldown;
                 grid.DestroyTile(cell.x, cell.y, refreshCurrentBounds: true);
