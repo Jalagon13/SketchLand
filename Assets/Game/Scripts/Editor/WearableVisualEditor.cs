@@ -331,6 +331,11 @@ namespace SketchLand
                 savedPieces.Add(CapturePiece(piece));
             }
 
+            if (savedPieces.Count == 0 && _item.Visuals.Pieces.Count > 0 &&
+                !EditorUtility.DisplayDialog("Remove all wearable visuals?",
+                    $"Saving will remove every sprite from {_item.name}.", "Remove All", "Cancel"))
+                return false;
+
             Undo.RecordObject(_item, "Save Wearable Visuals");
             _item.Visuals.SetPieces(savedPieces);
             EditorUtility.SetDirty(_item);

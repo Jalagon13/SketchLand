@@ -16,6 +16,7 @@ namespace SketchLand
         public InventorySlot EquippedHelmet { get; private set; } = new();
         public InventorySlot EquippedChestplate { get; private set; } = new();
         public InventorySlot EquippedPants { get; private set; } = new();
+        public InventorySlot EquippedBracers { get; private set; } = new();
         private readonly Dictionary<ArmorType, StatModifier> _appliedDefenseModifiers = new(); // Cache applied defense modifiers so they can be removed cleanly
 
         private void Awake()
@@ -62,6 +63,7 @@ namespace SketchLand
             ArmorType.Helmet => EquippedHelmet,
             ArmorType.Chestplate => EquippedChestplate,
             ArmorType.Pants => EquippedPants,
+            ArmorType.Bracers => EquippedBracers,
             _ => null
         };
 

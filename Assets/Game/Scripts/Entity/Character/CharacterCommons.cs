@@ -43,7 +43,8 @@ namespace SketchLand
     {
         Helmet,
         Chestplate,
-        Pants
+        Pants,
+        Bracers
     }
 
     [Serializable]
