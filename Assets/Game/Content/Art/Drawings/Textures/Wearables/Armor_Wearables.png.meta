@@ -377,10 +377,10 @@ TextureImporter:
       name: CopperHelmet_Wearable
       rect:
         serializedVersion: 2
-        x: 566
-        y: 886
-        width: 150
-        height: 138
+        x: 539
+        y: 354
+        width: 190
+        height: 175
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -637,6 +637,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: CopperBracer_Wearable
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 395
+        width: 68
+        height: 115
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5926a34b73064cefbc33931728a5d7d
+      internalID: 1199779525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -653,6 +675,7 @@ TextureImporter:
     nameFileIdTable:
       CopperBoots_Wearable_Left: 1854871961
       CopperBoots_Wearable_Right: 353701036
+      CopperBracer_Wearable: 1199779525
       CopperChestplate_Wearable_Shoulder_Left: -1123277711
       CopperChestplate_Wearable_Shoulder_Right: 513276665
       CopperChestplate_Wearable_Torso: -1220524753

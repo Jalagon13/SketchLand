@@ -26,9 +26,9 @@ MonoBehaviour:
     _pieces:
     - <Sprite>k__BackingField: {fileID: -226940589, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
       <BonePath>k__BackingField: Base (Hip)/Spine/Head
-      <LocalPosition>k__BackingField: {x: 0.321, y: 0.02, z: 0}
+      <LocalPosition>k__BackingField: {x: 0.241, y: 0.01, z: 0}
       <LocalRotation>k__BackingField: {x: -0, y: -0, z: -0.66664964, w: 0.7453713}
-      <LocalScale>k__BackingField: {x: 0.8856449, y: 0.8856449, z: 0.8856449}
+      <LocalScale>k__BackingField: {x: 0.69203573, y: 0.69203573, z: 0.69203573}
       <SortingOrder>k__BackingField: 1
       <Channel>k__BackingField: 1
   <ArmorPieceType>k__BackingField: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CopperHammer_Item
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.ToolItemSO
   <ItemName>k__BackingField: copper hammer
-  <Description>k__BackingField:
+  <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: 1831209003, guid: 95b48bea6960f4495a1bed98908a2b81, type: 3}
   <IsStackable>k__BackingField: 0
   <SalvageOutputs>k__BackingField:
@@ -23,7 +23,7 @@ MonoBehaviour:
     _amount: 1
   <HeldPosition>k__BackingField: {x: 0.264, y: -0.246, z: 0}
   <HeldRotation>k__BackingField: 178.89743
-  <HeldScale>k__BackingField: {x: 0.8, y: 0.8, z: 0.8}
+  <HeldScale>k__BackingField: {x: 0.75, y: 0.75, z: 0.75}
   <SwingDuration>k__BackingField: 0.75
   <SwingCooldown>k__BackingField: 0.9
   <StrikeReach>k__BackingField: 1.4

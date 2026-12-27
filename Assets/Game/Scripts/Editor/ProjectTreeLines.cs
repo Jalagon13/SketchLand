@@ -13,64 +13,76 @@ namespace SketchLand.EditorTools
         sealed class Node
         {
             public Node Parent;
-            public bool HasNextSibling;
+            public Node LastChild;
+            public string Name;
+            public bool IsFolder;
+            public bool HasNextSibling => Parent != null && Parent.LastChild != this;
+
+            public void AddChild(Node child)
+            {
+                // The Project browser lists folders before files.
+                if (LastChild == null || (LastChild.IsFolder != child.IsFolder
+                    ? LastChild.IsFolder
+                    : EditorUtility.NaturalCompare(LastChild.Name, child.Name) <= 0))
+                    LastChild = child;
+            }
         }
 
-        static readonly Dictionary<string, Node> nodes = new();
-        static readonly Dictionary<Node, Node> lastChild = new();
-        static float previousY;
+        static readonly Dictionary<int, Node> nodes = new();
+        static bool indexed;
 
         static ProjectTreeLines()
         {
-            EditorApplication.projectWindowItemOnGUI += Draw;
+            EditorApplication.projectWindowItemInstanceOnGUI += Draw;
             EditorApplication.projectChanged += Reset;
         }
 
         static void Reset()
         {
             nodes.Clear();
-            lastChild.Clear();
+            indexed = false;
             EditorApplication.RepaintProjectWindow();
         }
 
-        static Node GetNode(string guid)
+        // Walk in tree order once per project change. Direct Find calls lack
+        // folder depth, and sprite rows share the GUID of their texture.
+        static void IndexAssets()
         {
-            if (string.IsNullOrEmpty(guid))
-                return null;
-            if (nodes.TryGetValue(guid, out var node))
-                return node;
+            var tree = new HierarchyIterator(HierarchyType.Assets, false);
+            var levels = new List<Node> { new Node() };
+            while (tree.Next(null))
+            {
+                int depth = tree.depth + 1;
+                if (depth <= 0)
+                    continue;
+                while (levels.Count > depth + 1)
+                    levels.RemoveAt(levels.Count - 1);
 
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            int slash = path.LastIndexOf('/');
-            node = new Node();
-            nodes.Add(guid, node);
-            if (slash > 0)
-                node.Parent = GetNode(AssetDatabase.AssetPathToGUID(path.Substring(0, slash)));
-            return node;
+                var node = new Node
+                {
+                    Parent = levels[depth - 1],
+                    Name = tree.name,
+                    IsFolder = tree.isFolder
+                };
+                node.Parent.AddChild(node);
+                if (levels.Count > depth)
+                    levels[depth] = node;
+                else
+                    levels.Add(node);
+                nodes[tree.entityId] = node;
+            }
+            indexed = true;
         }
 
-        static void Draw(string guid, Rect row)
+        static void Draw(int instanceId, Rect row)
         {
             if (Event.current.type != EventType.Repaint || row.height > 20f)
                 return;
 
-            // Animated rows can overlap or restart in a clipped coordinate space.
-            // Only reset sibling discovery, never the ancestry used for drawing.
-            if (row.y <= previousY)
-                lastChild.Clear();
-            previousY = row.y;
-
-            Node node = GetNode(guid);
-            if (node?.Parent == null)
+            if (!indexed)
+                IndexAssets();
+            if (!nodes.TryGetValue(instanceId, out var node) || node.Parent == null)
                 return;
-
-            if (lastChild.TryGetValue(node.Parent, out var previous) &&
-                previous != node && !previous.HasNextSibling)
-            {
-                previous.HasNextSibling = true;
-                EditorApplication.RepaintProjectWindow();
-            }
-            lastChild[node.Parent] = node;
 
             float x = row.x - Indent - FoldoutCenter;
             if (x < 0f)
