@@ -10,7 +10,7 @@ namespace SketchLand
         
         [Header("UI References")]
         [SerializeField] private Image _itemIcon;
-        [SerializeField] private Image _placeholderGhostIcon; // Optional faint icon indicating helmet/chest/pants
+        [SerializeField] private Image _placeholderGhostIcon; // Optional faint icon indicating the armor type
         
         private TooltipHover _hover;
 

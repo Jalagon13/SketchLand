@@ -1979,7 +1979,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.StickFigureCurveRenderer
   _useCurvedLimbs: 1
   _softness: 0.9
-  _widthScale: 1.5
+  _widthScale: 1.6
   _samplesPerSegment: 12
   _rigRoot: {fileID: 0}
   _widthOverrides: []

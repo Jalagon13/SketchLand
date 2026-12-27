@@ -24,16 +24,16 @@ MonoBehaviour:
     _pieces:
     - <Sprite>k__BackingField: {fileID: 1199779525, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
       <BonePath>k__BackingField: Base (Hip)/Spine/Right_Upper_Arm/Right_Forearm
-      <LocalPosition>k__BackingField: {x: 0.0863, y: -0.0107, z: 0}
+      <LocalPosition>k__BackingField: {x: 0.0791, y: -0.0098, z: 0}
       <LocalRotation>k__BackingField: {x: -0, y: -0, z: 0.6990839, w: 0.7150397}
-      <LocalScale>k__BackingField: {x: 0.78685874, y: 0.67392, z: 0.67392}
+      <LocalScale>k__BackingField: {x: 0.81471354, y: 0.6977768, z: 0.6977768}
       <SortingOrder>k__BackingField: 5
       <Channel>k__BackingField: 0
     - <Sprite>k__BackingField: {fileID: 1199779525, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
       <BonePath>k__BackingField: Base (Hip)/Spine/Left_Upper_Arm/Left_Forearm
-      <LocalPosition>k__BackingField: {x: 0.076, y: -0.0064, z: 0}
+      <LocalPosition>k__BackingField: {x: 0.0729, y: -0.0087, z: 0}
       <LocalRotation>k__BackingField: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
-      <LocalScale>k__BackingField: {x: 0.7868588, y: 0.67392, z: 0.67392}
+      <LocalScale>k__BackingField: {x: 0.8285623, y: 0.7096377, z: 0.7096377}
       <SortingOrder>k__BackingField: 1
       <Channel>k__BackingField: 0
   <ArmorPieceType>k__BackingField: 3

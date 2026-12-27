@@ -41,10 +41,8 @@ namespace SketchLand
 
     public enum ArmorType
     {
-        Helmet,
-        Chestplate,
-        Pants,
-        Bracers
+        Helmet = 0,
+        Bracers = 3 // Preserve the serialized slot ID.
     }
 
     [Serializable]

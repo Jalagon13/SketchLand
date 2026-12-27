@@ -38,7 +38,7 @@ namespace SketchLand
             InventoryManager.Instance.RefreshInventory();
         }
 
-        // Armor (Helmet, Chest, Pants)
+        // Armor (Helmet, Bracers)
         public void HandleArmorSlotLeftClick(ArmorType armorType)
         {
             var equip = Player.Instance.Equipment;

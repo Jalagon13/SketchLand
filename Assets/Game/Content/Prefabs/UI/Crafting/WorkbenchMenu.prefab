@@ -862,8 +862,6 @@ MonoBehaviour:
     - {fileID: 11400000, guid: e1669292f1f3843638040df9dd7c3e5a, type: 2}
     - {fileID: 11400000, guid: 2e82c1277a90f4d148c35f31cc48454a, type: 2}
     - {fileID: 11400000, guid: af63818374364e73b3e6354d07ceba72, type: 2}
-    - {fileID: 11400000, guid: a8b3907b5b614253be1b775fca519015, type: 2}
-    - {fileID: 11400000, guid: 1b34a4e136ea4687a209a6daa878b174, type: 2}
   - Name: Base
     Recipes:
     - {fileID: 11400000, guid: 2f9ef216a9c4e4eba89412a9815cf8e2, type: 2}

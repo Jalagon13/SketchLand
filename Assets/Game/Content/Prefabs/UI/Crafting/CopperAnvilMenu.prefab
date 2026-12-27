@@ -858,8 +858,6 @@ MonoBehaviour:
   - Name: Equipment
     Recipes:
     - {fileID: 11400000, guid: 0772608bd9fc44129ca0304b17ea5a0b, type: 2}
-    - {fileID: 11400000, guid: d506b26f1b374a0daeaa0240d36926e9, type: 2}
-    - {fileID: 11400000, guid: e209a7b138e4494da1057ba38b170351, type: 2}
   - Name: Tools
     Recipes:
     - {fileID: 11400000, guid: 7f05625861c34b8b8c0f47976eba6d89, type: 2}

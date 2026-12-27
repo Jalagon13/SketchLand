@@ -14,8 +14,6 @@ namespace SketchLand
 
         // Armor
         public InventorySlot EquippedHelmet { get; private set; } = new();
-        public InventorySlot EquippedChestplate { get; private set; } = new();
-        public InventorySlot EquippedPants { get; private set; } = new();
         public InventorySlot EquippedBracers { get; private set; } = new();
         private readonly Dictionary<ArmorType, StatModifier> _appliedDefenseModifiers = new(); // Cache applied defense modifiers so they can be removed cleanly
 
@@ -61,8 +59,6 @@ namespace SketchLand
         public InventorySlot GetArmorSlot(ArmorType type) => type switch
         {
             ArmorType.Helmet => EquippedHelmet,
-            ArmorType.Chestplate => EquippedChestplate,
-            ArmorType.Pants => EquippedPants,
             ArmorType.Bracers => EquippedBracers,
             _ => null
         };
@@ -87,7 +83,6 @@ namespace SketchLand
             }
             
             EquipVisual(_armorVisualHandles, type, armorSO, (int)type);
-            CheckSetBonus();
             RefreshEquipment();
         }
         
@@ -112,7 +107,6 @@ namespace SketchLand
             }
             
             slot.Clear();
-            CheckSetBonus();
             
             if (refresh)
             {
@@ -120,12 +114,6 @@ namespace SketchLand
             }
         }
         
-        private void CheckSetBonus()
-        {
-            // Foundation for Terraria set bonuses:
-            // Check if Helm, Chest, and Pants are equipped and belong to the same set.
-        }
-
         public void RefreshEquipment()
         {
             OnEquipmentChanged?.Invoke();

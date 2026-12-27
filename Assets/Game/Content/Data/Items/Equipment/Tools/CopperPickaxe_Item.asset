@@ -23,7 +23,7 @@ MonoBehaviour:
     _amount: 1
   <HeldPosition>k__BackingField: {x: 0.264, y: -0.246, z: 0}
   <HeldRotation>k__BackingField: 178.89743
-  <HeldScale>k__BackingField: {x: 0.75, y: 0.75, z: 0.75}
+  <HeldScale>k__BackingField: {x: 0.6375, y: 0.6375, z: 0.6375}
   <SwingDuration>k__BackingField: 0.75
   <SwingCooldown>k__BackingField: 0.9
   <StrikeReach>k__BackingField: 1.4

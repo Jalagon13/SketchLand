@@ -259,7 +259,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf141e6bb3fac4d509d8ad31fdfb58f1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ArmorSlotUI
-  _armorType: 1
+  _armorType: 0
   _itemIcon: {fileID: 7589899406316595016}
   _placeholderGhostIcon: {fileID: 0}
 --- !u!224 &1442964531627222901 stripped
