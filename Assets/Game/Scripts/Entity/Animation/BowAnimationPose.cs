@@ -100,7 +100,7 @@ namespace SketchLand
             _aimRoot.position = CarryPosition;
             _aimRoot.localRotation = Quaternion.Euler(0f, 0f, -12f);
             _bowGrip.localPosition = Vector3.zero;
-            _leftHand.SnapToGrip();
+            _leftHand.SnapToGrip(_bowGrip);
             _bowSprite.sprite = bow.DrawnSprite;
             _arrowSprite.enabled = false;
             _nock.position = (_upperStringTip.position + _lowerStringTip.position) * 0.5f;

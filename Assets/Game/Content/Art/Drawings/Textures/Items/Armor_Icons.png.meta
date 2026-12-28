@@ -110,177 +110,45 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: IronHelmet_Icon
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 768
-        width: 256
-        height: 256
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 98c2825ac836542cbbb6e883f8c1b574
-      internalID: -1988172919
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Armor_Icon_Slot04
-      rect:
-        serializedVersion: 2
-        x: 768
-        y: 768
-        width: 256
-        height: 256
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 78f397322020c4bd790647fff6c139ab
-      internalID: -1428838907
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: GoldHelmet_Icon
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 512
-        width: 256
-        height: 256
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f29d43d7d13f54efcac1f5eb14c8d013
-      internalID: 539919747
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Armor_Icon_Slot08
-      rect:
-        serializedVersion: 2
-        x: 768
-        y: 512
-        width: 256
-        height: 256
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 36badb04b809a4305ad2ec6920b73afb
-      internalID: 1277831271
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: CopperHelmet_Icon
       rect:
         serializedVersion: 2
         x: 0
-        y: 256
+        y: 502
         width: 256
         height: 256
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 074808bfef2ee433b928890e41dfcf9a
-      internalID: -520921315
+      spriteID: aed704e318383484fb41ea3cadf9a190
+      internalID: -2140069886
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Armor_Icon_Slot12
+      name: CopperBracers_Icons
       rect:
         serializedVersion: 2
-        x: 768
-        y: 256
+        x: 256
+        y: 502
         width: 256
         height: 256
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8edeb2f9541524553a9ac5b99c5e5354
-      internalID: -648052661
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: WoodHelmet_Icon
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 256
-        height: 256
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5fe6d86442c074072abd569533e23b85
-      internalID: 1114971876
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Armor_Icon_Slot16
-      rect:
-        serializedVersion: 2
-        x: 768
-        y: 0
-        width: 256
-        height: 256
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e6a116dad1f5243a9b66de3d4b54b996
-      internalID: 1834659338
+      spriteID: 86c06ab94443b48d3b42d85a66cc3ef2
+      internalID: -720616571
       vertices: []
       indices: 
       edges: []
@@ -289,7 +157,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: c4469f5e7837e4d93827fdca71a42445
+    spriteID: f971f1c5c2b3841f3a2795e2ff570594
     internalID: 0
     vertices: []
     indices: 
@@ -297,18 +165,10 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries:
-      - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
+      entries: []
     nameFileIdTable:
-      Armor_Icon_Slot04: -1428838907
-      Armor_Icon_Slot08: 1277831271
-      Armor_Icon_Slot12: -648052661
-      Armor_Icon_Slot16: 1834659338
-      CopperHelmet_Icon: -520921315
-      GoldHelmet_Icon: 539919747
-      IronHelmet_Icon: -1988172919
-      WoodHelmet_Icon: 1114971876
+      CopperBracers_Icons: -720616571
+      CopperHelmet_Icon: -2140069886
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

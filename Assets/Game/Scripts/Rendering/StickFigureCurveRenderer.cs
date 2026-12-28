@@ -34,6 +34,9 @@ namespace SketchLand
         [SerializeField] private Transform _rigRoot;
         [Tooltip("Optional art direction. Automatic setup does not require these references.")]
         [SerializeField] private List<WidthOverride> _widthOverrides = new();
+        [Tooltip("Optional limb drawn behind the body and its equipment.")]
+        [SerializeField] private Transform _backgroundLimb;
+        [SerializeField] private int _backgroundSortingOffset = -2;
         [Tooltip("Optional limb whose strokes render separately in front of the body.")]
         [SerializeField] private Transform _foregroundLimb;
         [Tooltip("Added to the source sprite's sorting order for the foreground limb.")]
@@ -108,6 +111,9 @@ namespace SketchLand
             copy._samplesPerSegment = _samplesPerSegment;
             copy._textureSubdivisions = _textureSubdivisions;
             copy._rigRoot = _rigRoot != null && transforms.TryGetValue(_rigRoot, out var root) ? root : null;
+            copy._backgroundLimb = _backgroundLimb != null && transforms.TryGetValue(_backgroundLimb, out var background)
+                ? background : null;
+            copy._backgroundSortingOffset = _backgroundSortingOffset;
             copy._foregroundLimb = _foregroundLimb != null && transforms.TryGetValue(_foregroundLimb, out var foreground)
                 ? foreground : null;
             copy._foregroundSortingOffset = _foregroundSortingOffset;
@@ -153,6 +159,7 @@ namespace SketchLand
             unchecked
             {
                 int hash = _rigRoot != null ? _rigRoot.GetInstanceID() : 0;
+                hash = hash * 31 + (_backgroundLimb != null ? _backgroundLimb.GetInstanceID() : 0);
                 hash = hash * 31 + (_foregroundLimb != null ? _foregroundLimb.GetInstanceID() : 0);
                 hash = hash * 31 + _samplesPerSegment;
                 hash = hash * 31 + _textureSubdivisions;
@@ -344,7 +351,7 @@ namespace SketchLand
             private List<int>[] _children;
             private float[] _widths;
             private Vector2[] _fillUV;
-            private StrokeView _bodyStrokes, _foregroundStrokes;
+            private StrokeView _backgroundStrokes, _bodyStrokes, _foregroundStrokes;
             private Mesh _artMesh;
             private MeshRenderer _art;
             private GameObject _container;
@@ -418,16 +425,20 @@ namespace SketchLand
                 _container = new GameObject("Curve rendering (generated)")
                     { hideFlags = HideFlags.HideAndDontSave, layer = _source.gameObject.layer };
                 _container.transform.SetParent(_source.transform, false);
+                var background = new List<Chain>();
                 var body = new List<Chain>();
                 var foreground = new List<Chain>();
                 foreach (var chain in Strokes)
                 {
                     var start = _bones[chain.Bones[0]];
-                    if (owner._foregroundLimb != null && start.IsChildOf(owner._foregroundLimb))
+                    if (owner._backgroundLimb != null && start.IsChildOf(owner._backgroundLimb))
+                        background.Add(chain);
+                    else if (owner._foregroundLimb != null && start.IsChildOf(owner._foregroundLimb))
                         foreground.Add(chain);
                     else
                         body.Add(chain);
                 }
+                _backgroundStrokes = BuildStrokes(background, "Background limb strokes", useSprite: true);
                 _bodyStrokes = BuildStrokes(body, "Curved strokes");
                 _foregroundStrokes = BuildStrokes(foreground, "Foreground limb strokes", useSprite: true);
                 BuildArtwork(owner._textureSubdivisions);
@@ -641,6 +652,7 @@ namespace SketchLand
                 for (int i = 0; i < _bones.Length; i++) _matrices[i] = inverse * _bones[i].localToWorldMatrix;
                 foreach (var chain in Strokes) chain.Update(inverse);
                 foreach (var chain in _artChains) chain.Update(inverse);
+                RenderStrokes(_backgroundStrokes, owner, owner._backgroundSortingOffset);
                 RenderStrokes(_bodyStrokes, owner, 0);
                 RenderStrokes(_foregroundStrokes, owner, owner._foregroundSortingOffset);
                 if (_artMesh != null)
@@ -743,8 +755,9 @@ namespace SketchLand
             public void Dispose()
             {
                 RestoreSource(); if (_container != null) _container.SetActive(false);
-                DestroyOwned(_container); DestroyOwned(_bodyStrokes?.Mesh); DestroyOwned(_foregroundStrokes?.Sprite); DestroyOwned(_artMesh);
-                _container = null; _bodyStrokes = null; _foregroundStrokes = null; _artMesh = null;
+                DestroyOwned(_container); DestroyOwned(_backgroundStrokes?.Sprite);
+                DestroyOwned(_bodyStrokes?.Mesh); DestroyOwned(_foregroundStrokes?.Sprite); DestroyOwned(_artMesh);
+                _container = null; _backgroundStrokes = null; _bodyStrokes = null; _foregroundStrokes = null; _artMesh = null;
             }
         }
 

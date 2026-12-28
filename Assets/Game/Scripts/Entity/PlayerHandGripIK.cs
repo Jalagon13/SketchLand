@@ -33,9 +33,9 @@ namespace SketchLand
 
         public void BlendToGrip() => BeginGrip(_gripPoint);
 
-        public void SnapToGrip()
+        public void SnapToGrip(Transform target = null)
         {
-            BeginGrip(_gripPoint);
+            BeginGrip(target != null ? target : _gripPoint);
             _gripWeight = 1f;
             _solver.GetChain(0).target = _activeGrip;
         }

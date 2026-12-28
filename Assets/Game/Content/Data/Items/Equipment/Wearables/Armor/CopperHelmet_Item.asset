@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ArmorItemSO
   <ItemName>k__BackingField: Copper Helmet
   <Description>k__BackingField: 
-  <DisplayIcon>k__BackingField: {fileID: -520921315, guid: af72724c96ecc40658e48b9f124fb21c, type: 3}
+  <DisplayIcon>k__BackingField: {fileID: -2140069886, guid: af72724c96ecc40658e48b9f124fb21c, type: 3}
   <IsStackable>k__BackingField: 1
   <SalvageOutputs>k__BackingField:
   - _ingredient: {fileID: 11400000, guid: 5934598c0f4ae4fa3b56240e2c6645f3, type: 2}
@@ -24,11 +24,11 @@ MonoBehaviour:
   <HeldScale>k__BackingField: {x: 1, y: 1, z: 1}
   <Visuals>k__BackingField:
     _pieces:
-    - <Sprite>k__BackingField: {fileID: -226940589, guid: 2b34a418d3788484eb06a0e82b114c04, type: 3}
+    - <Sprite>k__BackingField: {fileID: 1259616648, guid: 7281903ac685541a193532efcec17222, type: 3}
       <BonePath>k__BackingField: Base (Hip)/Spine/Head
-      <LocalPosition>k__BackingField: {x: 0.241, y: 0.01, z: 0}
+      <LocalPosition>k__BackingField: {x: 0.2282, y: -0.0028, z: 0}
       <LocalRotation>k__BackingField: {x: -0, y: -0, z: -0.66664964, w: 0.7453713}
-      <LocalScale>k__BackingField: {x: 0.69203573, y: 0.69203573, z: 0.69203573}
+      <LocalScale>k__BackingField: {x: 0.7937812, y: 0.7937812, z: 0.7937812}
       <SortingOrder>k__BackingField: 1
       <Channel>k__BackingField: 1
   <ArmorPieceType>k__BackingField: 0

@@ -112,7 +112,7 @@ namespace SketchLand
 
         public void BeginSwing(ItemSO item, bool blendFromHeld)
         {
-            // Detach BEFORE enabling grip IK: a target beneath R_Hand would
+            // Detach BEFORE enabling grip IK: a target beneath the gripping hand would
             // make the hand chase its own descendant.
             Matrix4x4 localPose = _swingParent.worldToLocalMatrix * _itemRoot.localToWorldMatrix;
             _itemRoot.SetParent(_swingParent, false);

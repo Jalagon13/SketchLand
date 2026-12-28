@@ -252,8 +252,7 @@ Transform:
   m_LocalPosition: {x: 0.2221263, y: -0.00000005610491, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 8749926837981907169}
+  m_Children: []
   m_Father: {fileID: 7094441436066937092}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -0.738}
 --- !u!1 &1368423323601590193
@@ -711,7 +710,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.PlayerHandGripIK
   _solver: {fileID: 2162368031410451247}
-  _gripPoint: {fileID: 3477039710397101722}
+  _gripPoint: {fileID: 4929472780235366128}
   _blendDuration: 0.15
 --- !u!114 &4154864731561693400
 MonoBehaviour:
@@ -820,13 +819,13 @@ MonoBehaviour:
   _swing:
     _armPivot: {fileID: 6889074860058788524}
     _arm: {fileID: 664098095062183281}
-    _handGripIK: {fileID: 6954809910114446498}
+    _handGripIK: {fileID: 5782318190208514922}
     _pose:
       _hip: {fileID: 1118014484816933984}
       _spine: {fileID: 2667306089735974453}
       _head: {fileID: 1749056987539592646}
-      _freeHand: {fileID: 2088371580811486304}
-      _swingShoulder: {fileID: 2837138274975715104}
+      _freeHand: {fileID: 5366391969797142499}
+      _swingShoulder: {fileID: 8048837871493644259}
   _bow:
     _aimRoot: {fileID: 5937233316462463027}
     _shoulder: {fileID: 8048837871493644259}
@@ -846,7 +845,7 @@ MonoBehaviour:
     _head: {fileID: 1749056987539592646}
   _eating:
     _head: {fileID: 1749056987539592646}
-    _hand: {fileID: 6954809910114446498}
+    _hand: {fileID: 5782318190208514922}
 --- !u!114 &2647794042453162609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1206,7 +1205,8 @@ Transform:
   m_LocalPosition: {x: 0.22212625, y: 0.000000011445081, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8749926837981907169}
   m_Father: {fileID: 4354132191752222113}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 8.33}
 --- !u!1 &5832323565306387479
@@ -1629,7 +1629,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 3
+  m_SortingOrder: -3
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2002231663, guid: 95b48bea6960f4495a1bed98908a2b81, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1983,6 +1983,8 @@ MonoBehaviour:
   _samplesPerSegment: 12
   _rigRoot: {fileID: 0}
   _widthOverrides: []
+  _backgroundLimb: {fileID: 8048837871493644259}
+  _backgroundSortingOffset: -2
   _foregroundLimb: {fileID: 2837138274975715104}
   _foregroundSortingOffset: 3
   _textureSubdivisions: 2
@@ -2280,13 +2282,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7827996247914509268}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.68585366, w: 0.72773945}
+  m_LocalRotation: {x: -0, y: -0, z: -0.932136672, w: 0.362106647}
   m_LocalPosition: {x: 0.002, y: 0.02, z: 0}
   m_LocalScale: {x: -1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7189935862343291191}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 180}
+  m_Father: {fileID: 5274584702680315053}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -137.540742}
 --- !u!114 &2997592889518920129
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2299,9 +2301,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23b67efc76af94fe480c5ab0e36ef45f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.HeldItemMount
-  _forearm: {fileID: 7094441436066937092}
+  _forearm: {fileID: 4354132191752222113}
   _rotationFollow: 0.5
-  _idleForearmAngle: 21.457466
+  _idleForearmAngle: 5.879914
 --- !u!1 &8207486032683935097
 GameObject:
   m_ObjectHideFlags: 0
