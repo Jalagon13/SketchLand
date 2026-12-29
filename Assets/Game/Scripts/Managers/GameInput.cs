@@ -23,6 +23,9 @@ namespace SketchLand
         public event Action OnSprintPressed;
 
         public Vector2 MoveInput { get; private set; }
+        // Keep quick taps visible even if the release arrives in the same input update.
+        private int _downPressedFrame = -1;
+        public bool DownRequested => !IsGameplayInputBlocked && (MoveInput.y < -0.01f || _downPressedFrame == Time.frameCount);
         public uint HorizontalMovePressCount { get; private set; }
         public bool JumpHold { get; private set; }
         public bool SprintHeld { get; private set; }
@@ -46,6 +49,7 @@ namespace SketchLand
                 _playerInput.Disable();
                 _horizontalMoveButtons.Disable();
                 MoveInput = Vector2.zero;
+                _downPressedFrame = -1;
                 _analogHorizontalDirection = 0;
                 JumpHold = SprintHeld = PrimaryActionHeld = SecondaryActionHeld = false;
             }
@@ -222,10 +226,14 @@ namespace SketchLand
 
         private void GameInput_OnMove(InputAction.CallbackContext context)
         {
+            float previousY = MoveInput.y;
             MoveInput = context.ReadValue<Vector2>();
             // Keyboard diagonals are normalized by Move, but walking and climbing use independent axes.
             if (context.control is ButtonControl)
                 MoveInput = new Vector2(Math.Sign(MoveInput.x), Math.Sign(MoveInput.y));
+
+            if (previousY >= -0.01f && MoveInput.y < -0.01f)
+                _downPressedFrame = Time.frameCount;
 
             int direction = context.control is Vector2Control && Mathf.Abs(MoveInput.x) > 0.01f
                 ? (MoveInput.x > 0f ? 1 : -1)

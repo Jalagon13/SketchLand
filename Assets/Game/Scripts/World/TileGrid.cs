@@ -142,8 +142,8 @@ namespace SketchLand
             // Every cell of a multi-tile object shares one progress value at its root.
             Vector2Int root = cell - new Vector2Int(tile.OffsetX, tile.OffsetY);
             TileBreakProgress.TryGetValue(root, out var previous);
-            // Use Minecraft's harvestable-block formula in seconds.
-            double breakSeconds = 1.5d * Mathf.Max(0.01f, config.TileHardness) / miningSpeed;
+            // Global mining time multiplier, in seconds at equal hardness and mining speed.
+            double breakSeconds = 1.8d * Mathf.Max(0.01f, config.TileHardness) / miningSpeed;
             double progress = previous.Progress + elapsedSeconds / breakSeconds;
             if (progress >= 1d)
             {

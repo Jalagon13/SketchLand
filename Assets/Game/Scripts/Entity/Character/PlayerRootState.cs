@@ -112,7 +112,11 @@ namespace SketchLand
 
         internal void KeepStandingAfterMount() => _mountedHorizontalPressCount = GameInput.Instance.HorizontalMovePressCount;
 
-        internal void DropThroughPlatform(int row) => _ignoredPlatformRow = row;
+        internal void DropThroughPlatform(int row)
+        {
+            _ignoredPlatformRow = row;
+            _ctx.Velocity.y = Mathf.Min(_ctx.Velocity.y, -2f);
+        }
 
         protected override void OnDamaged()
         {
@@ -124,16 +128,17 @@ namespace SketchLand
 
         public override void OnTileCollision(GridPhysics.CollisionResult collision, Vector2 incomingVelocity)
         {
+            // Consume the ignored row only after movement has resolved against the rest of the grid.
+            if (_ignoredPlatformRow is int row &&
+                (collision.TouchingBottom || collision.NewPosition.y - _ctx.ColliderSize.y * 0.5f < row + PlatformTileConfigSO.SurfaceHeight))
+                _ignoredPlatformRow = null;
+
             if ((incomingVelocity.x > 0f && collision.TouchingRight) || (incomingVelocity.x < 0f && collision.TouchingLeft))
                 _isSprinting = false;
         }
 
         protected override void OnFixedUpdate(float fixedDeltaTime)
         {
-            if (IgnoredPlatformRow is int row &&
-                _ctx.transform.position.y - _ctx.ColliderSize.y * 0.5f < row + PlatformTileConfigSO.SurfaceHeight)
-                _ignoredPlatformRow = null;
-
             var player = Player.Instance;
             
             var input = GameInput.Instance;
@@ -364,7 +369,7 @@ namespace SketchLand
                 return airborne;
             }
 
-            if (_ctx.IsOwner && _ctx.CollisionResult.PlatformRow is int row && GameInput.Instance.MoveInput.y < -0.01f)
+            if (_ctx.IsOwner && _ctx.CollisionResult.PlatformRow is int row && GameInput.Instance.DownRequested)
             {
                 var root = (PlayerRootState)Parent;
                 root.DropThroughPlatform(row);
@@ -430,7 +435,11 @@ namespace SketchLand
 
         protected override State GetTransition()
         {
-            if(_ctx.CollisionResult.TouchingBottom && _ctx.Velocity.y <= 0f)
+            // Several Update calls can see the old standing contact before the next physics tick.
+            if (((PlayerRootState)Parent).IgnoredPlatformRow is int row && _ctx.CollisionResult.PlatformRow == row)
+                return null;
+
+            if (_ctx.CollisionResult.TouchingBottom && _ctx.Velocity.y <= 0f)
             {
                 if (_jumpBufferTimer > 0f)
                 {
