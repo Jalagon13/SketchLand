@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Player_Character
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.CharacterSO
   <BodyColliderSize>k__BackingField: {x: 0.75, y: 1.8}
-  <BaseMaxHealth>k__BackingField: 100
+  <BaseMaxHealth>k__BackingField: 50
   <BaseDefense>k__BackingField: 0
   <BaseDamage>k__BackingField: 0
   <KnockbackForce>k__BackingField: 0
@@ -22,7 +22,7 @@ MonoBehaviour:
   <BaseIFrameDuration>k__BackingField: 0.67
   <BaseTurnSharpness>k__BackingField: 15
   <CanBeKnockedBacked>k__BackingField: 1
-  <CanDie>k__BackingField: 0
+  <CanDie>k__BackingField: 1
   <TakesLavaDamage>k__BackingField: 1
   <CanDamagePlayerOnTouch>k__BackingField: 0
   <CharacterPrefab>k__BackingField: {fileID: 0}

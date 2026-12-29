@@ -122,88 +122,88 @@ MonoBehaviour:
           BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
-          VeinsPerChunk: 2.025
+          VeinsPerChunk: 1.4175
           VeinMinDistance: 6
           MaxAttemptsPerVein: 15
-          MinVeinSize: 5
-          MaxVeinSize: 10
+          MinVeinSize: 6
+          MaxVeinSize: 11
         - OreTile: {fileID: 11400000, guid: 4e2bfbab14d094112b62e2e38ba57c5f, type: 2}
           Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
           HostTile: {fileID: 0}
           BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
-          VeinsPerChunk: 0.45
+          VeinsPerChunk: 0.315
           VeinMinDistance: 6
           MaxAttemptsPerVein: 15
-          MinVeinSize: 5
-          MaxVeinSize: 10
+          MinVeinSize: 6
+          MaxVeinSize: 11
         - OreTile: {fileID: 11400000, guid: 2b58cfe69bd5e4f60b5f4c566d0e67a9, type: 2}
           Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
           HostTile: {fileID: 0}
           BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
-          VeinsPerChunk: 0.9
+          VeinsPerChunk: 0.63
           VeinMinDistance: 6
           MaxAttemptsPerVein: 15
-          MinVeinSize: 4
-          MaxVeinSize: 9
+          MinVeinSize: 5
+          MaxVeinSize: 10
         - OreTile: {fileID: 11400000, guid: 2b58cfe69bd5e4f60b5f4c566d0e67a9, type: 2}
           Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
           HostTile: {fileID: 0}
           BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
-          VeinsPerChunk: 1.08
+          VeinsPerChunk: 0.756
           VeinMinDistance: 6
           MaxAttemptsPerVein: 15
-          MinVeinSize: 4
-          MaxVeinSize: 9
+          MinVeinSize: 5
+          MaxVeinSize: 10
         - OreTile: {fileID: 11400000, guid: bfb5d2ed56d834cbbace38fbd71f42cf, type: 2}
           Zone: {fileID: 11400000, guid: 0a6559e4ca8974a60b9a42aa913833e7, type: 2}
           HostTile: {fileID: 0}
           BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
-          VeinsPerChunk: 1.1475
+          VeinsPerChunk: 0.80325
           VeinMinDistance: 6
           MaxAttemptsPerVein: 15
-          MinVeinSize: 4
-          MaxVeinSize: 9
+          MinVeinSize: 5
+          MaxVeinSize: 10
         - OreTile: {fileID: 11400000, guid: 4e2bfbab14d094112b62e2e38ba57c5f, type: 2}
           Zone: {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
           HostTile: {fileID: 11400000, guid: de53f42a1a9254889bd3b400b4b4244a, type: 2}
           BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
-          VeinsPerChunk: 2.025
+          VeinsPerChunk: 1.4175
           VeinMinDistance: 6
           MaxAttemptsPerVein: 15
-          MinVeinSize: 5
-          MaxVeinSize: 10
+          MinVeinSize: 6
+          MaxVeinSize: 11
         - OreTile: {fileID: 11400000, guid: 2b58cfe69bd5e4f60b5f4c566d0e67a9, type: 2}
           Zone: {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
           HostTile: {fileID: 11400000, guid: de53f42a1a9254889bd3b400b4b4244a, type: 2}
           BottomHalfOfBackground: 1
           StartingDepth: 3
           ChunkSize: 25
-          VeinsPerChunk: 0.45
+          VeinsPerChunk: 0.315
           VeinMinDistance: 6
           MaxAttemptsPerVein: 15
-          MinVeinSize: 4
-          MaxVeinSize: 9
+          MinVeinSize: 5
+          MaxVeinSize: 10
         - OreTile: {fileID: 11400000, guid: bfb5d2ed56d834cbbace38fbd71f42cf, type: 2}
           Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}
           HostTile: {fileID: 0}
           BottomHalfOfBackground: 0
           StartingDepth: 3
           ChunkSize: 25
-          VeinsPerChunk: 0.1
+          VeinsPerChunk: 0.07
           VeinMinDistance: 6
           MaxAttemptsPerVein: 15
-          MinVeinSize: 4
-          MaxVeinSize: 9
+          MinVeinSize: 5
+          MaxVeinSize: 10
     - rid: 2783294373672517733
       type: {class: TreeGenStep, ns: SketchLand, asm: Assembly-CSharp}
       data:
