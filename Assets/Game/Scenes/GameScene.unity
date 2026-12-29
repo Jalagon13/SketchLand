@@ -2665,6 +2665,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   _durationTillCharacterDespawns: 15
+  _enableCursorSpawning: 1
   _cursorSpawnCharacter: {fileID: 11400000, guid: 254f62c956ff84952b03c588e6ed65b6, type: 2}
 --- !u!114 &653184667
 MonoBehaviour:

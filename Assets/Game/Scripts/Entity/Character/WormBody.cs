@@ -1,5 +1,5 @@
-using System;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace SketchLand
 {
@@ -7,26 +7,20 @@ namespace SketchLand
     {
         [SerializeField] private Transform _head;
         [SerializeField] private SpriteRenderer[] _rings;
-
-        private const float MinSample = 0.01f;
-        private const float MaxStretch = 0.1f;
-        private const float LinkSpacing = 0.42f;
-        private struct SegmentMotion
-        {
-            public float Speed, Stretch, Drop, FallSpeed;
-        }
+        [SerializeField, Min(0.02f)] private float _debrisInterval = 0.045f;
+        private ParticleSystem _debris;
+        private float _debrisTimer;
+        private readonly System.Random _random = new();
 
         private WormRootState _settings;
-        private Vector2[] _path;
-        private int _newest, _sampleCount;
-        private SegmentMotion[] _motion;
         private Vector2[] _from, _to;
         private float _facing;
 
         internal void ReleaseChain()
         {
+            if (_debris) _debris.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            _debrisTimer = 0f;
             _settings = null;
-            _sampleCount = 0;
         }
 
         internal bool ResetChain(ServerCharacter worm, WormRootState settings)
@@ -38,115 +32,43 @@ namespace SketchLand
             int count = _rings.Length;
             _settings = settings;
             worm.BodySegments = new (Vector2, Vector2)[count];
-            if (_motion == null || _motion.Length != count)
+            if (_to == null || _to.Length != count + 1)
             {
                 _from = new Vector2[count + 1];
                 _to = new Vector2[count + 1];
-                _motion = new SegmentMotion[count];
             }
-            else Array.Clear(_motion, 0, count);
 
             _facing = worm.FacingDirection;
-            Vector2 head = worm.transform.position;
-            float reach = 0f;
-            float width = worm.ColliderSize.x;
+            Vector2 behind = worm.Velocity.sqrMagnitude > 0.0001f
+                ? -worm.Velocity.normalized : Vector2.left * _facing;
+            _from[0] = _to[0] = worm.transform.position;
             for (int i = 0; i < count; i++)
             {
                 var ring = _rings[i];
                 Vector2 size = Vector2.Scale(ring.sprite.bounds.size, ring.transform.localScale) * 0.9f;
-                worm.BodySegments[i] = (head, size);
-                reach += (width + size.x) * LinkSpacing * (1f + MaxStretch);
-                width = size.x;
+                Vector2 center = _to[i] + behind * settings.SegmentSpacing;
+                _from[i + 1] = _to[i + 1] = center;
+                worm.BodySegments[i] = (center, size);
             }
-
-            // Enough history for a fully stretched chain even at minimum sample spacing.
-            int capacity = Mathf.CeilToInt(reach / MinSample) + 2;
-            if (_path == null || _path.Length < capacity) _path = new Vector2[capacity];
-            _newest = 0;
-            _sampleCount = 2;
-            _path[0] = head;
-            _path[1] = head - Vector2.right * (_facing * reach);
             _head.localRotation = Quaternion.identity;
-            Follow(worm, 0f);
-            Array.Copy(_to, _from, _to.Length);
             Render(1f);
             return true;
         }
 
-        internal void Follow(ServerCharacter worm, float dt)
+        internal void Follow(ServerCharacter worm)
         {
             (_from, _to) = (_to, _from);
             _facing = worm.FacingDirection;
-            Vector2 head = worm.transform.position;
-            _to[0] = head;
-            if ((head - _path[_newest]).sqrMagnitude >= MinSample * MinSample)
+            _to[0] = worm.transform.position;
+            float spacing = _settings.SegmentSpacing;
+            for (int i = 1; i < _to.Length; i++)
             {
-                _newest = _newest == 0 ? _path.Length - 1 : _newest - 1;
-                _path[_newest] = head;
-                _sampleCount = Mathf.Min(_sampleCount + 1, _path.Length);
+                // Keep the bend from the previous pose, but enforce the link length every tick.
+                Vector2 offset = _from[i] - _to[i - 1];
+                if (offset.sqrMagnitude < 0.000001f) offset = _from[i] - _from[i - 1];
+                _to[i] = _to[i - 1] + offset.normalized * spacing;
+                worm.BodySegments[i - 1].Center = _to[i];
             }
-
-            // Spring along the route so inertia cannot cut corners or pull rings off ledges.
-            float leaderSpeed = dt > 0f ? Vector2.Distance(head, _from[0]) / dt : 0f;
-            Vector2 point = head;
-            int cursor = 0;
-            float width = worm.ColliderSize.x;
-            for (int i = 0; i < _rings.Length; i++)
-            {
-                ref var motion = ref _motion[i];
-                ref var part = ref worm.BodySegments[i];
-                float link = (width + part.Size.x) * LinkSpacing;
-                width = part.Size.x;
-                if (dt > 0f)
-                {
-                    leaderSpeed = FollowSpeed(ref motion, leaderSpeed, link, dt);
-                    link += motion.Stretch;
-                }
-                float remaining = link;
-                while (cursor < _sampleCount)
-                {
-                    Vector2 sample = _path[(_newest + cursor) % _path.Length];
-                    Vector2 delta = sample - point;
-                    float length = delta.magnitude;
-                    if (length > remaining)
-                    {
-                        point += delta * (remaining / length);
-                        break;
-                    }
-                    remaining -= length;
-                    point = sample;
-                    cursor++;
-                }
-
-                // Gravity acts relative to the recorded arc. Tension limits the
-                // sag, and terrain supports each ring without bouncing the chain.
-                motion.FallSpeed += ServerCharacter.GravityForce * dt;
-                float slack = Mathf.Max(0f, (worm.ColliderSize.y - part.Size.y) * 0.5f + 0.1f);
-                float drop = Mathf.Min(slack, motion.Drop + motion.FallSpeed * dt);
-                var floor = GridPhysics.MoveAndResolve(point, Vector2.down * drop, part.Size, 1f, stopOnImpact: true);
-                motion.Drop = Mathf.Max(0f, point.y - floor.NewPosition.y);
-                if (floor.TouchingBottom || drop >= slack) motion.FallSpeed = 0f;
-
-                // Correct only the pose, never the path used by the next ring.
-                Vector2 offset = floor.NewPosition - _to[i];
-                part.Center = _to[i + 1] = _to[i] + Vector2.ClampMagnitude(offset, link);
-            }
-
-        }
-
-        private float FollowSpeed(ref SegmentMotion motion, float leaderSpeed, float link, float dt)
-        {
-            // Match the preceding ring's speed first, then ease out any spacing error.
-            float target = Mathf.Max(0f, leaderSpeed + motion.Stretch * _settings.SpacingResponse);
-            motion.Speed = Mathf.Lerp(motion.Speed, target, 1f - Mathf.Exp(-_settings.SpeedResponse * dt));
-            float next = motion.Stretch + (leaderSpeed - motion.Speed) * dt;
-
-            // Keep silhouettes overlapping even on a hard hit. Pass the actual
-            // distance travelled to the next ring, including any spacing correction.
-            float stretch = Mathf.Clamp(next, -_settings.MaxCompression * link, MaxStretch * link);
-            float speed = leaderSpeed + (motion.Stretch - stretch) / dt;
-            motion.Stretch = stretch;
-            return speed;
         }
 
         private void LateUpdate()
@@ -154,6 +76,70 @@ namespace SketchLand
             if (_settings == null) return;
             // Interpolate world poses, leaving gameplay hitboxes on the physics tick.
             Render(Mathf.Clamp01((float)((Time.timeAsDouble - Time.fixedTimeAsDouble) / Time.fixedDeltaTime)));
+            _debrisTimer -= Time.deltaTime;
+            if (_debrisTimer > 0f || Time.deltaTime <= 0f) return;
+            _debrisTimer = Mathf.Max(0f, _debrisTimer + _debrisInterval);
+            var world = WorldManager.Instance;
+            if (!world || world.FgGrid == null) return;
+            ScatterDebris(world.FgGrid, _head.position, 3);
+            foreach (var ring in _rings)
+                ScatterDebris(world.FgGrid, ring.transform.position, 2);
+        }
+
+        private void ScatterDebris(TileGrid grid, Vector2 position, int count)
+        {
+            var tile = grid.GetTileData(Mathf.FloorToInt(position.x), Mathf.FloorToInt(position.y));
+            if (!tile.HasTile || !tile.IsSolid) return;
+
+            if (!_debris) CreateDebris();
+            if (!_debris.isPlaying) _debris.Play(false);
+            Color ground = tile.TileConfig.MapColor;
+            for (int i = 0; i < count; i++)
+            {
+                float angle = Range(0f, 2f * Mathf.PI);
+                Vector2 outward = new(Mathf.Cos(angle), Mathf.Sin(angle));
+                var chip = new ParticleSystem.EmitParams
+                {
+                    position = position + outward * Range(0.03f, 0.17f),
+                    velocity = outward * Range(0.7f, 2.1f) + Vector2.up * 0.8f,
+                    startSize = Range(0.045f, 0.105f),
+                    startLifetime = Range(0.10f, 0.19f),
+                    rotation = Range(0f, 90f),
+                    startColor = Color.Lerp(ground, i == 0 ? Color.black : Color.white, Range(0.35f, 0.65f))
+                };
+                _debris.Emit(chip, 1);
+            }
+        }
+
+        private float Range(float min, float max) => Mathf.Lerp(min, max, (float)_random.NextDouble());
+
+        private void CreateDebris()
+        {
+            var root = new GameObject("Burrowing debris");
+            root.transform.SetParent(transform, false);
+            // Escape the worm's sorting group so only the chips draw above foreground terrain.
+            var group = root.AddComponent<SortingGroup>();
+            group.sortAtRoot = true;
+            group.sortingOrder = 3;
+            _debris = root.AddComponent<ParticleSystem>();
+            _debris.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = _debris.main;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 96;
+            // SketchLand uses custom physics, so project-wide gravity is zero.
+            var force = _debris.forceOverLifetime;
+            force.enabled = true;
+            force.space = ParticleSystemSimulationSpace.World;
+            force.y = -16f;
+            var emission = _debris.emission;
+            emission.enabled = false;
+            var shape = _debris.shape;
+            shape.enabled = false;
+            var size = _debris.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 0f));
+            root.GetComponent<ParticleSystemRenderer>().sharedMaterial = _rings[0].sharedMaterial;
         }
 
         private void Render(float alpha)
@@ -163,8 +149,18 @@ namespace SketchLand
             float blend = 1f - Mathf.Exp(-22f * Time.deltaTime);
             float pitch = Mathf.Clamp((_to[0].y - _from[0].y) / Time.fixedDeltaTime * 2f, -16f, 16f);
             _head.localRotation = Quaternion.Slerp(_head.localRotation, Quaternion.Euler(0, 0, pitch * _facing), blend);
+            // Interpolate directions so the visible chain cannot shorten between physics ticks.
+            Vector2 center = _head.position;
+            float spacing = _settings.SegmentSpacing;
             for (int i = 1; i < _to.Length; i++)
-                _rings[i - 1].transform.position = Vector2.Lerp(_from[i], _to[i], alpha);
+            {
+                Vector2 previous = _from[i] - _from[i - 1];
+                Vector2 current = _to[i] - _to[i - 1];
+                Vector2 offset = Vector2.Lerp(previous, current, alpha);
+                if (offset.sqrMagnitude < 0.000001f) offset = current;
+                center += offset.normalized * spacing;
+                _rings[i - 1].transform.position = center;
+            }
         }
     }
 }

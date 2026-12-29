@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1789cce2ee3144d3f896586a04761dd0, type: 3}
   m_Name: Worm_Character
   m_EditorClassIdentifier: Assembly-CSharp::OceanGame.CharacterSO
-  <BodyColliderSize>k__BackingField: {x: 0.75, y: 0.75}
-  <BaseMaxHealth>k__BackingField: 40
+  <BodyColliderSize>k__BackingField: {x: 0.6375, y: 0.6375}
+  <BaseMaxHealth>k__BackingField: 30
   <BaseDefense>k__BackingField: 3
   <BaseDamage>k__BackingField: 8
   <KnockbackForce>k__BackingField: 0.15
-  <BaseKbResist>k__BackingField: 0.1
-  <BaseSpeed>k__BackingField: 3.096
+  <BaseKbResist>k__BackingField: 0.4
+  <BaseSpeed>k__BackingField: 6
   <BaseIFrameDuration>k__BackingField: 0.17
   <BaseTurnSharpness>k__BackingField: 12
   <CanBeKnockedBacked>k__BackingField: 1
@@ -67,21 +67,6 @@ MonoBehaviour:
     - rid: 5575534806676537511
       type: {class: WormRootState, ns: SketchLand, asm: Assembly-CSharp}
       data:
-        _detectionRange: 12
-        _passDistance: 3.4
-        _turnCooldown: 0.6
-        _hopInterval: 2.94
-        _hopHeight: 1.28
-        _vaultHeight: 2.42
-        _vaultThreshold: 0.8
-        _jumpTempo: 0.86
-        _obstacleLookAhead: 0.18
-        _stuckTimeout: 3
-        _progressDistance: 0.3
-        _arrivalDistance: 1.2
-        _wanderDuration: {x: 2, y: 4}
-        _wanderTurnInterval: {x: 1, y: 2}
-        _wanderHopDelay: {x: 0.3, y: 1.4}
-        _speedResponse: 10
-        _spacingResponse: 2
-        _maxCompression: 0.7
+        _turnRate: 70
+        _airGravity: 8
+        _segmentSpacing: 0.35

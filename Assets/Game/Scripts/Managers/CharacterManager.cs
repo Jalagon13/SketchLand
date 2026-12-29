@@ -61,12 +61,16 @@ namespace SketchLand
 
 #if UNITY_EDITOR
         [Header("Playtest Spawning")]
+        [SerializeField, Tooltip("Enable the G shortcut to spawn a character at the cursor in Play Mode.")]
+        private bool _enableCursorSpawning = true;
         [SerializeField, Tooltip("Press G in Play Mode to spawn this character at the mouse cursor. Leave empty to disable the shortcut.")]
         private CharacterSO _cursorSpawnCharacter;
 
         // Temporary playtest shortcut. Remove this block when cursor spawning is no longer needed.
         private void Update()
         {
+            if (!_enableCursorSpawning) return;
+
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             if (keyboard == null || mouse == null || !keyboard.gKey.wasPressedThisFrame || Time.timeScale <= 0f)

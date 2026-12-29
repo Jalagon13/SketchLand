@@ -358,6 +358,9 @@ namespace SketchLand
             return new Vector2(speed * HorizontalKnockbackRatio * direction, speed * UpwardKnockbackRatio);
         }
 
+        // Momentum-driven characters can steer from the latest hit during recovery.
+        internal void SteerFromKnockback() => _steeringVelocity = _knockbackVelocity;
+
         public void ClearKnockback()
         {
             _knockbackTimer = 0f;
