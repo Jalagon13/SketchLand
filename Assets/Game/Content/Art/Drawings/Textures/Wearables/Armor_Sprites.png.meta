@@ -153,6 +153,50 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: WoodHelmet_Sprite
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 822
+        width: 176
+        height: 179
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb7602188178e478c8a070c8491ccf30
+      internalID: -96418122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodBracer_Sprite
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 828
+        width: 70
+        height: 127
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81be90da65dd24be9901916e145e50cb
+      internalID: 367787778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -169,6 +213,8 @@ TextureImporter:
     nameFileIdTable:
       CopperBracer_Sprite: 1525854172
       CopperHelmet_Sprite: 1259616648
+      WoodBracer_Sprite: 367787778
+      WoodHelmet_Sprite: -96418122
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

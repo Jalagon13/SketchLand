@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c870073cee61e43189d4c6df2d5b2835, type: 3}
+  m_Name: WoodBracers_Item
+  m_EditorClassIdentifier: Assembly-CSharp::OceanGame.ArmorItemSO
+  <ItemName>k__BackingField: Wood Bracers
+  <Description>k__BackingField: 
+  <DisplayIcon>k__BackingField: {fileID: -92758803, guid: af72724c96ecc40658e48b9f124fb21c, type: 3}
+  <IsStackable>k__BackingField: 1
+  <SalvageOutputs>k__BackingField: []
+  <HeldPosition>k__BackingField: {x: 0, y: 0, z: 0}
+  <HeldRotation>k__BackingField: 0
+  <HeldScale>k__BackingField: {x: 1, y: 1, z: 1}
+  <Visuals>k__BackingField:
+    _pieces:
+    - <Sprite>k__BackingField: {fileID: 367787778, guid: 7281903ac685541a193532efcec17222, type: 3}
+      <BonePath>k__BackingField: Base (Hip)/Spine/Right_Upper_Arm/Right_Forearm
+      <LocalPosition>k__BackingField: {x: 0.0879, y: -0.0134, z: 0}
+      <LocalRotation>k__BackingField: {x: -0, y: -0, z: 0.6990839, w: 0.7150397}
+      <LocalScale>k__BackingField: {x: 0.7816796, y: 0.6694842, z: 0.6694842}
+      <SortingOrder>k__BackingField: 5
+      <Channel>k__BackingField: 0
+    - <Sprite>k__BackingField: {fileID: 367787778, guid: 7281903ac685541a193532efcec17222, type: 3}
+      <BonePath>k__BackingField: Base (Hip)/Spine/Left_Upper_Arm/Left_Forearm
+      <LocalPosition>k__BackingField: {x: 0.075, y: -0.0062, z: 0}
+      <LocalRotation>k__BackingField: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+      <LocalScale>k__BackingField: {x: 0.7816795, y: 0.66948426, z: 0.66948426}
+      <SortingOrder>k__BackingField: -1
+      <Channel>k__BackingField: 0
+  <ArmorPieceType>k__BackingField: 3
+  <Defense>k__BackingField: 2
+  _secondaryStats: []
