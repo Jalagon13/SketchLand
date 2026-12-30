@@ -17,7 +17,7 @@ namespace SketchLand
         [field: SerializeField] public TileBase RightDrawTile { get; private set; }
         [field: SerializeField] public TileBase FlankedDrawTile { get; private set; }
 
-        public override byte GetPlacementState(TileGrid targetGrid, Vector2Int position, Vector2 playerPosition) =>
+        public override byte GetPlacementState(TileLayer targetGrid, Vector2Int position, Vector2 playerPosition) =>
             GetNeighborState(targetGrid, position);
 
         public override TileBase GetStateInterpretedTileForRendering(byte state) => state switch
@@ -28,7 +28,7 @@ namespace SketchLand
             _ => DrawTile
         };
 
-        public override void OnSupportChanged(TileGrid foreground, TileGrid background, Vector2Int position)
+        public override void OnSupportChanged(TileLayer foreground, TileLayer background, Vector2Int position)
         {
             TileData tile = foreground.GetTileData(position.x, position.y);
             byte state = GetNeighborState(foreground, position);
@@ -38,7 +38,7 @@ namespace SketchLand
             foreground.SetTileDataDirect(position.x, position.y, tile);
         }
 
-        private byte GetNeighborState(TileGrid grid, Vector2Int position)
+        private byte GetNeighborState(TileLayer grid, Vector2Int position)
         {
             TileData left = grid.GetTileData(position.x - 1, position.y);
             TileData right = grid.GetTileData(position.x + 1, position.y);

@@ -84,8 +84,8 @@ namespace SketchLand
             {
                 var candidate = new Vector2Int(Random.Range(_spawnArea.xMin, _spawnArea.xMax),
                     Random.Range(_spawnArea.yMin, _spawnArea.yMax));
-                if (!world.FgGrid.IsInBounds(candidate.x, candidate.y) ||
-                    world.FgGrid.GetTileData(candidate.x, candidate.y).HasTile) continue;
+                if (!world.Chunks.IsInBounds(candidate.x, candidate.y) ||
+                    world.Tiles.GetForeground(candidate.x, candidate.y).HasTile) continue;
 
                 if (needAir && !_noSpawnArea.Contains(candidate))
                     CheckSite(candidate, CharacterSpawnLocation.OpenAir, ref needAir);
@@ -136,13 +136,13 @@ namespace SketchLand
                 var rule = entries[i].Rule;
                 if (character.SpawnCost > available ||
                     (_eligible.TryGetValue(character, out var best) && best.weight >= rule.Weight)) continue;
-                if (rule.RequireOpenBackground && !world.BgGrid.GetTileData(tile.x, tile.y).IsAir) continue;
-                if (rule.RequireSkyAccess && !(sky ??= HasOpenSky(world.FgGrid, tile))) continue;
+                if (rule.RequireOpenBackground && !world.Tiles.GetBackground(tile.x, tile.y).IsAir) continue;
+                if (rule.RequireSkyAccess && !(sky ??= HasOpenSky(world.Tiles.Foreground, tile))) continue;
 
                 Vector2 position = (Vector2)tile + Vector2.one * 0.5f;
                 if (location == CharacterSpawnLocation.OpenAir)
                 {
-                    if (!CharacterSpawnSpace.IsOpenAir(world.FgGrid, world.BgGrid, zone, position,
+                    if (!CharacterSpawnSpace.IsOpenAir(world.Tiles.Foreground, world.Tiles.Background, zone, position,
                         character.BodyColliderSize, rule.RequireOpenBackground)) continue;
                 }
                 else if (!TestSpotForSpace(character, tile, out position)) continue;
@@ -152,7 +152,7 @@ namespace SketchLand
             return found;
         }
 
-        private static bool HasOpenSky(TileGrid grid, Vector2Int spot)
+        private static bool HasOpenSky(TileLayer grid, Vector2Int spot)
         {
             for (int y = spot.y + 1; y < grid.Height; y++)
                 if (grid.GetTileData(spot.x, y).IsSolid)
@@ -163,7 +163,7 @@ namespace SketchLand
 
         private bool TestSpotForSpace(CharacterSO character, Vector2Int foundGroundSpot, out Vector2 spawnPosition)
         {
-            TileGrid grid = WorldManager.Instance.FgGrid;
+            TileLayer grid = WorldManager.Instance.Tiles.Foreground;
             Vector2 size = character.BodyColliderSize;
             Vector2 halfSize = size * 0.5f;
             
@@ -203,7 +203,7 @@ namespace SketchLand
             // If it is empty space, seach 22 tiles down to find solid ground
             for (int searchAttempt = 0; searchAttempt < 22; searchAttempt++)
             {
-                var grid = WorldManager.Instance.FgGrid;
+                var grid = WorldManager.Instance.Tiles.Foreground;
             
                 Vector2Int posToCheck = new(candidate.x, candidate.y - searchAttempt);
                 Vector2Int belowPosToCheck = new(candidate.x, candidate.y - (searchAttempt + 1));

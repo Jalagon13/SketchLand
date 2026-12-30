@@ -80,7 +80,7 @@ namespace SketchLand
                 for (int column = 0; column < ctx.Width; column++)
                 {
                     int end = bottom;
-                    while (end < ctx.Height && ctx.BgGrid[column, end].HasTile) end++;
+                    while (end < ctx.Height && ctx.Background(column, end).HasTile) end++;
                     ceilings[column] = bottom + (end - bottom) / 2;
                 }
                 top = Mathf.Min(top, Mathf.Max(ceilings));
@@ -120,7 +120,7 @@ namespace SketchLand
                 if (!bounds.Contains(pos)) return false;
                 if (ceilings != null && pos.y >= ceilings[pos.x]) return false;
                 if (pos.y > ctx.SurfaceHeightMap[pos.x] - config.StartingDepth) return false;
-                var tile = ctx.FgGrid[pos.x, pos.y];
+                var tile = ctx.Foreground(pos.x, pos.y);
                 return !tile.IsAir && !oreIds.Contains(tile.TileId) &&
                        (!hostId.HasValue || tile.TileId == hostId.Value ||
                         (ctx.ClumpHosts.TryGetValue(pos, out ushort host) && host == hostId.Value));
@@ -154,7 +154,7 @@ namespace SketchLand
                     if (ctx.Random.NextDouble() > chance) continue;
                 }
 
-                ctx.FgGrid[pos.x, pos.y] = new TileData(oreId);
+                ctx.Foreground(pos.x, pos.y) = new TileData(oreId);
                 placed++;
                 foreach (var dir in _cardinalDirections)
                 {

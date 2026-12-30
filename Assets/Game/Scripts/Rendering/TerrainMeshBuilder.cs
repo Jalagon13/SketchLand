@@ -89,7 +89,7 @@ namespace SketchLand
             return config;
         }
 
-        public Material[] Build(TileGrid grid, RectInt region, Mesh mesh, Mesh inkMesh, Func<TerrainTileConfigSO, Material> getMaterial, bool background = false)
+        public Material[] Build(TileLayer grid, RectInt region, Mesh mesh, Mesh inkMesh, Func<TerrainTileConfigSO, Material> getMaterial, bool background = false)
         {
             _vertices.Clear();
             _uvs.Clear();
@@ -163,7 +163,7 @@ namespace SketchLand
             return _materials.ToArray();
         }
 
-        internal void BuildBackgroundTile(TileGrid grid, Vector2Int position, Mesh mesh)
+        internal void BuildBackgroundTile(TileLayer grid, Vector2Int position, Mesh mesh)
         {
             mesh.Clear();
             TileData tile = grid.GetTileData(position.x, position.y);
@@ -225,7 +225,7 @@ namespace SketchLand
         }
 
         // Capture the same silhouette before the source tile leaves the grid.
-        public Vector2[] CaptureTileOutline(TileGrid grid, Vector2Int position)
+        public Vector2[] CaptureTileOutline(TileLayer grid, Vector2Int position)
         {
             TileData tile = grid.GetTileData(position.x, position.y);
             TerrainTileConfigSO config = GetVisualConfig(tile);

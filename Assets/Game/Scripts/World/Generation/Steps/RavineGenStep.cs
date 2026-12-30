@@ -86,7 +86,7 @@ namespace SketchLand
             for (int x = mouthLeft; x <= mouthRight; x++)
             {
                 for (int y = ctx.SurfaceHeightMap[x]; y > lip; y--)
-                    ctx.FgGrid[x, y] = TileData.Air;
+                    ctx.Foreground(x, y) = TileData.Air;
 
                 // The background and plant steps use the new exposed terrain around the mouth.
                 ctx.SurfaceHeightMap[x] = Mathf.Min(ctx.SurfaceHeightMap[x], lip);
@@ -135,7 +135,7 @@ namespace SketchLand
 
                 int y = lip - row;
                 for (int x = left; x < right; x++)
-                    ctx.FgGrid[x, y] = TileData.Air;
+                    ctx.Foreground(x, y) = TileData.Air;
             }
         }
 
@@ -150,12 +150,12 @@ namespace SketchLand
                 int ground = Mathf.Min(original, Mathf.RoundToInt(Mathf.SmoothStep(outerHeight, lip, progress)));
                 if (ground == original) continue;
 
-                TileData topsoil = ctx.FgGrid[x, original];
+                TileData topsoil = ctx.Foreground(x, original);
                 for (int y = original; y > ground; y--)
-                    ctx.FgGrid[x, y] = TileData.Air;
+                    ctx.Foreground(x, y) = TileData.Air;
 
-                if (topsoil.IsSolid && ctx.FgGrid[x, ground].IsSolid)
-                    ctx.FgGrid[x, ground] = topsoil;
+                if (topsoil.IsSolid && ctx.Foreground(x, ground).IsSolid)
+                    ctx.Foreground(x, ground) = topsoil;
                 ctx.SurfaceHeightMap[x] = ground;
             }
         }

@@ -5,7 +5,7 @@ namespace SketchLand
     [CreateAssetMenu(fileName = "New TreeTileConfigSO", menuName = "OceanGame/TileConfig/TreeTileConfigSO")]
     public class TreeTileConfigSO : SpriteTileConfigSO
     {
-        public override void OnTileDestroyed(TileGrid grid, int x, int y, TileData tileData, bool refreshCurrentBounds = false)
+        public override void OnTileDestroyed(TileLayer grid, int x, int y, TileData tileData, bool refreshCurrentBounds = false)
         {
             // Any cell can identify the tree's bottom-left root.
             int rootX = x - tileData.OffsetX;
@@ -66,7 +66,7 @@ namespace SketchLand
             // Require solid support beneath the footprint.
             for (int ox = 0; ox < size.x; ox++)
             {
-                TileData ground = ctx.FgGrid[rootX + ox, groundY];
+                TileData ground = ctx.Foreground(rootX + ox, groundY);
 
                 if (!ground.HasTile || !ground.IsSolid)
                     return false;
@@ -77,7 +77,7 @@ namespace SketchLand
             {
                 for (int oy = 0; oy < size.y; oy++)
                 {
-                    if (ctx.FgGrid[rootX + ox, rootY + oy].HasTile)
+                    if (ctx.Foreground(rootX + ox, rootY + oy).HasTile)
                         return false;
                 }
             }
@@ -89,7 +89,7 @@ namespace SketchLand
             {
                 for (int oy = 0; oy < size.y; oy++)
                 {
-                    ctx.FgGrid[rootX + ox, rootY + oy] =
+                    ctx.Foreground(rootX + ox, rootY + oy) =
                         new TileData(
                             treeId,
                             offsetX: (byte)ox,

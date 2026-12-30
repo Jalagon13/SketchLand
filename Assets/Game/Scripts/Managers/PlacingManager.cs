@@ -102,7 +102,7 @@ namespace SketchLand
             }
 
             if (bestDistanceSquared < float.PositiveInfinity)
-                PlaceAt(world.FgGrid, torch, bestTile, layer, playerPosition, slot);
+                PlaceAt(world.Tiles.Foreground, torch, bestTile, layer, playerPosition, slot);
         }
 
         private bool TryPerformPlace(TileItemSO tileItem, WorldManager.LayerType layer)
@@ -122,7 +122,7 @@ namespace SketchLand
             var tileConfig = tileItem.PlaceTileDataSO;
             if (!CanPlaceAt(world, tileConfig, mouseTilePos, layer)) return false;
 
-            var targetGrid = world.GetGrid(layer);
+            var targetGrid = world.Tiles.GetLayer(layer);
             var slot = InventoryInputManager.Instance.GetActiveInvSlot();
             if (!PlaceAt(targetGrid, tileConfig, mouseTilePos, layer, playerPosition, slot)) return false;
             if (layer == WorldManager.LayerType.Foreground && tileConfig is ForageableTileConfigSO)
@@ -135,17 +135,17 @@ namespace SketchLand
 
         private static bool CanPlaceAt(WorldManager world, TileConfigSO tileConfig, Vector2Int tile, WorldManager.LayerType layer)
         {
-            var targetGrid = world.GetGrid(layer);
+            var targetGrid = world.Tiles.GetLayer(layer);
             if (!targetGrid.IsInBounds(tile.x, tile.y) || targetGrid.GetTileData(tile.x, tile.y).HasTile) return false;
 
             // Make sure entity overlap check only works for solid foreground tiles
             if (layer == WorldManager.LayerType.Foreground && tileConfig.IsSolid && HasEntityOverlappingTileArea(tile, tileConfig.Size))
                 return false;
 
-            return tileConfig.CanPlace(world.FgGrid, world.BgGrid, tile, layer);
+            return tileConfig.CanPlace(world.Tiles.Foreground, world.Tiles.Background, tile, layer);
         }
 
-        private static bool PlaceAt(TileGrid targetGrid, TileConfigSO tileConfig, Vector2Int tile,
+        private static bool PlaceAt(TileLayer targetGrid, TileConfigSO tileConfig, Vector2Int tile,
             WorldManager.LayerType layer, Vector2 playerPosition, InventorySlot slot)
         {
             byte state = tileConfig.GetPlacementState(targetGrid, tile, playerPosition);

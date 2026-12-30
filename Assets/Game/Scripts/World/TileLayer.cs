@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SketchLand
 {
-    public class TileGrid
+    public sealed class TileLayer
     {
         public event Action<Vector2Int> OnTileDestroyed;
         public event Action<Vector2Int> OnTileBreaking;
@@ -12,29 +12,25 @@ namespace SketchLand
         public event Action<Vector2Int> OnTileDataChanged;
         public event Action OnBreakProgressChanged;
 
-        private readonly TileData[] _tiles;
-        private readonly int _width;
-        private readonly int _height;
+        private readonly ChunkGrid _chunks;
+        private readonly WorldManager.LayerType _layer;
         private readonly List<Vector2Int> _expiredBreakPositions = new();
 
-        public int Width => _width;
-        public int Height => _height;
-
+        public int Width => _chunks.Width;
+        public int Height => _chunks.Height;
         public Dictionary<Vector2Int, TileBreakState> TileBreakProgress { get; } = new();
 
-        public TileGrid(int width, int height)
+        internal TileLayer(ChunkGrid chunks, WorldManager.LayerType layer)
         {
-            _width = width;
-            _height = height;
-
-            _tiles = new TileData[width * height];
+            _chunks = chunks;
+            _layer = layer;
         }
 
         public TileData GetTileData(int x, int y)
         {
-            if(!IsInBounds(x, y)) return TileData.OutOfBounds;
-        
-            return _tiles[y * _width + x];
+            if (!_chunks.TryGetChunkAtTile(x, y, out var chunk)) return TileData.OutOfBounds;
+            var cells = _layer == WorldManager.LayerType.Foreground ? chunk.Foreground : chunk.Background;
+            return cells[chunk.LocalIndex(x, y)];
         }
 
         public bool HasLineOfSight(Vector2 from, Vector2 to, bool allowSolidDestination = false)
@@ -175,7 +171,7 @@ namespace SketchLand
         {
             if (!IsInBounds(x, y)) return;
 
-            TileData targetTile = _tiles[y * _width + x];
+            TileData targetTile = GetTileData(x, y);
             if (targetTile.IsAir) return;
 
             TileConfigSO tc = targetTile.TileConfig;
@@ -221,6 +217,13 @@ namespace SketchLand
             {
                 PlayerCamera.Instance.InvokeCurrentBoundsRefresh();
             }
+        }
+
+        // Invisible progress does not change geometry, support or lighting. Only maturation uses WriteTile.
+        internal void SetGrowthProgress(Vector2Int position, byte progress)
+        {
+            if (!IsInBounds(position.x, position.y)) return;
+            _chunks.TileAt(position.x, position.y, _layer).State = progress;
         }
 
         public void SetTileDataDirect(int x, int y, TileData newTileData)
@@ -330,22 +333,13 @@ namespace SketchLand
             return true;
         }
 
-        public bool IsInBounds(int x, int y)
-        {
-            if (x < 0 || x >= _width || y < 0 || y >= _height)
-            {
-                return false;
-            }
-
-            return true;
-        }
+        public bool IsInBounds(int x, int y) => _chunks.IsInBounds(x, y);
 
         private void WriteTile(int x, int y, TileData value)
         {
-            int index = y * _width + x;
-            TileData previous = _tiles[index];
-
-            _tiles[index] = value;
+            ref TileData cell = ref _chunks.TileAt(x, y, _layer);
+            TileData previous = cell;
+            cell = value;
 
             bool tileChanged = previous.TileId != value.TileId
                 || previous.OffsetX != value.OffsetX || previous.OffsetY != value.OffsetY;

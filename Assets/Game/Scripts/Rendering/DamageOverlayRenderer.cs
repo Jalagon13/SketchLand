@@ -42,7 +42,7 @@ namespace SketchLand
             _tilemapRenderer.enabled = false;
         }
 
-        public void Render(TileGrid grid, RectInt bounds, Tilemap objects, bool background, bool refreshGeometry)
+        public void Render(TileLayer grid, RectInt bounds, Tilemap objects, bool background, bool refreshGeometry)
         {
             _visible.Clear();
             foreach (var entry in grid.TileBreakProgress)

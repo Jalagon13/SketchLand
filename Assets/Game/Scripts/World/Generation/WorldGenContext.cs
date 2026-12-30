@@ -12,8 +12,10 @@ namespace SketchLand
         public int GenColumnsPerFrame { get; }
         public System.Random Random { get; }
 
-        public TileData[,] FgGrid { get; set; }
-        public TileData[,] BgGrid { get; set; }
+        public ChunkGrid Chunks { get; }
+        internal ref TileData Foreground(int x, int y) => ref Chunks.TileAt(x, y, WorldManager.LayerType.Foreground);
+        internal ref TileData Background(int x, int y) => ref Chunks.TileAt(x, y, WorldManager.LayerType.Background);
+
         public Dictionary<Vector2Int, LiquidType> LiquidCells { get; } = new();
         public HashSet<int> PoolColumns { get; } = new();
         // Let host-restricted veins continue through clumps without opening up ordinary topsoil.
@@ -28,8 +30,7 @@ namespace SketchLand
             Seed = seed;
             RoughSurfaceHeight = roughSurfaceHeight;
             GenColumnsPerFrame = genColumnsPerFrame;
-            FgGrid = new TileData[width, height];
-            BgGrid = new TileData[width, height];
+            Chunks = new ChunkGrid(width, height);
             SurfaceHeightMap = new int[width];
             Zones = zones ?? new[] { new WorldZone(null, 0, height, true) };
             Random = new(Seed);

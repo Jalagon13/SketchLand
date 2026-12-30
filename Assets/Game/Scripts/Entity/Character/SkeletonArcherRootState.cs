@@ -151,7 +151,7 @@ namespace SketchLand
 
                 if (!reachable || !ctx.IsServer || ctx.IsKnockedBack ||
                     ctx.Health.CurrentLifeState.Value != LifeState.Alive ||
-                    !WorldManager.Instance.FgGrid.HasLineOfSight(_root.Origin, _root.Origin + shot))
+                    !WorldManager.Instance.Tiles.Foreground.HasLineOfSight(_root.Origin, _root.Origin + shot))
                 {
                     CancelDraw();
                     return;

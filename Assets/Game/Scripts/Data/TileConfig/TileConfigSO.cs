@@ -41,12 +41,15 @@ namespace SketchLand
 
         public bool IsMultiTile => Size != new Vector2Int(1, 1);
 
-        public virtual byte GetPlacementState(TileGrid targetGrid, Vector2Int position, Vector2 playerPosition) => 0;
+        // Called only for selected foreground roots. Multi-tile objects get one chance regardless of size.
+        public virtual void OnRandomTick(TileLayer foreground, Vector2Int position, TileData tile, System.Random random) { }
 
-        public virtual bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
+        public virtual byte GetPlacementState(TileLayer targetGrid, Vector2Int position, Vector2 playerPosition) => 0;
+
+        public virtual bool CanPlace(TileLayer foreground, TileLayer background, Vector2Int position, WorldManager.LayerType layer)
         {
             bool isBackground = layer == WorldManager.LayerType.Background;
-            TileGrid target = isBackground ? background : foreground;
+            TileLayer target = isBackground ? background : foreground;
             int x = position.x;
             int y = position.y;
             if (!target.IsInBounds(x, y) || target.GetTileData(x, y).HasTile) return false;
@@ -69,13 +72,13 @@ namespace SketchLand
             tile.HasTile && (tile.IsSolid ||
                 ((this is LadderTileConfigSO or PlatformTileConfigSO) && tile.TileConfig is PlatformTileConfigSO));
 
-        protected static bool HasForegroundPlacementSupport(TileGrid grid, int x, int y)
+        protected static bool HasForegroundPlacementSupport(TileLayer grid, int x, int y)
         {
             TileData tile = grid.GetTileData(x, y);
             return tile.HasTile && (tile.IsSolid || tile.TileConfig is LadderTileConfigSO or PlatformTileConfigSO);
         }
 
-        private static bool HasNeighbor(TileGrid grid, int x, int y, bool solidOnly = false)
+        private static bool HasNeighbor(TileLayer grid, int x, int y, bool solidOnly = false)
         {
             return Matches(grid.GetTileData(x - 1, y)) || Matches(grid.GetTileData(x + 1, y)) ||
                    Matches(grid.GetTileData(x, y - 1)) || Matches(grid.GetTileData(x, y + 1));
@@ -84,14 +87,14 @@ namespace SketchLand
         }
 
         // Called for the changed cell and its cardinal neighbors after either world layer changes.
-        public virtual void OnSupportChanged(TileGrid foreground, TileGrid background, Vector2Int position) { }
+        public virtual void OnSupportChanged(TileLayer foreground, TileLayer background, Vector2Int position) { }
 
         public ushort GetId()
         {
             return GameDataRegistry.Instance.GetTileIdFromTileDataSO(this);
         }
 
-        public virtual void OnTileDestroyed(TileGrid grid, int x, int y, TileData tileData, bool refreshCurrentBounds = false)
+        public virtual void OnTileDestroyed(TileLayer grid, int x, int y, TileData tileData, bool refreshCurrentBounds = false)
         {
             Vector2 dropPos;
 

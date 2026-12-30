@@ -15,8 +15,8 @@ namespace SketchLand
         private byte[] _discovered;
         private LightManager _lighting;
         private int _lastLightmapRevision;
-        private TileGrid _foreground, _background;
-        private LiquidGrid _liquids;
+        private TileLayer _foreground, _background;
+        private LiquidSystem _liquids;
         private IReadOnlyList<int> _surfaceHeights;
         private readonly Dictionary<ushort, Color32> _palette = new();
         private Vector2Int? _lastCell;
@@ -32,16 +32,16 @@ namespace SketchLand
         {
             Release();
             if (Application.isBatchMode && !Application.isEditor) return;
-            int width = world.FgGrid.Width;
-            int height = world.FgGrid.Height;
+            int width = world.Chunks.Width;
+            int height = world.Chunks.Height;
             if (Mathf.Max(width, height) > SystemInfo.maxTextureSize)
             {
                 Debug.LogWarning("World exceeds the map texture size limit.");
                 return;
             }
 
-            _foreground = world.FgGrid;
-            _background = world.BgGrid;
+            _foreground = world.Tiles.Foreground;
+            _background = world.Tiles.Background;
             _liquids = world.Liquids;
             _surfaceHeights = heights;
             _discovered = new byte[width * height];

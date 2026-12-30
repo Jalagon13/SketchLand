@@ -61,7 +61,7 @@ namespace SketchLand
         private enum ToolUseMode { None, Combat, Mining, MiningFromSwing }
         // The input can stay held after its current tile or swing ends.
         private ToolUseMode _toolUseMode;
-        private TileGrid _miningGrid;
+        private TileLayer _miningGrid;
         private Vector2Int _miningCell;
         private ushort _miningTileId;
         private double _miningReadyAt;
@@ -189,7 +189,7 @@ namespace SketchLand
                 return;
             }
 
-            TileGrid grid = world.GetGrid(tool.TargetLayer);
+            TileLayer grid = world.Tiles.GetLayer(tool.TargetLayer);
             var root = cell - new Vector2Int(tile.OffsetX, tile.OffsetY);
             double now = Time.timeAsDouble;
             if (_miningGrid != grid || _miningCell != root || _miningTileId != tile.TileId)
@@ -344,7 +344,7 @@ namespace SketchLand
             for (int y = Mathf.FloorToInt(origin.y - half.y); y <= Mathf.FloorToInt(origin.y + half.y); y++)
                 for (int x = Mathf.FloorToInt(origin.x - half.x); x <= Mathf.FloorToInt(origin.x + half.x); x++)
                 {
-                    var tile = WorldManager.Instance.FgGrid.GetTileData(x, y);
+                    var tile = WorldManager.Instance.Tiles.GetForeground(x, y);
                     if (tile.HasTile && tile.IsSolid) return true;
                 }
             return false;
@@ -362,13 +362,13 @@ namespace SketchLand
 #endif
             var hit = new SyncHitData(item.MeleeDamage, item.KnockbackForce, _character.transform.position);
             QueueStrikeHits(zone, hit);
-            WorldManager.Instance.FgGrid.BreakTilesInPlayerStrike(zone, ProjectileOrigin);
+            WorldManager.Instance.Tiles.Foreground.BreakTilesInPlayerStrike(zone, ProjectileOrigin);
             ImpactSequence++;
         }
 
         private void QueueStrikeHits(StrikeZone zone, SyncHitData hit)
         {
-            var terrain = WorldManager.Instance.FgGrid;
+            var terrain = WorldManager.Instance.Tiles.Foreground;
             Vector2 lineOfSightOrigin = ProjectileOrigin;
             // Snapshot targets before dealing damage, which can despawn entities.
             var targets = new List<(ServerCharacter Enemy, int Box)>(MaxStrikeTargets);
@@ -392,7 +392,7 @@ namespace SketchLand
         }
 
         private IEnumerator ApplyStrikeHits(List<(ServerCharacter Enemy, int Box)> targets, SyncHitData hit,
-            TileGrid terrain, Vector2 lineOfSightOrigin)
+            TileLayer terrain, Vector2 lineOfSightOrigin)
         {
             var delay = new WaitForSeconds(StrikeHitDelay);
             for (int i = 0; i < targets.Count; i++)

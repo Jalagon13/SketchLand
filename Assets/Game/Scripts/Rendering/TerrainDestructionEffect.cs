@@ -19,7 +19,7 @@ namespace SketchLand
             public GameObject Root;
             public Mesh Mesh;
             public MeshRenderer Renderer;
-            public TileGrid Terrain;
+            public TileLayer Terrain;
             public Vector2 Position, Velocity;
             public float Age, Lifetime, Rotation, Spin, Radius, Z;
         }
@@ -37,7 +37,7 @@ namespace SketchLand
         private float Random(float min, float max) => Mathf.Lerp(min, max, (float)_random.NextDouble());
 
         public void Emit(Vector2[] silhouette, TerrainTileConfigSO config, Material fill, Material ink,
-            TileGrid terrain, int sortingLayer, int sortingOrder, int objectLayer, float z, Color tint, bool background)
+            TileLayer terrain, int sortingLayer, int sortingOrder, int objectLayer, float z, Color tint, bool background)
         {
             if (silhouette.Length < 3 || !Application.isPlaying) return;
             _properties ??= new MaterialPropertyBlock();
@@ -220,7 +220,7 @@ namespace SketchLand
             }
         }
 
-        private static bool Blocked(TileGrid grid, Vector2 point, float radius)
+        private static bool Blocked(TileLayer grid, Vector2 point, float radius)
         {
             if (grid == null) return false;
             int minX = Mathf.FloorToInt(point.x - radius), maxX = Mathf.FloorToInt(point.x + radius);

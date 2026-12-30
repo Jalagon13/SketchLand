@@ -9,7 +9,7 @@ namespace SketchLand
     /// </summary>
     internal readonly struct TerrainRenderLayout
     {
-        private readonly TileGrid _grid;
+        private readonly TileLayer _grid;
         private readonly bool _background;
         private const float BackgroundOverhang = 0.4f;
         private const int SegmentsPerCell = 4;
@@ -29,7 +29,7 @@ namespace SketchLand
             return Rect.MinMaxRect(Coordinate(x), Coordinate(y), Coordinate(x + 1), Coordinate(y + 1));
         }
 
-        public TerrainRenderLayout(TileGrid grid, bool background)
+        public TerrainRenderLayout(TileLayer grid, bool background)
         {
             _grid = grid;
             _background = background;

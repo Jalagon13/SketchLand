@@ -8,7 +8,7 @@ namespace SketchLand
         [field: Header("Chest Settings")]
         [field: SerializeField] public int SlotCount { get; private set; } = 20;
 
-        public override void OnTileDestroyed(TileGrid grid, int x, int y, TileData tileData, bool refreshCurrentBounds = false)
+        public override void OnTileDestroyed(TileLayer grid, int x, int y, TileData tileData, bool refreshCurrentBounds = false)
         {
             int rootX = x - tileData.OffsetX;
             int rootY = y - tileData.OffsetY;

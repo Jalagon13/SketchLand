@@ -1,4 +1,3 @@
-using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace SketchLand
@@ -11,46 +10,39 @@ namespace SketchLand
 
         [Header("Tree Growth")]
         [SerializeField] private TreeTileConfigSO _matureTree;
-        [SerializeField] private float _minGrowDurationSeconds = 4f;
-        [SerializeField, MinValue(0f)] private float _maxGrowDurationSeconds = 10f;
+        [SerializeField] private GrowthSettings _growth = new();
         [SerializeField] private TileConfigSO[] _allowedSoil;
 
-        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
+        public override bool CanPlace(TileLayer foreground, TileLayer background, Vector2Int position, WorldManager.LayerType layer)
         {
             return layer == WorldManager.LayerType.Foreground && base.CanPlace(foreground, background, position, layer)
                 && HasAllowedSoil(foreground, position) && HasClearance(foreground, position);
         }
 
-        public override void OnSupportChanged(TileGrid foreground, TileGrid background, Vector2Int position)
+        public override void OnSupportChanged(TileLayer foreground, TileLayer background, Vector2Int position)
         {
             if (!Indestructible && !HasAllowedSoil(foreground, position))
                 foreground.DestroyTile(position.x, position.y);
         }
 
-        internal float RollGrowthDuration()
+        public override void OnRandomTick(TileLayer foreground, Vector2Int position, TileData tile, System.Random random)
         {
-            float minimum = Mathf.Max(0f, _minGrowDurationSeconds);
-            float maximum = Mathf.Max(minimum, _maxGrowDurationSeconds);
-            return Random.Range(minimum, maximum);
-        }
-
-        internal bool TryGrow(TileGrid foreground, Vector2Int position)
-        {
-            if (!CanGrow(foreground, position)) return false;
+            if (!CanGrow(foreground, position) || !_growth.TryAdvance(foreground, position, tile.State, random))
+                return;
 
             ushort treeId = _matureTree.GetId();
-            return treeId != TileData.AIR_ID && foreground.PlaceMultiTileData(position.x, position.y,
-                new TileData(treeId), replaceRootTileId: GetId());
+            if (treeId != TileData.AIR_ID)
+                foreground.PlaceMultiTileData(position.x, position.y, new TileData(treeId), replaceRootTileId: GetId());
         }
 
-        internal bool CanGrow(TileGrid foreground, Vector2Int position) =>
+        private bool CanGrow(TileLayer foreground, Vector2Int position) =>
             HasAllowedSoil(foreground, position) && HasClearance(foreground, position, GetId())
             && HasTreeSpacing(foreground, position);
 
-        private bool HasClearance(TileGrid foreground, Vector2Int position, ushort replaceRootTileId = TileData.AIR_ID) =>
+        private bool HasClearance(TileLayer foreground, Vector2Int position, ushort replaceRootTileId = TileData.AIR_ID) =>
             HasValidMatureTree() && foreground.CanMultiTileFit(position.x, position.y, _matureTree, replaceRootTileId);
 
-        private bool HasTreeSpacing(TileGrid foreground, Vector2Int position)
+        private bool HasTreeSpacing(TileLayer foreground, Vector2Int position)
         {
             int bottom = position.y;
             int top = bottom + _matureTree.Size.y - 1;
@@ -65,7 +57,7 @@ namespace SketchLand
             return true;
         }
 
-        private static bool HasOverlappingTrunk(TileGrid foreground, int x, int bottom, int top)
+        private static bool HasOverlappingTrunk(TileLayer foreground, int x, int bottom, int top)
         {
             if (x < 0 || x >= foreground.Width) return false;
 
@@ -82,7 +74,7 @@ namespace SketchLand
         private bool HasValidMatureTree() => _matureTree != null && _matureTree.IsMultiTile
             && _matureTree.Size.x is >= 1 and <= MaxTreeSize && _matureTree.Size.y is >= 1 and <= MaxTreeSize;
 
-        private bool HasAllowedSoil(TileGrid foreground, Vector2Int position)
+        private bool HasAllowedSoil(TileLayer foreground, Vector2Int position)
         {
             TileData soil = foreground.GetTileData(position.x, position.y - 1);
             return soil.HasTile && soil.IsSolid && _allowedSoil != null

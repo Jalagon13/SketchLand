@@ -20,7 +20,7 @@ namespace SketchLand
         // Reused for every torch of this config; never allocate per cell or render refresh.
         private readonly Tile[] _drawTiles = new Tile[4];
 
-        public Attachment GetAttachment(TileGrid foreground, TileGrid background, Vector2Int position)
+        public Attachment GetAttachment(TileLayer foreground, TileLayer background, Vector2Int position)
         {
             if (!foreground.IsInBounds(position.x, position.y)) return Attachment.None;
 
@@ -36,7 +36,7 @@ namespace SketchLand
             return Attachment.None;
         }
 
-        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
+        public override bool CanPlace(TileLayer foreground, TileLayer background, Vector2Int position, WorldManager.LayerType layer)
         {
             return layer == WorldManager.LayerType.Foreground && !IsMultiTile &&
                    foreground.IsInBounds(position.x, position.y) &&
@@ -44,13 +44,13 @@ namespace SketchLand
                    GetAttachment(foreground, background, position) != Attachment.None;
         }
 
-        public override void OnSupportChanged(TileGrid foreground, TileGrid background, Vector2Int position)
+        public override void OnSupportChanged(TileLayer foreground, TileLayer background, Vector2Int position)
         {
             if (GetAttachment(foreground, background, position) == Attachment.None)
                 foreground.DestroyTile(position.x, position.y);
         }
 
-        public override TileBase GetTileForRendering(TileGrid grid, TileGrid background, Vector2Int position, byte state)
+        public override TileBase GetTileForRendering(TileLayer grid, TileLayer background, Vector2Int position, byte state)
         {
             Attachment attachment = GetAttachment(grid, background, position);
             if (attachment == Attachment.None) return null;

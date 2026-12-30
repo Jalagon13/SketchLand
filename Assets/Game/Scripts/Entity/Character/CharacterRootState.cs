@@ -50,7 +50,7 @@ namespace SketchLand
             Vector2 target = player.transform.position;
             if ((target - origin).sqrMagnitude > range * range) return false;
             var world = WorldManager.Instance;
-            if (!world || world.FgGrid == null || !world.FgGrid.HasLineOfSight(origin, target)) return false;
+            if (!world || world.Tiles == null || !world.Tiles.Foreground.HasLineOfSight(origin, target)) return false;
             delta = target - origin;
             return true;
         }

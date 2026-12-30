@@ -19,18 +19,18 @@ namespace SketchLand
         [field: Header("Sprite Rendering")]
         [field: SerializeField] public TileBase DrawTile { get; private set; }
 
-        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
+        public override bool CanPlace(TileLayer foreground, TileLayer background, Vector2Int position, WorldManager.LayerType layer)
         {
             return base.CanPlace(foreground, background, position, layer) && HasRequiredSupport(foreground, position);
         }
 
-        public override void OnSupportChanged(TileGrid foreground, TileGrid background, Vector2Int position)
+        public override void OnSupportChanged(TileLayer foreground, TileLayer background, Vector2Int position)
         {
             if (!Indestructible && !HasRequiredSupport(foreground, position))
                 foreground.DestroyTile(position.x, position.y);
         }
 
-        private bool HasRequiredSupport(TileGrid foreground, Vector2Int position)
+        private bool HasRequiredSupport(TileLayer foreground, Vector2Int position)
         {
             if (!RequiresSolidTileBelow || IsMultiTile) return true;
 
@@ -38,7 +38,7 @@ namespace SketchLand
             return below.HasTile && below.IsSolid;
         }
 
-        public virtual TileBase GetTileForRendering(TileGrid grid, TileGrid background, Vector2Int position, byte state)
+        public virtual TileBase GetTileForRendering(TileLayer grid, TileLayer background, Vector2Int position, byte state)
         {
             return GetStateInterpretedTileForRendering(state);
         }

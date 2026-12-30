@@ -194,7 +194,7 @@ namespace SketchLand
         internal InteractBehavior GetInteractionTarget(out Vector2Int cell)
         {
             cell = Vector2Int.FloorToInt(WorldManager.ReadMouseWorldPosition());
-            var tile = WorldManager.Instance.FgGrid.GetTileData(cell.x, cell.y);
+            var tile = WorldManager.Instance.Tiles.GetForeground(cell.x, cell.y);
             return tile.HasTile ? tile.TileConfig.InteractBehavior : null;
         }
 

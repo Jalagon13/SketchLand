@@ -6,10 +6,10 @@ namespace SketchLand
     /// <summary>Rechecks foreground attachments when either layer changes, including offscreen cells.</summary>
     public sealed class TileSupportTracker : IDisposable
     {
-        private readonly TileGrid _foreground;
-        private readonly TileGrid _background;
+        private readonly TileLayer _foreground;
+        private readonly TileLayer _background;
 
-        public TileSupportTracker(TileGrid foreground, TileGrid background)
+        public TileSupportTracker(TileLayer foreground, TileLayer background)
         {
             _foreground = foreground;
             _background = background;

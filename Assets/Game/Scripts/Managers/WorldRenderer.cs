@@ -16,8 +16,8 @@ namespace SketchLand
         [SerializeField] private DamageOverlayRenderer _backgroundDamage;
 
         private LiquidRenderer _water, _lava;
-        private TileGrid _foreground;
-        private TileGrid _background;
+        private TileLayer _foreground;
+        private TileLayer _background;
         private PlayerCamera _view;
 
         private bool _refreshRequested = true;
@@ -55,13 +55,13 @@ namespace SketchLand
                 return;
             }
 
-            if (_foreground != world.FgGrid || _background != world.BgGrid || _view != view)
+            if (_foreground != world.Tiles.Foreground || _background != world.Tiles.Background || _view != view)
             {
                 Disconnect();
                 ClearViews();
 
-                _foreground = world.FgGrid;
-                _background = world.BgGrid;
+                _foreground = world.Tiles.Foreground;
+                _background = world.Tiles.Background;
                 _view = view;
 
                 _foreground.OnTileDataChanged += OnTileChanged;

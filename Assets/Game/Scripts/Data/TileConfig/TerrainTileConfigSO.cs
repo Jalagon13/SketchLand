@@ -14,7 +14,7 @@ namespace SketchLand
         public WorldManager.LayerType PrimaryLayer => Placement == PlacementMode.BackgroundOnly
             ? WorldManager.LayerType.Background : WorldManager.LayerType.Foreground;
 
-        public override bool CanPlace(TileGrid foreground, TileGrid background, Vector2Int position, WorldManager.LayerType layer)
+        public override bool CanPlace(TileLayer foreground, TileLayer background, Vector2Int position, WorldManager.LayerType layer)
         {
             return (Placement == PlacementMode.Both || layer == PrimaryLayer)
                 && base.CanPlace(foreground, background, position, layer);

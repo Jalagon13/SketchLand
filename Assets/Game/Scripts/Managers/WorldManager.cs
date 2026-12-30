@@ -22,16 +22,19 @@ namespace SketchLand
         [Header("Tile Repair")]
         [SerializeField] private float _tileRepairDelay = 15f;
 
+        [Header("World Simulation")]
+        [SerializeField] private RandomTickSettings _randomTickSettings = new();
+        public ChunkGrid Chunks { get; private set; }
+        public RandomTickSystem RandomTicks { get; private set; }
+
         public enum LayerType { Foreground, Background }
         public ChestManager Chests { get; } = new();
         public FurnaceManager Furnaces { get; } = new();
         [UnityEngine.Serialization.FormerlySerializedAs("_water")]
         [SerializeField] private LiquidSettings _liquidSettings = new();
-        public LiquidGrid Liquids { get; private set; }
-        public TileGrid FgGrid { get; private set; }
-        public TileGrid BgGrid { get; private set; }
-        public TileGrid GetGrid(LayerType layer) => layer == LayerType.Foreground ? FgGrid : BgGrid;
-        
+        public LiquidSystem Liquids { get; private set; }
+        public TileSystem Tiles { get; private set; }
+
         public static Vector2Int MouseWorldTilePosition { get; private set; }
         public static Vector2 MouseWorldPosition { get; private set; }
         public bool MouseOverUI { get; private set; }
@@ -53,7 +56,6 @@ namespace SketchLand
 
 
         private TileSupportTracker _tileSupport;
-        private SaplingGrowthTracker _saplingGrowth;
 
         private void Awake()
         {
@@ -65,7 +67,6 @@ namespace SketchLand
             Furnaces.SetGrid(null);
             Liquids?.Dispose();
             _tileSupport?.Dispose();
-            _saplingGrowth?.Dispose();
         }
 
         private void Update()
@@ -75,9 +76,7 @@ namespace SketchLand
             Clock.Advance(Time.deltaTime);
             Furnaces.Tick(Time.deltaTime);
             Liquids.Advance(Time.deltaTime);
-            _saplingGrowth.Advance(Time.deltaTime);
-            FgGrid.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
-            BgGrid.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
+            Tiles.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
 
             MouseOverUI = EventSystem.current.IsPointerOverGameObject();
             MouseWorldPosition = ReadMouseWorldPosition();
@@ -89,38 +88,24 @@ namespace SketchLand
 
         public void LoadGeneratedWorld(WorldGenContext context)
         {
-            var width = context.Width;
-            var height = context.Height;
             Seed = context.Seed;
             SeaLevel = context.RoughSurfaceHeight;
             Zones = Array.AsReadOnly((WorldZone[])context.Zones.Clone());
 
             Liquids?.Dispose();
             _tileSupport?.Dispose();
-            _saplingGrowth?.Dispose();
 
-            // Create fresh layers matching generated dimensions
-            FgGrid = new TileGrid(width, height);
-            BgGrid = new TileGrid(width, height);
-
-            // Copy generated 2D tile arrays into layers
-            for (int x = 0; x < width; x++)
-            {
-                for (int y = 0; y < height; y++)
-                {
-                    FgGrid.SetTileData(x, y, context.FgGrid[x, y]);
-                    BgGrid.SetTileData(x, y, context.BgGrid[x, y]);
-                }
-            }
-
-            Liquids = new LiquidGrid(FgGrid, _liquidSettings);
+            // Generation populates the same chunks used for gameplay. No world-sized copy on load.
+            Chunks = context.Chunks;
+            Tiles = new TileSystem(Chunks);
+            Liquids = new LiquidSystem(Tiles, _liquidSettings);
             foreach (var cell in context.LiquidCells)
-                Liquids.SetAmount(cell.Value, cell.Key.x, cell.Key.y, LiquidGrid.Capacity);
+                Liquids.SetAmount(cell.Value, cell.Key.x, cell.Key.y, LiquidSystem.Capacity);
 
-            _tileSupport = new TileSupportTracker(FgGrid, BgGrid);
-            _saplingGrowth = new SaplingGrowthTracker(FgGrid);
+            _tileSupport = new TileSupportTracker(Tiles.Foreground, Tiles.Background);
+            RandomTicks = new RandomTickSystem(Tiles, _randomTickSettings, Seed);
             Chests.Reset();
-            Furnaces.SetGrid(FgGrid);
+            Furnaces.SetGrid(Tiles.Foreground);
 
             foreach (var background in _surfaceBackgrounds)
                 background.Initialize();
@@ -138,17 +123,17 @@ namespace SketchLand
         {
             spawnPosition = default;
 
-            if (!IsWorldReady || FgGrid == null)
+            if (!IsWorldReady || Tiles == null)
                 return false;
 
             // SmallIslandsGenStep generates an island at this center column.
-            int centerX = FgGrid.Width / 2;
+            int centerX = Chunks.Width / 2;
             Vector2 halfSize = colliderSize * 0.5f;
 
             // Start at the top of the world and search down the center column.
-            for (int y = FgGrid.Height - 1; y >= 0; y--)
+            for (int y = Chunks.Height - 1; y >= 0; y--)
             {
-                TileData ground = FgGrid.GetTileData(centerX, y);
+                TileData ground = Tiles.GetForeground(centerX, y);
 
                 if (!ground.HasTile || !ground.IsSolid)
                     continue;
@@ -183,10 +168,10 @@ namespace SketchLand
             {
                 for (int y = minY; y <= maxY; y++)
                 {
-                    if (!FgGrid.IsInBounds(x, y))
+                    if (!Chunks.IsInBounds(x, y))
                         return false;
 
-                    TileData tile = FgGrid.GetTileData(x, y);
+                    TileData tile = Tiles.GetForeground(x, y);
 
                     if (tile.HasTile && tile.IsSolid)
                         return false;

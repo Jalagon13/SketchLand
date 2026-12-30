@@ -25,9 +25,9 @@ namespace SketchLand
                 int y = ctx.SurfaceHeightMap[x];
                 if (!ctx.PoolColumns.Contains(x) && y >= minimumSurfaceY && y < ctx.Height - 1 &&
                     ctx.SurfaceHeightMap[x - 1] == y && ctx.SurfaceHeightMap[x + 1] == y &&
-                    ctx.FgGrid[x - 1, y].TileId == grassId &&
-                    ctx.FgGrid[x, y].TileId == grassId &&
-                    ctx.FgGrid[x + 1, y].TileId == grassId &&
+                    ctx.Foreground(x - 1, y).TileId == grassId &&
+                    ctx.Foreground(x, y).TileId == grassId &&
+                    ctx.Foreground(x + 1, y).TileId == grassId &&
                     _tree.TryGrowTree(ctx, x, y))
                 {
                     x += ctx.Random.Next(_minTreeSpace, _maxTreeSpace + 1);

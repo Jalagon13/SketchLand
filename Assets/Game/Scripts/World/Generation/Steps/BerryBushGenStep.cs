@@ -19,10 +19,10 @@ namespace SketchLand
             for (int x = 0; x < ctx.Width; x++)
             {
                 int y = ctx.SurfaceHeightMap[x];
-                if (!ctx.PoolColumns.Contains(x) && y >= 0 && y + 1 < ctx.Height && ctx.FgGrid[x, y].IsSolid &&
-                    !ctx.FgGrid[x, y + 1].HasTile && ctx.Random.NextDouble() < _placementChance)
+                if (!ctx.PoolColumns.Contains(x) && y >= 0 && y + 1 < ctx.Height && ctx.Foreground(x, y).IsSolid &&
+                    !ctx.Foreground(x, y + 1).HasTile && ctx.Random.NextDouble() < _placementChance)
                 {
-                    ctx.FgGrid[x, y + 1] = new TileData(bushId);
+                    ctx.Foreground(x, y + 1) = new TileData(bushId);
                 }
 
                 if ((x + 1) % columnsPerFrame == 0) yield return null;

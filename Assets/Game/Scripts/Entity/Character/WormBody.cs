@@ -80,13 +80,13 @@ namespace SketchLand
             if (_debrisTimer > 0f || Time.deltaTime <= 0f) return;
             _debrisTimer = Mathf.Max(0f, _debrisTimer + _debrisInterval);
             var world = WorldManager.Instance;
-            if (!world || world.FgGrid == null) return;
-            ScatterDebris(world.FgGrid, _head.position, 3);
+            if (!world || world.Tiles == null) return;
+            ScatterDebris(world.Tiles.Foreground, _head.position, 3);
             foreach (var ring in _rings)
-                ScatterDebris(world.FgGrid, ring.transform.position, 2);
+                ScatterDebris(world.Tiles.Foreground, ring.transform.position, 2);
         }
 
-        private void ScatterDebris(TileGrid grid, Vector2 position, int count)
+        private void ScatterDebris(TileLayer grid, Vector2 position, int count)
         {
             var tile = grid.GetTileData(Mathf.FloorToInt(position.x), Mathf.FloorToInt(position.y));
             if (!tile.HasTile || !tile.IsSolid) return;

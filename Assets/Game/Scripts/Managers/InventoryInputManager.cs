@@ -216,7 +216,7 @@ namespace SketchLand
             var cell = Vector2Int.FloorToInt(point);
             // Placement can consume the last item before the next held-input update.
             if (_plantedThisPress.Contains(cell)) return true;
-            var grid = WorldManager.Instance.FgGrid;
+            var grid = WorldManager.Instance.Tiles.Foreground;
             var tile = grid.GetTileData(cell.x, cell.y);
             if (!tile.HasTile || tile.TileConfig is not ForageableTileConfigSO { Indestructible: false }
                 || Vector2.Distance(player.Character.transform.position, point) > player.InteractRange)

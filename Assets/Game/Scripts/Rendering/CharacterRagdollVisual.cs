@@ -34,7 +34,7 @@ namespace SketchLand
         private SpriteRenderer[] _renderers;
         private Color[] _colors;
         private CharacterDeathEffect.Settings _settings;
-        private TileGrid _terrain;
+        private TileLayer _terrain;
         private float _age;
         private float _quietTime;
         private bool _sleeping;
@@ -56,7 +56,7 @@ namespace SketchLand
             root.transform.localScale = source.lossyScale;
             var visual = root.AddComponent<CharacterRagdollVisual>();
             visual._settings = settings;
-            visual._terrain = WorldManager.Instance.FgGrid;
+            visual._terrain = WorldManager.Instance.Tiles.Foreground;
             var transforms = new Dictionary<Transform, Transform>();
             CopyTransforms(source, root.transform, transforms);
             CopyRenderers(transforms);
@@ -224,7 +224,7 @@ namespace SketchLand
 
         private void FixedUpdate()
         {
-            if (WorldManager.Instance == null || !WorldManager.Instance.IsWorldReady || WorldManager.Instance.FgGrid != _terrain)
+            if (WorldManager.Instance == null || !WorldManager.Instance.IsWorldReady || WorldManager.Instance.Tiles.Foreground != _terrain)
             { Destroy(gameObject); return; }
             foreach (Bone bone in _bones) { bone.RenderStart = bone.Start; bone.RenderEnd = bone.End; }
             if (_sleeping) return;

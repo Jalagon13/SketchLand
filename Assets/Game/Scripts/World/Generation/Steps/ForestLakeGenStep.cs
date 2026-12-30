@@ -58,8 +58,8 @@ namespace SketchLand
                     int floor = line - depths[i - x];
                     for (int y = ctx.SurfaceHeightMap[i]; y > floor; y--)
                     {
-                        ctx.FgGrid[i, y] = TileData.Air;
-                        ctx.BgGrid[i, y] = TileData.Air;
+                        ctx.Foreground(i, y) = TileData.Air;
+                        ctx.Background(i, y) = TileData.Air;
                         if (y <= line) ctx.LiquidCells.Add(new Vector2Int(i, y), LiquidType.Water);
                     }
                     ctx.SurfaceHeightMap[i] = floor;
@@ -101,9 +101,9 @@ namespace SketchLand
                     frontier.RemoveAt(index);
                     if (p.x < left || p.x > right || p.y < ctx.Zones[0].MinY || p.y >= ctx.Height ||
                         Mathf.Abs(p.x - x) > 2 || Mathf.Abs(p.y - y) > 2) continue;
-                    var tile = ctx.FgGrid[p.x, p.y];
+                    var tile = ctx.Foreground(p.x, p.y);
                     if (!tile.IsSolid || tile.TileConfig is not TerrainTileConfigSO terrain || terrain == SandTile) continue;
-                    ctx.FgGrid[p.x, p.y] = sand;
+                    ctx.Foreground(p.x, p.y) = sand;
                     target--;
                     frontier.Add(p + Vector2Int.left);
                     frontier.Add(p + Vector2Int.right);
@@ -144,10 +144,10 @@ namespace SketchLand
                 int top = ctx.SurfaceHeightMap[x];
                 int floor = line - (bank ? 1 : depths[i]);
                 if (floor < ctx.Zones[0].MinY || top > line + (bank ? 1 : 4) ||
-                    top >= ctx.Height - 1 || ctx.FgGrid[x, top + 1].HasTile) return false;
+                    top >= ctx.Height - 1 || ctx.Foreground(x, top + 1).HasTile) return false;
                 for (int y = floor; y <= top; y++)
                 {
-                    var tile = ctx.FgGrid[x, y];
+                    var tile = ctx.Foreground(x, y);
                     if (!tile.IsSolid || tile.TileConfig is not TerrainTileConfigSO) return false;
                 }
             }

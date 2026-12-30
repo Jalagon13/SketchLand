@@ -24,7 +24,7 @@ namespace SketchLand
             if (world == null || !world.IsWorldReady || player == null || player.Character == null ||
                 player.Character.Health.CurrentLifeState.Value == LifeState.Dead) return false;
 
-            var tile = world.FgGrid.GetTileData(cell.x, cell.y);
+            var tile = world.Tiles.GetForeground(cell.x, cell.y);
             return tile.HasTile && tile.TileConfig.InteractBehavior == this &&
                 Vector2.Distance(player.Character.transform.position, (Vector2)cell + Vector2.one * 0.5f) <= player.InteractRange;
         }

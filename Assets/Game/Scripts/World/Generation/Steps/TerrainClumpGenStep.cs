@@ -87,7 +87,7 @@ namespace SketchLand
 
                 bool CanReplace(Vector2Int p) =>
                     p.x >= 0 && p.x < ctx.Width && p.y >= zone.MinY && p.y < ceilings[p.x] &&
-                    ctx.FgGrid[p.x, p.y].TileId == stone;
+                    ctx.Foreground(p.x, p.y).TileId == stone;
 
                 void Grow(Vector2Int center, int target)
                 {
@@ -104,7 +104,7 @@ namespace SketchLand
                         var p = frontier[best].cell;
                         frontier.RemoveAt(best);
                         ctx.ClumpHosts[p] = stone;
-                        ctx.FgGrid[p.x, p.y] = material;
+                        ctx.Foreground(p.x, p.y) = material;
                         Offer(p + Vector2Int.left);
                         Offer(p + Vector2Int.right);
                         Offer(p + Vector2Int.up);

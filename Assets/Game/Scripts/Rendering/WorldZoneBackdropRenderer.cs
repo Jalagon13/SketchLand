@@ -35,7 +35,7 @@ namespace SketchLand
                     max = Vector2.Max(max, point);
                 }
             min = Vector2.Max(Vector2.zero, min - Vector2.one * padding);
-            max = Vector2.Min(new Vector2(world.FgGrid.Width, world.FgGrid.Height), max + Vector2.one * padding);
+            max = Vector2.Min(new Vector2(world.Chunks.Width, world.Chunks.Height), max + Vector2.one * padding);
 
             int used = 0;
             foreach (WorldZone zone in world.Zones)

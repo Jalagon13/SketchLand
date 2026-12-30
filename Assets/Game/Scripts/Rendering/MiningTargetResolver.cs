@@ -8,7 +8,7 @@ namespace SketchLand
     /// </summary>
     public static class MiningTargetResolver
     {
-        public static bool TryResolve(TileGrid grid, Vector2 worldPoint, bool background, out Vector2Int position)
+        public static bool TryResolve(TileLayer grid, Vector2 worldPoint, bool background, out Vector2Int position)
         {
             position = Vector2Int.FloorToInt(worldPoint);
             if (grid == null) return false;

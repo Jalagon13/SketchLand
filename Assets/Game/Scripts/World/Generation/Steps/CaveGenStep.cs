@@ -130,7 +130,7 @@ namespace SketchLand
             {
                 for (int y = 0; y <= carveTop[x]; y++)
                     if (caveOpenings[x, y])
-                        ctx.FgGrid[x, y] = TileData.Air;
+                        ctx.Foreground(x, y) = TileData.Air;
 
                 if ((x + 1) % fastColumnsPerFrame == 0) yield return null;
             }
@@ -211,7 +211,7 @@ namespace SketchLand
                 int left = Mathf.PerlinNoise(sample, 4.2f) > 0.52f ? 2 : 1;
                 int right = Mathf.PerlinNoise(sample, 9.6f) > 0.52f ? 2 : 1;
                 for (int x = center - left; x <= center + right; x++)
-                    ctx.FgGrid[x, y] = TileData.Air;
+                    ctx.Foreground(x, y) = TileData.Air;
             }
         }
 
@@ -326,7 +326,7 @@ namespace SketchLand
                         {
                             exclusions[x + tile.x, y + tile.y] = true;
                             caveOpenings[x + tile.x, y + tile.y] = true;
-                            ctx.FgGrid[x + tile.x, y + tile.y] = TileData.Air;
+                            ctx.Foreground(x + tile.x, y + tile.y) = TileData.Air;
                         }
                         break;
                     }

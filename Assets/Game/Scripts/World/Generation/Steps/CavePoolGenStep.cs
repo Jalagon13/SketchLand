@@ -45,8 +45,8 @@ namespace SketchLand
                 for (int y = Mathf.Max(1, zone.MinY); y <= top; y++)
                 {
                     // Try once per flat floor, at its left wall.
-                    if (!ctx.FgGrid[x, y].IsAir || !ctx.FgGrid[x, y - 1].IsSolid ||
-                        !ctx.FgGrid[x - 1, y].IsSolid || random.NextDouble() >= BasinChance) continue;
+                    if (!ctx.Foreground(x, y).IsAir || !ctx.Foreground(x, y - 1).IsSolid ||
+                        !ctx.Foreground(x - 1, y).IsSolid || random.NextDouble() >= BasinChance) continue;
 
                     // Lower the fill level if the first level spills into another tunnel.
                     int target = Mathf.Min(top - y + 1, random.Next(minDepth, maxDepth + 1));
@@ -82,7 +82,7 @@ namespace SketchLand
                     right = Mathf.Max(right, p.x);
                     if (right - left + 1 > Width.y) return false;
                     if (p.y == line)
-                        openSurface |= ctx.FgGrid[p.x, p.y + 1].IsAir;
+                        openSurface |= ctx.Foreground(p.x, p.y + 1).IsAir;
                     else
                         Visit(p + Vector2Int.up);
                     Visit(p + Vector2Int.down);
@@ -104,7 +104,7 @@ namespace SketchLand
 
             void Visit(Vector2Int p)
             {
-                if (!ctx.FgGrid[p.x, p.y].IsSolid && visited.Add(p)) cells.Add(p);
+                if (!ctx.Foreground(p.x, p.y).IsSolid && visited.Add(p)) cells.Add(p);
             }
         }
     }

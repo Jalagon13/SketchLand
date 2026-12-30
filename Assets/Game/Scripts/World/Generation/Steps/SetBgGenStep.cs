@@ -20,7 +20,7 @@ namespace SketchLand
             {
                 for (int y = bottomLevel; y < ctx.SurfaceHeightMap[x] - _belowSurfaceOffset; y++)
                 {
-                    ctx.BgGrid[x, y] = new TileData(_dirtTile.GetId());
+                    ctx.Background(x, y) = new TileData(_dirtTile.GetId());
                 }
 
                 if ((x + 1) % columnsPerFrame == 0) yield return null;

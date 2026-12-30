@@ -11,7 +11,7 @@ namespace SketchLand
         public override void Interact(int posX, int posY)
         {
             var world = WorldManager.Instance;
-            var tile = world.FgGrid.GetTileData(posX, posY);
+            var tile = world.Tiles.GetForeground(posX, posY);
             if (tile.TileConfig is not ChestTileConfigSO config) return;
 
             // Resolve to the root coordinate of the multi-tile

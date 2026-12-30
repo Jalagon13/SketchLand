@@ -24,7 +24,7 @@ namespace SketchLand
             if (!isActiveAndEnabled || Vector2.Distance(player.Character.transform.position, aimPoint) > player.InteractRange)
                 return false;
 
-            var grid = WorldManager.Instance.GetGrid(tool.TargetLayer);
+            var grid = WorldManager.Instance.Tiles.GetLayer(tool.TargetLayer);
             if (!MiningTargetResolver.TryResolve(grid, aimPoint, tool.TargetsBackground, out cell)) return false;
 
             tile = grid.GetTileData(cell.x, cell.y);
@@ -38,7 +38,7 @@ namespace SketchLand
                 AudioManager.Instance.PlayOneShot(tile.TileHitSFX, new Vector2(cell.x + 0.5f, cell.y + 0.5f));
         }
 
-        private static bool HasAdjacentAir(TileGrid grid, Vector2Int cell)
+        private static bool HasAdjacentAir(TileLayer grid, Vector2Int cell)
         {
             // Only edge-sharing cells in this layer count; diagonals and the world boundary do not.
             bool IsAir(int x, int y) => grid.IsInBounds(x, y) && grid.GetTileData(x, y).IsAir;

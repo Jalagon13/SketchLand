@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,15 +16,13 @@ namespace SketchLand
             Instance = this;
         }
         
-        private void FixedUpdate() // This entire fixedupdate assumes it is running on the server and should be
+        internal void Tick(float deltaTime)
         {
-            if (!WorldManager.Instance.IsWorldReady) return;
-            
             for (int i = _entities.Count - 1; i >= 0; i--)
             {
                 if (_entities[i] != null)
                 {
-                    _entities[i].FixedTick(Time.fixedDeltaTime);
+                    _entities[i].FixedTick(deltaTime);
                 }
             }
 

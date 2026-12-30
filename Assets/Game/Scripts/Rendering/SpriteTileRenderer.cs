@@ -19,7 +19,7 @@ namespace SketchLand
             _tilemap = GetComponent<Tilemap>();
         }
 
-        public void Render(TileGrid grid, RectInt bounds, TileGrid background = null)
+        public void Render(TileLayer grid, RectInt bounds, TileLayer background = null)
         {
             _next.Clear();
 

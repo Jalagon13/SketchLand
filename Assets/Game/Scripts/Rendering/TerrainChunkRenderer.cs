@@ -8,7 +8,9 @@ namespace SketchLand
     [DisallowMultipleComponent]
     public sealed class TerrainChunkRenderer : MonoBehaviour
     {
-        public const int ChunkSize = 8;
+        // Keep four independently rebuildable meshes per world chunk and layer.
+        private const int SectionsPerAxis = 2;
+        private const int SectionSize = WorldChunk.Size / SectionsPerAxis;
 
         [Header("Rendering")]
         [SerializeField] private Camera _camera;
@@ -16,7 +18,7 @@ namespace SketchLand
 
         [Header("Camera coverage")]
         [SerializeField, Min(1)] private int _paddingCells = 2;
-        [Tooltip("Extra 16-tile bands around the camera, preserving the original prefetch distance.")]
+        [Tooltip("Extra world chunks to prefetch around the camera.")]
         [SerializeField, Range(0, 3)] private int _prefetchChunks = 1;
         [Tooltip("Soft CPU budget shared by both terrain layers. A single chunk finishes before yielding.")]
         [SerializeField, Min(0.1f)] private float _buildBudgetMs = 2f;
@@ -33,7 +35,8 @@ namespace SketchLand
 
         private sealed class Layer
         {
-            public TileGrid Grid;
+            public TileLayer Grid;
+            public ChunkGrid Layout;
             public GameObject Root;
             public SortingGroup Sorting;
             public Action<Vector2Int> Changed;
@@ -151,15 +154,15 @@ namespace SketchLand
                 return;
             }
 
-            BindLayer(ref _foreground, world.FgGrid);
-            BindLayer(ref _background, world.BgGrid);
+            BindLayer(ref _foreground, world.Tiles.Foreground, world.Chunks);
+            BindLayer(ref _background, world.Tiles.Background, world.Chunks);
 
             _zoneBackdrops.Render(world, _camera, transform, _paddingCells,
                 _backgroundSettings.GameObjectLayer, SortingLayer.NameToID(_backgroundSettings.SortingLayerName),
                 _backgroundSettings.SortingOrder - 1, _backgroundSettings.Z, _backgroundSettings.Tint,
                 GetFillMaterial, GetMaterial(null, false));
 
-            RectInt visibleChunks = GetVisibleChunkRange(world.FgGrid.Width,world.FgGrid.Height);
+            RectInt visibleChunks = GetVisibleChunkRange(world.Chunks);
 
             _pending.Clear();
             QueueLayer(_background, visibleChunks, _backgroundSettings);
@@ -178,18 +181,19 @@ namespace SketchLand
             _buildTimer.Stop();
         }
 
-        private void BindLayer(ref Layer layer, TileGrid grid)
+        private void BindLayer(ref Layer layer, TileLayer grid, ChunkGrid layout)
         {
             if (layer != null && layer.Grid == grid)
                 return;
 
             ReleaseLayer(layer);
 
-            var root = new GameObject(grid == WorldManager.Instance.FgGrid ? "Illustrated foreground" : "Illustrated background");
+            var root = new GameObject(grid == WorldManager.Instance.Tiles.Foreground ? "Illustrated foreground" : "Illustrated background");
             root.transform.SetParent(transform, true);
             layer = new Layer
             {
                 Grid = grid,
+                Layout = layout,
                 Root = root,
                 Sorting = root.AddComponent<SortingGroup>()
             };
@@ -211,12 +215,12 @@ namespace SketchLand
             if (_destruction == null) _destruction = gameObject.AddComponent<TerrainDestructionEffect>();
             LayerSettings settings = layer == _background ? _backgroundSettings : _foregroundSettings;
             _destruction.Emit(_builder.CaptureTileOutline(layer.Grid, position), config,
-                GetFillMaterial(config), GetMaterial(null, false), WorldManager.Instance.FgGrid,
+                GetFillMaterial(config), GetMaterial(null, false), WorldManager.Instance.Tiles.Foreground,
                 SortingLayer.NameToID(settings.SortingLayerName), settings.SortingOrder + 2,
                 settings.GameObjectLayer, settings.Z, settings.Tint, layer == _background);
         }
 
-        private RectInt GetVisibleChunkRange(int width, int height)
+        private RectInt GetVisibleChunkRange(ChunkGrid layout)
         {
             float minX = float.PositiveInfinity;
             float minY = float.PositiveInfinity;
@@ -238,19 +242,19 @@ namespace SketchLand
                 }
             }
 
-            int firstX = Mathf.FloorToInt((minX - _paddingCells) / ChunkSize) - _prefetchChunks * (16 / ChunkSize);
+            int firstX = Mathf.FloorToInt((minX - _paddingCells) / SectionSize) - _prefetchChunks * SectionsPerAxis;
 
-            int firstY = Mathf.FloorToInt((minY - _paddingCells) / ChunkSize) - _prefetchChunks * (16 / ChunkSize);
+            int firstY = Mathf.FloorToInt((minY - _paddingCells) / SectionSize) - _prefetchChunks * SectionsPerAxis;
 
-            int lastX = Mathf.FloorToInt((maxX + _paddingCells) / ChunkSize) + _prefetchChunks * (16 / ChunkSize);
+            int lastX = Mathf.FloorToInt((maxX + _paddingCells) / SectionSize) + _prefetchChunks * SectionsPerAxis;
 
-            int lastY = Mathf.FloorToInt((maxY + _paddingCells) / ChunkSize) + _prefetchChunks * (16 / ChunkSize);
+            int lastY = Mathf.FloorToInt((maxY + _paddingCells) / SectionSize) + _prefetchChunks * SectionsPerAxis;
 
             firstX = Mathf.Max(0, firstX);
             firstY = Mathf.Max(0, firstY);
 
-            lastX = Mathf.Min((width - 1) / ChunkSize, lastX);
-            lastY = Mathf.Min((height - 1) / ChunkSize, lastY);
+            lastX = Mathf.Min((layout.Width - 1) / SectionSize, lastX);
+            lastY = Mathf.Min((layout.Height - 1) / SectionSize, lastY);
 
             return new RectInt(firstX, firstY, Mathf.Max(0, lastX - firstX + 1), Mathf.Max(0, lastY - firstY + 1));
         }
@@ -289,15 +293,15 @@ namespace SketchLand
                     if (exists && !chunk.Dirty)
                         continue;
 
-                    Vector3 center = new Vector3((cx + 0.5f) * ChunkSize, (cy + 0.5f) * ChunkSize, settings.Z);
+                    Vector3 center = new Vector3((cx + 0.5f) * SectionSize, (cy + 0.5f) * SectionSize, settings.Z);
                     // Viewport AABB includes rotated cameras; padding handles edge chunks.
                     Vector3 viewport = _camera.WorldToViewportPoint(center);
                     // Project the chunk's half extents into the camera's rotated axes.
                     Vector3 right = _camera.transform.right;
                     Vector3 up = _camera.transform.up;
-                    float marginX = ChunkSize * (Mathf.Abs(right.x) + Mathf.Abs(right.y))
+                    float marginX = SectionSize * (Mathf.Abs(right.x) + Mathf.Abs(right.y))
                         / (4f * _camera.orthographicSize * _camera.aspect);
-                    float marginY = ChunkSize * (Mathf.Abs(up.x) + Mathf.Abs(up.y))
+                    float marginY = SectionSize * (Mathf.Abs(up.x) + Mathf.Abs(up.y))
                         / (4f * _camera.orthographicSize);
                     bool onScreen = viewport.x >= -marginX && viewport.x <= 1f + marginX
                         && viewport.y >= -marginY && viewport.y <= 1f + marginY;
@@ -323,10 +327,11 @@ namespace SketchLand
                 layer.Chunks.Add(key, chunk);
             }
 
-            int startX = key.x * ChunkSize;
-            int startY = key.y * ChunkSize;
-            var region = new RectInt(startX, startY, Mathf.Min(ChunkSize, layer.Grid.Width - startX),
-                Mathf.Min(ChunkSize, layer.Grid.Height - startY));
+            RectInt parent = layer.Layout.GetChunk(key.x / SectionsPerAxis, key.y / SectionsPerAxis).Bounds;
+            int startX = parent.x + key.x % SectionsPerAxis * SectionSize;
+            int startY = parent.y + key.y % SectionsPerAxis * SectionSize;
+            var region = new RectInt(startX, startY, Mathf.Min(SectionSize, parent.xMax - startX),
+                Mathf.Min(SectionSize, parent.yMax - startY));
             chunk.Root.layer = settings.GameObjectLayer;
             chunk.InkRenderer.gameObject.layer = settings.GameObjectLayer;
             chunk.Root.transform.position = new Vector3(startX, startY, settings.Z);
@@ -423,7 +428,7 @@ namespace SketchLand
             {
                 for (int dx = -radius; dx <= radius; dx++)
                 {
-                    Vector2Int key = new Vector2Int(Mathf.FloorToInt((position.x + dx) / (float)ChunkSize), Mathf.FloorToInt((position.y + dy) / (float)ChunkSize));
+                    Vector2Int key = new Vector2Int(Mathf.FloorToInt((position.x + dx) / (float)SectionSize), Mathf.FloorToInt((position.y + dy) / (float)SectionSize));
 
                     if (layer.Chunks.TryGetValue(key, out Chunk chunk))
                         chunk.Dirty = true;

@@ -35,11 +35,11 @@ namespace SketchLand
             if (ignoreCollisions)
                 return new CollisionResult { NewPosition = currentPos + velocity * deltaTime };
 
-            return MoveAndResolve(WorldManager.Instance.FgGrid, currentPos, velocity * deltaTime, size,
+            return MoveAndResolve(WorldManager.Instance.Tiles.Foreground, currentPos, velocity * deltaTime, size,
                 collideWithLadderTops, collideWithPlatforms, ignoredPlatformRow, followGround, stopOnImpact);
         }
 
-        internal static CollisionResult MoveAndResolve(TileGrid grid, Vector2 position, Vector2 displacement,
+        internal static CollisionResult MoveAndResolve(TileLayer grid, Vector2 position, Vector2 displacement,
             Vector2 size, bool collideWithLadderTops, bool collideWithPlatforms, int? ignoredPlatformRow,
             bool followGround, bool stopOnImpact)
         {
@@ -139,13 +139,13 @@ namespace SketchLand
             else if (normal.x < 0f) result.TouchingRight = true;
         }
 
-        private static bool TryGetGround(TileGrid grid, Vector2 position, Vector2 halfSize, float distance,
+        private static bool TryGetGround(TileLayer grid, Vector2 position, Vector2 halfSize, float distance,
             out TerrainHit ground)
         {
             return Sweep(grid, position, halfSize, Vector2.down * distance, out ground) && ground.Normal.y > 0f;
         }
 
-        private static bool MoveAlongGround(TileGrid grid, ref Vector2 position, Vector2 halfSize, float travel)
+        private static bool MoveAlongGround(TileLayer grid, ref Vector2 position, Vector2 halfSize, float travel)
         {
             float destination = position.x + travel;
             bool followedSlope = false;
@@ -174,7 +174,7 @@ namespace SketchLand
             return followedSlope;
         }
 
-        private static void MoveUphill(TileGrid grid, ref Vector2 position, Vector2 halfSize, float nextX)
+        private static void MoveUphill(TileLayer grid, ref Vector2 position, Vector2 halfSize, float nextX)
         {
             // A short move can cross a tile seam. Each face can request its own rise.
             for (int attempt = 0; attempt < 3; attempt++)
@@ -204,12 +204,12 @@ namespace SketchLand
             }
         }
 
-        private static void MoveAxis(TileGrid grid, ref Vector2 position, Vector2 halfSize, Vector2 displacement)
+        private static void MoveAxis(TileLayer grid, ref Vector2 position, Vector2 halfSize, Vector2 displacement)
         {
             position += displacement * (Sweep(grid, position, halfSize, displacement, out TerrainHit hit) ? hit.Time : 1f);
         }
 
-        private static void GetEntombedAxes(TileGrid grid, Vector2 position, Vector2 halfSize,
+        private static void GetEntombedAxes(TileLayer grid, Vector2 position, Vector2 halfSize,
             out bool entombedX, out bool entombedY)
         {
             Vector2 min = position - halfSize;
@@ -241,7 +241,7 @@ namespace SketchLand
         private static bool IsSolidTerrain(TileData tile) => tile.HasTile && tile.IsSolid &&
             tile.TileConfig is TerrainTileConfigSO { IsMultiTile: false };
 
-        private static bool TryGetTerrainShape(TileGrid grid, int x, int y, out TerrainShape shape)
+        private static bool TryGetTerrainShape(TileLayer grid, int x, int y, out TerrainShape shape)
         {
             TileData tile = grid.GetTileData(x, y);
             shape = default;
@@ -296,7 +296,7 @@ namespace SketchLand
             }
         }
 
-        private static bool Sweep(TileGrid grid, Vector2 position, Vector2 halfSize, Vector2 displacement,
+        private static bool Sweep(TileLayer grid, Vector2 position, Vector2 halfSize, Vector2 displacement,
             out TerrainHit nearest, bool hitInitialOverlap = false)
         {
             nearest = default;
@@ -381,7 +381,7 @@ namespace SketchLand
             return entry < exit;
         }
 
-        private static bool TryFindPlatformRow(TileGrid grid, float centerX, float halfWidth, float minHeight,
+        private static bool TryFindPlatformRow(TileLayer grid, float centerX, float halfWidth, float minHeight,
             float maxHeight, int? ignoredRow, out int row)
         {
             int minX = Mathf.FloorToInt(centerX - halfWidth + ContactInset);
@@ -406,7 +406,7 @@ namespace SketchLand
             return false;
         }
 
-        public static bool TryGetLadderTopSupport(TileGrid grid, Vector2 position, Vector2 size, out Vector2Int rung)
+        public static bool TryGetLadderTopSupport(TileLayer grid, Vector2 position, Vector2 size, out Vector2Int rung)
         {
             float feet = position.y - size.y * 0.5f;
             int surface = Mathf.FloorToInt(feet);
@@ -417,7 +417,7 @@ namespace SketchLand
             return false;
         }
 
-        private static bool TryFindLadderTop(TileGrid grid, float centerX, float halfWidth, int y, out Vector2Int rung)
+        private static bool TryFindLadderTop(TileLayer grid, float centerX, float halfWidth, int y, out Vector2Int rung)
         {
             int minX = Mathf.FloorToInt(centerX - halfWidth + ContactInset);
             int maxX = Mathf.FloorToInt(centerX + halfWidth - ContactInset);

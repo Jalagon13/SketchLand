@@ -66,7 +66,7 @@ namespace SketchLand
         public override void OnTileCollision(GridPhysics.CollisionResult collision, Vector2 incomingVelocity)
         {
             // Ignoring foreground collision also bypasses the world's outer walls.
-            var grid = WorldManager.Instance.FgGrid;
+            var grid = WorldManager.Instance.Chunks;
             Vector3 pos = _ctx.transform.position;
             Vector2 half = _ctx.ColliderSize * 0.5f;
             float x = Mathf.Clamp(pos.x, half.x, grid.Width - half.x);
@@ -85,9 +85,9 @@ namespace SketchLand
         private bool InGround()
         {
             var world = WorldManager.Instance;
-            if (!world || world.FgGrid == null) return false;
+            if (!world || world.Tiles == null) return false;
             Vector2 p = _ctx.transform.position;
-            var tile = world.FgGrid.GetTileData(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y));
+            var tile = world.Tiles.GetForeground(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y));
             return tile.HasTile && tile.IsSolid;
         }
 

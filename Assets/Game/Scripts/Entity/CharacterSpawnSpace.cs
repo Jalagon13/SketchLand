@@ -5,7 +5,7 @@ namespace SketchLand
     public static class CharacterSpawnSpace
     {
         // Reserve the entire body plus its eight surrounding neighbors, not only the center tile.
-        public static bool IsOpenAir(TileGrid foreground, TileGrid background, WorldZone zone, Vector2 center, Vector2 size, bool requireOpenBackground)
+        public static bool IsOpenAir(TileLayer foreground, TileLayer background, WorldZone zone, Vector2 center, Vector2 size, bool requireOpenBackground)
         {
             Vector2 half = size * 0.5f;
             int minX = Mathf.FloorToInt(center.x - half.x) - 1;

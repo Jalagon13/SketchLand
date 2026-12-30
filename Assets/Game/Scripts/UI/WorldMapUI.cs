@@ -226,7 +226,7 @@ namespace SketchLand
             }
 
             Vector2Int cell = Vector2Int.FloorToInt((pointer - _origin) / _zoom);
-            bool overWorld = overViewport && _world.FgGrid.IsInBounds(cell.x, cell.y);
+            bool overWorld = overViewport && _world.Chunks.IsInBounds(cell.x, cell.y);
             _coordinates.text = overWorld ? $"Tile  {cell.x}, {cell.y}" : "Tile  —";
 #if UNITY_EDITOR
             if (overWorld && mouse.rightButton.wasPressedThisFrame && IsLocalHost())

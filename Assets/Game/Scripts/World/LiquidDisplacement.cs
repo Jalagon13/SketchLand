@@ -74,7 +74,7 @@ namespace SketchLand
         {
             if (remaining == 0 || !_grid.Open(p.x, p.y) || !_visited.Add(p)) return;
             int level = _grid.Amount(p.x, p.y);
-            int moved = Mathf.Min(remaining, LiquidGrid.Capacity - level);
+            int moved = Mathf.Min(remaining, LiquidSystem.Capacity - level);
             if (moved > 0) _grid.SetAmount(p.x, p.y, level + moved);
             remaining -= moved;
             if (remaining > 0) _frontier.Enqueue(p);

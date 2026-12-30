@@ -2576,6 +2576,7 @@ GameObject:
   m_Component:
   - component: {fileID: 653184664}
   - component: {fileID: 653184667}
+  - component: {fileID: 653184668}
   - component: {fileID: 653184665}
   m_Layer: 0
   m_Name: ENTITY
@@ -2678,7 +2679,19 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 26e863dacb5f5417791ddf4499857291, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::OceanGame.SimulationManager
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.EntityManager
+--- !u!114 &653184668
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 653184663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bdfe8ef5f2544cab89c88612d1f95ba, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.SimulationManager
 --- !u!1 &656673140
 GameObject:
   m_ObjectHideFlags: 0
@@ -8550,6 +8563,10 @@ MonoBehaviour:
     _sunsetMinutes: 1.5
     _nightMinutes: 7
   _tileRepairDelay: 15
+  _randomTickSettings:
+    Enabled: 1
+    ChunkVisitsPerSecond: 10
+    SamplesPerChunk: 1
   _liquidSettings:
     TickInterval: 0.06
     UpdatesPerTick: 512

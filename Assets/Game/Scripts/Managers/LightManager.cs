@@ -33,7 +33,7 @@ namespace SketchLand
         [Tooltip("Light lost per full tile of liquid. Higher values darken lakes faster. Zero disables liquid attenuation.")]
         [SerializeField, MinValue(0f)] private float _liquidAttenuation = 0.65f;
 
-        private LiquidGrid _liquids;
+        private LiquidSystem _liquids;
 
         [Header("Foreground Smoothing")]
         [SerializeField] private bool _enableForegroundBlur = true;
@@ -126,7 +126,7 @@ namespace SketchLand
             Shader.SetGlobalFloat(LightingEnabledId, 0f);
         }
 
-        private void TrackLiquids(LiquidGrid liquid)
+        private void TrackLiquids(LiquidSystem liquid)
         {
             if (_liquids == liquid) return;
             if (_liquids != null) _liquids.Changed -= OnLiquidChanged;
@@ -229,10 +229,10 @@ namespace SketchLand
                     int worldPosX = xMin + localX;
                     int worldPosY = yMin + localY;
 
-                    if (!world.FgGrid.IsInBounds(worldPosX, worldPosY)) continue;
+                    if (!world.Chunks.IsInBounds(worldPosX, worldPosY)) continue;
 
-                    var fgTd = world.FgGrid.GetTileData(worldPosX, worldPosY);
-                    var bgTd = world.BgGrid.GetTileData(worldPosX, worldPosY);
+                    var fgTd = world.Tiles.GetForeground(worldPosX, worldPosY);
+                    var bgTd = world.Tiles.GetBackground(worldPosX, worldPosY);
 
                     float sourceStrength = Mathf.Max(fgTd.LightLevel, bgTd.LightLevel) / 100f;
                     // Submerged cells receive propagated daylight, never fresh sky light.
@@ -320,7 +320,7 @@ namespace SketchLand
             {
                 for (int y = 0; y < height; y++)
                 {
-                    var tile = world.FgGrid.GetTileData(_lmBounds.xMin + x / _lightCellsPerTile,
+                    var tile = world.Tiles.GetForeground(_lmBounds.xMin + x / _lightCellsPerTile,
                         _lmBounds.yMin + y / _lightCellsPerTile);
                     // Collision solidity controls light transport, not rendering style.
                     // Closed doors still obstruct light but are lit as sprite objects.
@@ -401,9 +401,9 @@ namespace SketchLand
 
                     int worldX = _lmBounds.xMin + x / _lightCellsPerTile;
                     int worldY = _lmBounds.yMin + y / _lightCellsPerTile;
-                    if (!world.FgGrid.IsInBounds(worldX, worldY)) continue;
+                    if (!world.Chunks.IsInBounds(worldX, worldY)) continue;
 
-                    var foreground = world.FgGrid.GetTileData(worldX, worldY);
+                    var foreground = world.Tiles.GetForeground(worldX, worldY);
                     float attenuation = _backgroundOnlyAttenuation;
                     if (foreground.HasTile && foreground.IsSolid)
                         attenuation = _solidForegroundAttenuation;
@@ -412,7 +412,7 @@ namespace SketchLand
                         float fill = _liquids.Fill(worldX, worldY);
                         if (fill > 0)
                         {
-                            float dryLoss = world.BgGrid.GetTileData(worldX, worldY).HasTile
+                            float dryLoss = world.Tiles.GetBackground(worldX, worldY).HasTile
                                 ? _backgroundOnlyAttenuation : 0f;
                             attenuation = Mathf.Lerp(dryLoss, _liquidAttenuation, fill);
                         }

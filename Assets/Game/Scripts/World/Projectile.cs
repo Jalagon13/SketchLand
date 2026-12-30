@@ -89,7 +89,7 @@ namespace SketchLand
             Vector2 previousPosition = transform.position;
             base.FixedTick(fixedDeltaTime);
 
-            WorldManager.Instance.FgGrid.BreakTilesAlongProjectile(previousPosition, transform.position, ColliderSize);
+            WorldManager.Instance.Tiles.Foreground.BreakTilesAlongProjectile(previousPosition, transform.position, ColliderSize);
 
             // Check if we hit any solid tile
             if (!IgnoreCollision && HasCollidedWithTile(CollisionResult))

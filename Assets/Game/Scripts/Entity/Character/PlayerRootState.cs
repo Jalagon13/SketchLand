@@ -209,14 +209,14 @@ namespace SketchLand
             if (fromTop)
             {
                 if (!_ctx.CollisionResult.TouchingBottom || _ctx.Velocity.y > 0f ||
-                    !GridPhysics.TryGetLadderTopSupport(world.FgGrid, position, _ctx.ColliderSize, out _rung) ||
+                    !GridPhysics.TryGetLadderTopSupport(world.Tiles.Foreground, position, _ctx.ColliderSize, out _rung) ||
                     !IsPositionClear(RegrabY))
                     return false;
             }
             else
             {
                 _rung = Vector2Int.FloorToInt(position);
-                if (!LadderTileConfigSO.IsLadder(world.FgGrid, _rung.x, _rung.y)) return false;
+                if (!LadderTileConfigSO.IsLadder(world.Tiles.Foreground, _rung.x, _rung.y)) return false;
             }
 
             if (!IsPositionClear(position.y)) return false;
@@ -283,7 +283,7 @@ namespace SketchLand
             {
                 _rung = Vector2Int.FloorToInt(position);
                 if (vertical > InputThreshold && position.y >= _rung.y + 0.5f &&
-                    LadderTileConfigSO.IsTopRung(WorldManager.Instance.FgGrid, _rung.x, _rung.y))
+                    LadderTileConfigSO.IsTopRung(WorldManager.Instance.Tiles.Foreground, _rung.x, _rung.y))
                 {
                     if (!IsPositionClear(StandingY)) return;
                     BeginTopMotion(TopMotion.Mount);
@@ -318,7 +318,7 @@ namespace SketchLand
 
         private bool HasLadderSupport()
         {
-            TileGrid grid = WorldManager.Instance.FgGrid;
+            TileLayer grid = WorldManager.Instance.Tiles.Foreground;
             if (_topMotion != TopMotion.None)
                 return LadderTileConfigSO.IsTopRung(grid, _rung.x, _rung.y) && IsPositionClear(TopMotionTargetY);
 

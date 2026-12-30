@@ -10,7 +10,7 @@ namespace SketchLand
     {
         public override void Interact(int posX, int posY)
         {
-            var doorTd = WorldManager.Instance.FgGrid.GetTileData(posX, posY);
+            var doorTd = WorldManager.Instance.Tiles.GetForeground(posX, posY);
 
             if (doorTd.State == DoorTileConfigSO.Closed)
             {
@@ -29,7 +29,7 @@ namespace SketchLand
                 AudioManager.Instance.PlayOneShot(FMODEvents.Instance.DoorClosed, default);
             }
 
-            WorldManager.Instance.FgGrid.ChangeMultiTileData(posX, posY, doorTd, true);
+            WorldManager.Instance.Tiles.Foreground.ChangeMultiTileData(posX, posY, doorTd, true);
         }
     }
 }

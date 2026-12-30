@@ -53,7 +53,7 @@ namespace SketchLand
                         tile = blendRandom.NextDouble() < Mathf.Clamp01(stoneChance + patch * 0.9f) ? stone : dirt;
                     }
 
-                    ctx.FgGrid[x, y] = tile;
+                    ctx.Foreground(x, y) = tile;
                 }
 
                 if (x > 0 && surfaceHeight != ctx.SurfaceHeightMap[x - 1] &&
@@ -63,7 +63,7 @@ namespace SketchLand
                     if (higherSurface > 0)
                     {
                         int higherColumn = surfaceHeight > ctx.SurfaceHeightMap[x - 1] ? x : x - 1;
-                        ctx.FgGrid[higherColumn, higherSurface - 1] = grass;
+                        ctx.Foreground(higherColumn, higherSurface - 1) = grass;
                     }
                 }
 

@@ -35,13 +35,13 @@ namespace SketchLand
                     int top = Mathf.Min(ctx.Height, zone.MaxY, ctx.SurfaceHeightMap[x]);
                     for (int y = Mathf.Max(1, zone.MinY); y < top; y++)
                     {
-                        if (!ctx.FgGrid[x, y].IsAir || !ctx.FgGrid[x, y - 1].IsSolid ||
+                        if (!ctx.Foreground(x, y).IsAir || !ctx.Foreground(x, y - 1).IsSolid ||
                             ctx.LiquidCells.ContainsKey(new Vector2Int(x, y))) continue;
 
                         if (isUnderground) undergroundFloor++;
                         else surfaceFloor++;
                         if (isUnderground && poopId != TileData.AIR_ID && ctx.Random.NextDouble() < _poopPlacementChance)
-                            ctx.FgGrid[x, y] = new TileData(poopId);
+                            ctx.Foreground(x, y) = new TileData(poopId);
                         else if (mushroomId != TileData.AIR_ID && _mushroomDensity > 0f)
                             (isUnderground ? undergroundSites : surfaceSites).Add(new Vector2Int(x, y));
                     }
@@ -79,7 +79,7 @@ namespace SketchLand
 
                 for (int x = left.x; x <= right.x; x++)
                 {
-                    ctx.FgGrid[x, start.y] = new TileData(mushroomId);
+                    ctx.Foreground(x, start.y) = new TileData(mushroomId);
                     remaining--;
                 }
 

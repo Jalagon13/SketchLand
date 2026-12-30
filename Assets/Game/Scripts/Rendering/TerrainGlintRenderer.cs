@@ -17,7 +17,7 @@ namespace SketchLand
 
         private readonly HashSet<ushort> _ids = new();
         private readonly System.Random _random = new();
-        private TileGrid _grid;
+        private TileLayer _grid;
         private SpriteRenderer _glint;
         private Vector2Int _cell;
         private float _start = float.NegativeInfinity;
@@ -44,10 +44,10 @@ namespace SketchLand
                 return;
             }
 
-            if (_dirty || _grid != world.FgGrid)
+            if (_dirty || _grid != world.Tiles.Foreground)
             {
                 _dirty = false;
-                _grid = world.FgGrid;
+                _grid = world.Tiles.Foreground;
                 _ids.Clear();
                 if (_tiles != null)
                     foreach (var tile in _tiles)

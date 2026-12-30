@@ -47,7 +47,7 @@ public static class BatAiChecks
             var incoming=contact.TouchingLeft?Vector2.left:contact.TouchingRight?Vector2.right:contact.TouchingTop?Vector2.up:Vector2.down;
             Check(flight.Bounce(incoming,contact,.5f,.2f,out reflected)&&Vector2.Dot(incoming,reflected)<0,"A collision face did not reflect.");
         }
-        var fg=new TileGrid(32,32);var bg=new TileGrid(32,32);var center=new Vector2(16.5f,16.5f);var size=new Vector2(1.5f,.75f);
+        var tiles=new TileSystem(new ChunkGrid(32,32));var fg=tiles.Foreground;var bg=tiles.Background;var center=new Vector2(16.5f,16.5f);var size=new Vector2(1.5f,.75f);
         Check(CharacterSpawnSpace.IsOpenSurfaceAir(fg,bg,Surface,center,size),"Empty surface sky rejected.");
         Check(!CharacterSpawnSpace.IsOpenSurfaceAir(fg,bg,new WorldZone(new WorldZoneAppearance(),0,32,false),center,size),"Underground air accepted.");
         Check(!CharacterSpawnSpace.IsOpenSurfaceAir(fg,bg,Surface,new Vector2(1f,10f),size),"World boundary clearance ignored.");
@@ -121,7 +121,7 @@ public static class BatAiChecks
                 object[] args={null,Vector2.zero};
                 if(!(bool)find.Invoke(owner,args)||((CharacterSpawnEntry)args[0]).Character!=data)continue;
                 var p=(Vector2)args[1];airCandidates++;
-                Check(CharacterSpawnSpace.IsOpenSurfaceAir(world.FgGrid,world.BgGrid,world.GetZoneAtY(p.y),p,data.BodyColliderSize),"Natural spawner returned an obstructed air position.");
+                Check(CharacterSpawnSpace.IsOpenSurfaceAir(world.Tiles.Foreground,world.Tiles.Background,world.GetZoneAtY(p.y),p,data.BodyColliderSize),"Natural spawner returned an obstructed air position.");
                 Check(!owner.NoSpawnArea.Contains(Vector2Int.FloorToInt(p)),"Bat spawned inside the exclusion zone.");
             }
             Check(airCandidates>0,"No natural bat spawn locations found at night.");
@@ -199,9 +199,9 @@ public static class BatAiChecks
             int wallX=Mathf.FloorToInt(player.transform.position.x)+14,wallY=Mathf.FloorToInt(player.transform.position.y)+14;
             for(int x=wallX-4;x<=wallX+2;x++)for(int y=wallY-3;y<=wallY+3;y++)
             {
-                var tile=new Vector2Int(x,y);changedTiles[tile]=world.FgGrid.GetTileData(x,y);world.FgGrid.SetTileDataDirect(x,y,TileData.Air);
+                var tile=new Vector2Int(x,y);changedTiles[tile]=world.Tiles.Foreground.GetTileData(x,y);world.Tiles.Foreground.SetTileDataDirect(x,y,TileData.Air);
             }
-            world.FgGrid.SetTileDataDirect(wallX,wallY,new TileData{TileId=1,IsSolid=true});
+            world.Tiles.Foreground.SetTileDataDirect(wallX,wallY,new TileData{TileId=1,IsSolid=true});
             foreach(State state in new State[]{root.Pursue,root.Swoop})
             {
                 Change(bat,state);bat.ClearKnockback();bat.transform.position=new Vector3(wallX-data.BodyColliderSize.x*.5f-.03f,wallY+.5f,0);bat.Velocity=Vector2.right*6f;
@@ -209,7 +209,7 @@ public static class BatAiChecks
                 var bounce=bat.Velocity;Tick(bat,5);
                 Check((bat.Velocity-bounce).sqrMagnitude<.0001f,"State steering cancelled the bounce hold.");
             }
-            foreach(var tile in changedTiles)world.FgGrid.SetTileDataDirect(tile.Key.x,tile.Key.y,tile.Value);changedTiles.Clear();
+            foreach(var tile in changedTiles)world.Tiles.Foreground.SetTileDataDirect(tile.Key.x,tile.Key.y,tile.Value);changedTiles.Clear();
             bat.transform.position=player.transform.position+new Vector3(3,8,0);bat.ClearKnockback();bat.Velocity=Vector2.zero;Change(bat,root.Pursue);
             EntityManager.Instance.Register(bat);
             int frame=Time.frameCount;Vector3 initial=bat.transform.position;
@@ -239,7 +239,7 @@ public static class BatAiChecks
         }
         finally
         {
-            foreach(var tile in changedTiles)world.FgGrid.SetTileDataDirect(tile.Key.x,tile.Key.y,tile.Value);
+            foreach(var tile in changedTiles)world.Tiles.Foreground.SetTileDataDirect(tile.Key.x,tile.Key.y,tile.Value);
             if(bat!=null&&bat.IsSpawned)CharacterManager.Instance.DespawnCharacter(bat);
             if(idleBat!=null&&idleBat.IsSpawned)CharacterManager.Instance.DespawnCharacter(idleBat);
             typeof(WorldClock).GetProperty("ElapsedMinutes").GetSetMethod(true).Invoke(clock,new object[]{oldTime});

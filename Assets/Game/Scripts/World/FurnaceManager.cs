@@ -6,9 +6,9 @@ namespace SketchLand
     public class FurnaceManager
     {
         private readonly Dictionary<Vector2Int, FurnaceData> _furnaces = new();
-        private TileGrid _grid;
+        private TileLayer _grid;
 
-        public void SetGrid(TileGrid grid)
+        public void SetGrid(TileLayer grid)
         {
             if (_grid != null) _grid.OnTileDataChanged -= OnTileChanged;
 

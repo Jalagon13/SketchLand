@@ -44,8 +44,9 @@ MonoBehaviour:
   <RequiresSolidTileBelow>k__BackingField: 1
   <DrawTile>k__BackingField: {fileID: 11400000, guid: 2dc321dcc60254ded863def45e60f164, type: 2}
   _matureTree: {fileID: 11400000, guid: 4f515916d235640d480d2b10b7f502af, type: 2}
-  _minGrowDurationSeconds: 90
-  _maxGrowDurationSeconds: 480
+  _growth:
+    RequiredGrowthTicks: 11
+    GrowthChance: 1
   _allowedSoil:
   - {fileID: 11400000, guid: b63dc996a25c44ec7b9a9572bf76ccca, type: 2}
   - {fileID: 11400000, guid: 351353116e811413bb8b8471749de904, type: 2}
