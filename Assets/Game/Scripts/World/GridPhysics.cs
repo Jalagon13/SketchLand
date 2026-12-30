@@ -241,6 +241,16 @@ namespace SketchLand
         private static bool IsSolidTerrain(TileData tile) => tile.HasTile && tile.IsSolid &&
             tile.TileConfig is TerrainTileConfigSO { IsMultiTile: false };
 
+        private static bool IsLowStep(TileLayer grid, int x, int y)
+        {
+            TileData neighbor = grid.GetTileData(x, y);
+            // A platform continues the flat surface even though it allows passage from below.
+            if (IsBlocking(neighbor) || (neighbor.HasTile && neighbor.TileConfig is PlatformTileConfigSO))
+                return false;
+
+            return IsSolidTerrain(grid.GetTileData(x, y - 1));
+        }
+
         private static bool TryGetTerrainShape(TileLayer grid, int x, int y, out TerrainShape shape)
         {
             TileData tile = grid.GetTileData(x, y);
@@ -250,9 +260,7 @@ namespace SketchLand
             if (!tile.IsOutOfBounds && !IsBlocking(grid.GetTileData(x, y + 1)) && IsSolidTerrain(tile) &&
                 IsSolidTerrain(grid.GetTileData(x, y - 1)))
             {
-                bool lowLeft = !IsBlocking(grid.GetTileData(x - 1, y)) && IsSolidTerrain(grid.GetTileData(x - 1, y - 1));
-                bool lowRight = !IsBlocking(grid.GetTileData(x + 1, y)) && IsSolidTerrain(grid.GetTileData(x + 1, y - 1));
-                shape = new TerrainShape(lowLeft, lowRight);
+                shape = new TerrainShape(IsLowStep(grid, x - 1, y), IsLowStep(grid, x + 1, y));
             }
             return true;
         }
