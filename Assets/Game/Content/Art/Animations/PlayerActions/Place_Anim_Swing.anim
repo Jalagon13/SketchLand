@@ -137,7 +137,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Right_Hand_LimbSolver2D/Right_Hand_LimbSolver2D_Target
+    path: Left_Hand_LimbSolver2D/Left_Hand_LimbSolver2D_Target
   m_PositionCurves:
   - curve:
       serializedVersion: 2
@@ -262,7 +262,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Right_Hand_LimbSolver2D/Right_Hand_LimbSolver2D_Target
+    path: Left_Hand_LimbSolver2D/Left_Hand_LimbSolver2D_Target
   m_ScaleCurves: []
   m_FloatCurves: []
   m_PPtrCurves: []
@@ -420,7 +420,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalPosition.x
-    path: Right_Hand_LimbSolver2D/Right_Hand_LimbSolver2D_Target
+    path: Left_Hand_LimbSolver2D/Left_Hand_LimbSolver2D_Target
     classID: 4
     script: {fileID: 0}
     flags: 16
@@ -549,7 +549,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalPosition.y
-    path: Right_Hand_LimbSolver2D/Right_Hand_LimbSolver2D_Target
+    path: Left_Hand_LimbSolver2D/Left_Hand_LimbSolver2D_Target
     classID: 4
     script: {fileID: 0}
     flags: 16
@@ -579,7 +579,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalPosition.z
-    path: Right_Hand_LimbSolver2D/Right_Hand_LimbSolver2D_Target
+    path: Left_Hand_LimbSolver2D/Left_Hand_LimbSolver2D_Target
     classID: 4
     script: {fileID: 0}
     flags: 16
@@ -708,7 +708,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: localEulerAnglesRaw.z
-    path: Right_Hand_LimbSolver2D/Right_Hand_LimbSolver2D_Target
+    path: Left_Hand_LimbSolver2D/Left_Hand_LimbSolver2D_Target
     classID: 4
     script: {fileID: 0}
     flags: 16

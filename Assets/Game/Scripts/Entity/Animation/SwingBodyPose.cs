@@ -13,6 +13,8 @@ namespace SketchLand
         [SerializeField] private Transform _freeHand;
         [SerializeField] private Transform _swingShoulder;
 
+        public Vector3 ShoulderPosition => _swingShoulder.position;
+
         private PlayerAnimationProfile _profile;
         private float Exaggeration => _profile.Swing.Exaggeration * _profile.Intensity;
         private float BodySway => Exaggeration * 0.85f;

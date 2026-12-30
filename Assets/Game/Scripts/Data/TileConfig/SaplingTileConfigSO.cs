@@ -10,7 +10,8 @@ namespace SketchLand
 
         [Header("Tree Growth")]
         [SerializeField] private TreeTileConfigSO _matureTree;
-        [SerializeField] private GrowthSettings _growth = new();
+        [Tooltip("Mean seconds of unobstructed growth. The minimum is one average random tick interval.")]
+        [SerializeField, Min(0.01f)] private float _averageGrowthTimeSeconds = 300f;
         [SerializeField] private TileConfigSO[] _allowedSoil;
 
         public override bool CanPlace(TileLayer foreground, TileLayer background, Vector2Int position, WorldManager.LayerType layer)
@@ -25,9 +26,10 @@ namespace SketchLand
                 foreground.DestroyTile(position.x, position.y);
         }
 
-        public override void OnRandomTick(TileLayer foreground, Vector2Int position, TileData tile, System.Random random)
+        public override void OnRandomTick(TileLayer foreground, Vector2Int position, TileData tile, System.Random random, double samplesPerTilePerSecond)
         {
-            if (!CanGrow(foreground, position) || !_growth.TryAdvance(foreground, position, tile.State, random))
+            if (!CanGrow(foreground, position) ||
+                !PlantGrowth.TryAdvance(foreground, position, tile.State, random, _averageGrowthTimeSeconds, samplesPerTilePerSecond))
                 return;
 
             ushort treeId = _matureTree.GetId();

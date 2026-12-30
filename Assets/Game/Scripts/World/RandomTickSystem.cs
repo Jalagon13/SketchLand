@@ -40,6 +40,7 @@ namespace SketchLand
         {
             if (!_settings.Enabled || deltaTime <= 0f) return;
 
+            double samplesPerTilePerSecond = (double)_settings.ChunkVisitsPerSecond * _settings.SamplesPerChunk / WorldChunk.TileCount;
             _visitCredit += (double)deltaTime * _settings.ChunkVisitsPerSecond * _chunks.Count;
             int visits = (int)_visitCredit;
             _visitCredit -= visits;
@@ -59,7 +60,7 @@ namespace SketchLand
 
                     TileData tile = chunk.Foreground[offset];
                     if (!tile.HasTile || tile.OffsetX != 0 || tile.OffsetY != 0) continue;
-                    tile.TileConfig?.OnRandomTick(_foreground, new Vector2Int(x, y), tile, _behaviors);
+                    tile.TileConfig?.OnRandomTick(_foreground, new Vector2Int(x, y), tile, _behaviors, samplesPerTilePerSecond);
                 }
             }
         }

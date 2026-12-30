@@ -42,7 +42,7 @@ namespace SketchLand
         public bool IsMultiTile => Size != new Vector2Int(1, 1);
 
         // Called only for selected foreground roots. Multi-tile objects get one chance regardless of size.
-        public virtual void OnRandomTick(TileLayer foreground, Vector2Int position, TileData tile, System.Random random) { }
+        public virtual void OnRandomTick(TileLayer foreground, Vector2Int position, TileData tile, System.Random random, double samplesPerTilePerSecond) { }
 
         public virtual byte GetPlacementState(TileLayer targetGrid, Vector2Int position, Vector2 playerPosition) => 0;
 

@@ -34,7 +34,35 @@ namespace SketchLand
             _armPivot.gameObject.SetActive(false);
         }
 
-        public void RestorePose() => _pose.RestorePose();
+        private bool _placementApplied;
+        private Vector3 _placementPosition;
+        private Quaternion _placementRotation;
+
+        // Rotate the Animator's placement arc in the mirrored rig before hand IK runs.
+        public void AimPlacement(Vector2 direction)
+        {
+            Transform hand = _handGripIK.AnimatedTarget;
+            Vector2 localAim = hand.parent.InverseTransformVector(direction);
+            Quaternion turn = Quaternion.Euler(0f, 0f, Mathf.Atan2(localAim.y, localAim.x) * Mathf.Rad2Deg);
+            Vector3 shoulder = hand.parent.InverseTransformPoint(_pose.ShoulderPosition);
+            _placementPosition = hand.localPosition;
+            _placementRotation = hand.localRotation;
+            _placementApplied = true;
+            hand.localPosition = shoulder + turn * (_placementPosition - shoulder);
+            hand.localRotation = turn * _placementRotation;
+        }
+
+        public void RestorePose()
+        {
+            if (_placementApplied)
+            {
+                Transform hand = _handGripIK.AnimatedTarget;
+                hand.localPosition = _placementPosition;
+                hand.localRotation = _placementRotation;
+                _placementApplied = false;
+            }
+            _pose.RestorePose();
+        }
 
         public void Begin(PlayerActionController state, PlayerAnimationProfile profile)
         {

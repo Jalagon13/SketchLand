@@ -58,7 +58,15 @@ namespace SketchLand
             _eating.ResetPose();
         }
 
-        private void OnCue(string cue) => _cues.Enqueue(cue);
+        private Vector2 _pendingPlacementAim, _placementAim;
+
+        private void OnCue(string cue)
+        {
+            if (cue == "Placed")
+                _pendingPlacementAim = PlayerActionController.DirectionTo(_actions.MeleeOrigin,
+                    WorldManager.MouseWorldPosition, Vector2.right * _character.FacingDirection);
+            _cues.Enqueue(cue);
+        }
         private void OnDamaged()
         {
             InterruptConsume();
@@ -98,6 +106,7 @@ namespace SketchLand
                         if (!_actions.IsAiming)
                         {
                             InterruptConsume();
+                            _placementAim = cue == "Placed" ? _pendingPlacementAim : Vector2.zero;
                             _clips.Play(binding.Animation);
                         }
                         handled = true;
@@ -110,6 +119,12 @@ namespace SketchLand
         {
             if (!_initialized) return;
             UpdateActionPose();
+            if (_clips.IsPlaying && _placementAim != Vector2.zero && !_actions.IsAiming
+                && _character.Health.CurrentLifeState.Value != LifeState.Dead)
+            {
+                _character.SetFacing(_placementAim.x);
+                _swing.AimPlacement(_placementAim);
+            }
             if (_impact != _actions.ImpactSequence)
             {
                 _impact = _actions.ImpactSequence;
@@ -186,6 +201,7 @@ namespace SketchLand
             _actions.Consumed -= OnConsumed;
             _pendingConsume = null;
             _actions.Cue -= OnCue;
+            _swing.RestorePose();
             _character.Health.OnDamaged -= OnDamaged;
             _swing.ResetPose();
             _bow.ResetPose();
