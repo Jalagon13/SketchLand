@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace SketchLand
@@ -21,13 +22,13 @@ namespace SketchLand
         [Header("Natural Junctions")]
         [SerializeField, Range(0f, 1f), Tooltip("Tightens broad openings in the ridge network. Zero uses the original tunnel layout. Higher values trim more from wide junctions and pockets.")]
         private float _junctionTightening;
-        [SerializeField, Min(4), Tooltip("Local opening diameter in tiles at which junction tightening starts. Raise this to target only larger openings.")]
+        [SerializeField, MinValue(4), Tooltip("Local opening diameter in tiles at which junction tightening starts. Raise this to target only larger openings.")]
         private int _junctionMinWidth = 14;
 
         [Header("Turbulence")]
-        [SerializeField, Min(0f), Tooltip("Maximum displacement of the ridge in tiles along each axis. Zero gives smooth tunnels.")]
+        [SerializeField, MinValue(0f), Tooltip("Maximum displacement of the ridge in tiles along each axis. Zero gives smooth tunnels.")]
         private float _turbulenceStrength = 15f;
-        [SerializeField, Min(4f), Tooltip("Scale of the largest bends in tiles. Lower values give tighter, more frequent bends.")]
+        [SerializeField, MinValue(4f), Tooltip("Scale of the largest bends in tiles. Lower values give tighter, more frequent bends.")]
         private float _turbulenceScale = 30f;
         [SerializeField, Range(1, 5), Tooltip("Layers of turbulence. Extra layers add progressively finer bends and rougher walls.")]
         private int _turbulenceOctaves = 3;
@@ -35,7 +36,7 @@ namespace SketchLand
         [Header("Chambers")]
         [SerializeField, Tooltip("Maximum chamber width and height in tiles. Chambers open directly onto a ridge tunnel.")]
         private Vector2Int _chamberMaxSize = new(20, 12);
-        [SerializeField, Min(1), Tooltip("Nominal spacing between chamber locations in tiles. Increase this to spread them farther apart.")]
+        [SerializeField, MinValue(1), Tooltip("Nominal spacing between chamber locations in tiles. Increase this to spread them farther apart.")]
         private int _chamberSpacing = 50;
         [SerializeField, Range(0f, 1f), Tooltip("Chance to try adding a tunnel chamber at each location. Zero disables tunnel chambers.")]
         private float _chamberChance = 0.65f;
@@ -45,7 +46,7 @@ namespace SketchLand
         [Header("Cheese Caves")]
         [SerializeField, Range(0f, 1f), Tooltip("Chance to look for a cheese cave location in each part of the underground. Pockets leave a tile between themselves and other openings carved by this step. Zero disables cheese caves.")]
         private float _cheeseCaveChance = 0.45f;
-        [SerializeField, Min(1), Tooltip("Nominal distance in tiles between candidate locations. Larger caves automatically get enough space to fit.")]
+        [SerializeField, MinValue(1), Tooltip("Nominal distance in tiles between candidate locations. Larger caves automatically get enough space to fit.")]
         private int _cheeseCaveSpacing = 58;
         [SerializeField, Tooltip("Minimum width (X) and height (Y) in tiles. Each dimension must be at least 3 tiles.")]
         private Vector2Int _cheeseCaveMinSize = new(14, 9);
@@ -55,13 +56,13 @@ namespace SketchLand
         private float _cheeseCaveRuggedness = 0.65f;
 
         [Header("Surface")]
-        [SerializeField, Min(0), Tooltip("Number of tiles at the top of each terrain column protected from normal cave carving.")]
+        [SerializeField, MinValue(0), Tooltip("Number of tiles at the top of each terrain column protected from normal cave carving.")]
         private int _surfaceCover = 6;
-        [SerializeField, Min(0), Tooltip("Depth in tiles below Surface Cover over which tunnel width tapers toward the surface. Zero keeps the full width.")]
+        [SerializeField, MinValue(0), Tooltip("Depth in tiles below Surface Cover over which tunnel width tapers toward the surface. Zero keeps the full width.")]
         private int _surfaceTaperDepth = 24;
-        [SerializeField, Min(1), Tooltip("Approximate spacing between cave entrances. Each section of the surface can get one entrance if a cave is close enough.")]
+        [SerializeField, MinValue(1), Tooltip("Approximate spacing between cave entrances. Each section of the surface can get one entrance if a cave is close enough.")]
         private int _surfaceEntranceSpacing = 240;
-        [SerializeField, Min(0), Tooltip("Maximum depth in tiles at which an existing cave can connect to the surface. Zero disables cave entrances.")]
+        [SerializeField, MinValue(0), Tooltip("Maximum depth in tiles at which an existing cave can connect to the surface. Zero disables cave entrances.")]
         private int _surfaceEntranceMaxDepth = 14;
 
         public override IEnumerator Execute(WorldGenContext ctx)

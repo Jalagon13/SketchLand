@@ -18,8 +18,6 @@ namespace SketchLand
 
         public Dictionary<Vector2Int, LiquidType> LiquidCells { get; } = new();
         public HashSet<int> PoolColumns { get; } = new();
-        // Let host-restricted veins continue through clumps without opening up ordinary topsoil.
-        public Dictionary<Vector2Int, ushort> ClumpHosts { get; } = new();
         public int[] SurfaceHeightMap { get; }
         public WorldZone[] Zones { get; }
 
