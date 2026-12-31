@@ -16,12 +16,15 @@ MonoBehaviour:
   <Description>k__BackingField: 
   <DisplayIcon>k__BackingField: {fileID: 597171210, guid: 9e2d18de5ad924e289edcfd83e0dd806, type: 3}
   <IsStackable>k__BackingField: 1
+  <SalvageOutputs>k__BackingField: []
   <HeldPosition>k__BackingField: {x: 0, y: 0, z: 0}
   <HeldRotation>k__BackingField: 0
   <HeldScale>k__BackingField: {x: 0.5, y: 0.5, z: 0.5}
   <Duration>k__BackingField: 300
-  <Health>k__BackingField: 10
-  <HealthRegen>k__BackingField: 0.5
+  <Health>k__BackingField: 5
+  <HealthRegen>k__BackingField: 0.25
+  <BonusJumpHeightTiles>k__BackingField: 0
+  <BonusMovementSpeedPercentage>k__BackingField: 0
   <ConsumeSFX>k__BackingField:
     Guid:
       Data1: -602489371

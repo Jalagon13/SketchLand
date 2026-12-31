@@ -115,7 +115,7 @@ MonoBehaviour:
       type: {class: OreGenStep, ns: SketchLand, asm: Assembly-CSharp}
       data:
         RunStep: 1
-        _startingDepth: 3
+        _startingDepth: 4
         _chunkSize: 25
         _maxAttemptsPerVein: 15
         _oreConfigs:
@@ -123,8 +123,8 @@ MonoBehaviour:
           OreTile: {fileID: 11400000, guid: 4e2bfbab14d094112b62e2e38ba57c5f, type: 2}
           SpawnRules:
           - Zone: {fileID: 11400000, guid: c513203e6d7b84f38864d786809dbe6d, type: 2}
-            VeinsPerChunk: 1.4175
-            VeinMinDistance: 6
+            VeinsPerChunk: 1.2
+            VeinMinDistance: 7
             MinVeinSize: 3
             MaxVeinSize: 15
           - Zone: {fileID: 11400000, guid: acb8dabe3bf514d85bd5b0bc85e0204c, type: 2}

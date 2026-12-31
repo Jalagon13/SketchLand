@@ -20,4 +20,4 @@ MonoBehaviour:
   <HeldPosition>k__BackingField: {x: 0, y: 0, z: 0}
   <HeldRotation>k__BackingField: 0
   <HeldScale>k__BackingField: {x: 0.5, y: 0.5, z: 0.5}
-  <HealingAmount>k__BackingField: 50
+  <HealingAmount>k__BackingField: 25
