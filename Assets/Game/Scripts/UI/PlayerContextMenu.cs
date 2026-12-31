@@ -30,6 +30,9 @@ namespace SketchLand
         private (Image background, Text label)[] _rows;
         private GameObject _overlay;
         private RectTransform _panel;
+        private PlayerPropertiesFrame _properties;
+        private Text _hp, _defense, _walkSpeed;
+        private (int hp, int max, int defense, float speed)? _lastStats;
         private TransformSelection _selection;
         private ReturnHomeGraphic _processing;
         private ServerCharacter _target;
@@ -44,7 +47,7 @@ namespace SketchLand
             _commands = new (string, DesktopPixelArt.Glyph, Action)[]
             {
                 ("Return Home", DesktopPixelArt.Glyph.House, BeginReturnHome),
-                ("Properties", DesktopPixelArt.Glyph.Document, null)
+                ("Properties", DesktopPixelArt.Glyph.Document, ShowProperties)
             };
         }
 
@@ -91,7 +94,9 @@ namespace SketchLand
             if (!CanSelect(character) || WorldManager.Instance.MouseOverUI || !Body(character).Contains(point))
                 return false;
 
-            _panel?.gameObject.SetActive(true);
+            if (_overlay == null) Build();
+            _panel.gameObject.SetActive(true);
+            if (_properties != null) _properties.gameObject.SetActive(false);
             _target = character;
             // Leave the handles visible even when the click was in the torso.
             Rect body = Body(character);
@@ -100,7 +105,6 @@ namespace SketchLand
             float left = body.xMin - gap;
             _anchor = new Vector2(right + _cursorOffset + _width + Shadow <= Screen.width
                 ? right + _cursorOffset : left - _cursorOffset - _width, point.y);
-            if (_overlay == null) Build();
             _overlay.SetActive(true);
             Layout();
             return true;
@@ -109,10 +113,16 @@ namespace SketchLand
         internal bool LeftClick(Vector2 point)
         {
             if (_target == null) return false;
+            if (_properties != null && _properties.gameObject.activeSelf)
+            {
+                if (_properties.ShouldClose(point)) Dismiss();
+                return true;
+            }
             int row = HitRow(point);
-            bool execute = row >= 0 && CanSelect(_target) && Player.Instance.Character == _target;
-            Dismiss();
-            if (execute) _commands[row].execute?.Invoke();
+            if (row >= 0 && CanSelect(_target) && Player.Instance.Character == _target)
+                _commands[row].execute();
+            else
+                Dismiss();
             return true;
         }
 
@@ -126,6 +136,7 @@ namespace SketchLand
 
         private void BeginReturnHome()
         {
+            Dismiss();
             var recall = Player.Instance.Character.Recall;
             recall.Begin();
             if (!recall.Active) return;
@@ -160,6 +171,13 @@ namespace SketchLand
                 return;
             }
 
+            Follow(_target, 1);
+            if (_properties != null && _properties.gameObject.activeSelf)
+            {
+                UpdateProperties(mouse.position.ReadValue());
+                return;
+            }
+
             Layout();
             int hover = HitRow(mouse.position.ReadValue());
             for (int i = 0; i < _rows.Length; i++)
@@ -167,8 +185,72 @@ namespace SketchLand
                 _rows[i].background.color = i == hover ? _highlight : Color.clear;
                 _rows[i].label.color = i == hover ? Color.white : Color.black;
             }
+        }
 
-            Follow(_target, 1);
+        private void ShowProperties()
+        {
+            if (_properties == null) BuildProperties();
+            _panel.gameObject.SetActive(false);
+            _properties.gameObject.SetActive(true);
+        }
+
+        private void UpdateProperties(Vector2 pointer)
+        {
+            const int width = PlayerPropertiesFrame.Width;
+            const int height = PlayerPropertiesFrame.Height;
+            const int shadow = PlayerPropertiesFrame.Shadow;
+            Rect body = Body(_target);
+            float gap = _padding + _handleSize * .5f + _cursorOffset;
+            float x = body.xMax + gap;
+            if (x + width + shadow > Screen.width) x = body.xMin - gap - width;
+            float y = Screen.height - body.center.y - height * .5f;
+            _properties.rectTransform.anchoredPosition = new Vector2(
+                Mathf.Round(Mathf.Clamp(x, 0, Mathf.Max(0, Screen.width - width - shadow))),
+                -Mathf.Round(Mathf.Clamp(y, 0, Mathf.Max(0, Screen.height - height - shadow))));
+            _properties.Hover(pointer);
+
+            var health = _target.Health;
+            float speed = _target.RootState is PlayerRootState player ? player.WalkSpeed : _target.Data.BaseSpeed;
+            var stats = (hp: health.CurrentHealth.Value, max: health.Maximum,
+                defense: _target.Stats.Defense.GetValue(), speed: speed);
+            if (_lastStats == stats) return;
+            _lastStats = stats;
+            _hp.text = $"{stats.hp} / {stats.max}";
+            _defense.text = stats.defense.ToString();
+            _walkSpeed.text = $"{stats.speed:0.##} tiles/s";
+        }
+
+        private void BuildProperties()
+        {
+            const int width = PlayerPropertiesFrame.Width;
+            _properties = Add<PlayerPropertiesFrame>(_overlay.transform, "Player Properties", 0, 0,
+                width + PlayerPropertiesFrame.Shadow, PlayerPropertiesFrame.Height + PlayerPropertiesFrame.Shadow);
+            var frame = _properties.transform;
+            Add<DesktopPixelArt>(frame, "Document", 6, 7, 16, 16).Icon = DesktopPixelArt.Glyph.Document;
+            var title = Label("Player Properties", 26, 3, width-55, TextAnchor.MiddleLeft);
+            title.fontStyle = FontStyle.Bold;
+            title.color = Color.white;
+            _hp = Row("HP", DesktopPixelArt.Glyph.Heart, 35);
+            _defense = Row("Defense", DesktopPixelArt.Glyph.Shield, 61);
+            _walkSpeed = Row("Walk speed", DesktopPixelArt.Glyph.Boot, 87);
+
+            Text Row(string label, DesktopPixelArt.Glyph icon, int y)
+            {
+                Add<DesktopPixelArt>(frame, label + " icon", 13, y+4, 16, 16).Icon = icon;
+                Label(label, 36, y, 86, TextAnchor.MiddleLeft);
+                return Label("", 122, y, width-136, TextAnchor.MiddleRight);
+            }
+
+            Text Label(string value, int x, int y, int w, TextAnchor alignment)
+            {
+                var label = Add<Text>(frame, value.Length == 0 ? "Value" : value, x, y, w, 24);
+                label.font = _rows[0].label.font;
+                label.fontSize = Mathf.Min(_fontSize, 13);
+                label.alignment = alignment;
+                label.color = Color.black;
+                label.text = value;
+                return label;
+            }
         }
 
         private RectInt Follow(ServerCharacter target, float scale)

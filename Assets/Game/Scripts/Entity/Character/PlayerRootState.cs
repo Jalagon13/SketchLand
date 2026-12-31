@@ -26,14 +26,10 @@ namespace SketchLand
         public PlayerGroundedState Grounded { get; private set; }
         public PlayerAirborneState Airborne { get; private set; }
         public float MovementSpeed { get; private set; }
-        private float GroundMovementSpeed
-        {
-            get
-            {
-                float bonus = _ctx.IsOwner ? Player.Instance.Food?.BonusMovementSpeedPercentage ?? 0f : 0f;
-                return MovementSpeed * (1f + bonus * 0.01f);
-            }
-        }
+        private float GroundSpeedMultiplier =>
+            1f + (_ctx.IsOwner ? Player.Instance.Food?.BonusMovementSpeedPercentage ?? 0f : 0f) * 0.01f;
+        private float GroundMovementSpeed => MovementSpeed * GroundSpeedMultiplier;
+        internal float WalkSpeed => _ctx.Data.BaseSpeed * GroundSpeedMultiplier;
 
         private const float SwimDepth = 0.25f;
         internal bool CanSwim => !IsClimbingLadder && _ctx.LiquidDepth >= SwimDepth;

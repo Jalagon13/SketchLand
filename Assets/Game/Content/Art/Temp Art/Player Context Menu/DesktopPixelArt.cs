@@ -6,7 +6,7 @@ namespace SketchLand
     // Native 16px desktop glyphs. Each character is one screen pixel.
     internal sealed class DesktopPixelArt : Graphic
     {
-        internal enum Glyph { House, Document }
+        internal enum Glyph { House, Document, Heart, Shield, Boot }
         internal Glyph Icon;
 
         private static readonly string[] House =
@@ -48,10 +48,75 @@ namespace SketchLand
             "...gggggggggggg."
         };
 
+        private static readonly string[] Heart =
+        {
+            "................",
+            "................",
+            "..kkkkk..kkkkk..",
+            ".krppprkkrppprk.",
+            "krpwwpprrppppprk",
+            "kpwppppppppppprk",
+            "kppppppppppppprk",
+            ".krpppppppppprk.",
+            "..krpppppppprk..",
+            "...krpppppprk...",
+            "....krpppprk....",
+            ".....krpprk.....",
+            "......krrk......",
+            ".......kk.......",
+            "................",
+            "................"
+        };
+        private static readonly string[] Shield =
+        {
+            ".......kk.......",
+            "....kkkwwkkk....",
+            ".kkkwwwwwwwwkkk.",
+            ".kwccccsbbbbbgk.",
+            ".kwccccsbbbbbgk.",
+            ".kwccccsbbbbbgk.",
+            ".kwccccsbbbbbgk.",
+            ".kwccccsbbbbbgk.",
+            "..kwcccsbbbbgk..",
+            "..kwcccsbbbbgk..",
+            "...kwccsbbbgk...",
+            "....kwcsbbgk....",
+            ".....kwsbgk.....",
+            "......kwgk......",
+            ".......kk.......",
+            "................"
+        };
+        private static readonly string[] Boot =
+        {
+            "................",
+            "..kkkkkkkk......",
+            "..kyyyyyhk......",
+            "..kkkkkkkk......",
+            "...khhhrk.......",
+            "...khhyhk.......",
+            "...khhhrkk......",
+            "...khhhyhk......",
+            "..khhhhrhkkk....",
+            "..khhhhhhhhhkk..",
+            "..krhhhhhyyhhhk.",
+            "..krrrrrrrrrrrk.",
+            "..kkkkkkkkkkkkk.",
+            "..kkkk..kkkkkk..",
+            "................",
+            "................"
+        };
+
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
-            var rows = Icon == Glyph.House ? House : Document;
+            var rows = Icon switch
+            {
+                Glyph.House => House,
+                Glyph.Heart => Heart,
+                Glyph.Shield => Shield,
+                Glyph.Boot => Boot,
+                _ => Document
+            };
             for (int y = 0; y < rows.Length; y++)
             for (int x = 0; x < rows[y].Length; x++)
             {
@@ -60,6 +125,7 @@ namespace SketchLand
                 Color32 tint = pixel switch
                 {
                     'k' => new Color32(43, 43, 54, 255),
+                    'p' => new Color32(232, 64, 67, 255),
                     'r' => new Color32(161, 48, 23, 255),
                     'o' => new Color32(245, 105, 51, 255),
                     'y' => new Color32(255, 242, 186, 255),
