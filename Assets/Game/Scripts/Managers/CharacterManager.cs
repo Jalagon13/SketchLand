@@ -69,7 +69,7 @@ namespace SketchLand
         // Temporary playtest shortcut. Remove this block when cursor spawning is no longer needed.
         private void Update()
         {
-            if (!_enableCursorSpawning) return;
+            if (!_enableCursorSpawning || ReturnHomeSequence.Local != null) return;
 
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
             var mouse = UnityEngine.InputSystem.Mouse.current;

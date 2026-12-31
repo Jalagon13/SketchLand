@@ -22,6 +22,9 @@ namespace SketchLand
             Instance = this;    
         }
         
+        private bool _snap;
+        internal void SnapToPlayer() => _snap = true;
+
         private void LateUpdate()
         {
             if (WorldManager.Instance == null || !WorldManager.Instance.IsWorldReady || Player.Instance.Character == null) return;
@@ -103,7 +106,8 @@ namespace SketchLand
                 targetPos.y = Mathf.Clamp(targetPos.y, minY, maxY);
             }
 
-            transform.position = Vector3.Lerp(transform.position, targetPos, _smoothSpeed);
+            transform.position = _snap ? targetPos : Vector3.Lerp(transform.position, targetPos, _smoothSpeed);
+            _snap = false;
         }
 
         public void InvokeCurrentBoundsRefresh()

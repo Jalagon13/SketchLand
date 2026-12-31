@@ -102,7 +102,7 @@ namespace SketchLand
 
         public void TakeDamage(int netDamage, bool triggerIFrame = true, Vector2? deathVelocity = null)
         {
-            if (!IsServer || netDamage <= 0) return;
+            if (!IsServer || netDamage <= 0 || _character.TransformingHome) return;
             if (triggerIFrame && CurrentLifeState.Value == LifeState.IFrame) return;
 
             int minimumHealth = _character.Data.CanDie ? 0 : 1;
@@ -115,6 +115,7 @@ namespace SketchLand
             
             if(CurrentHealth.Value > 0)
             {
+                _character.Recall?.OnServerDamage();
                 AudioManager.Instance.PlayOneShot(_character.Data.CharacterDamagedSFX, transform.position);
                 NotifyDamagedRpc();
             }

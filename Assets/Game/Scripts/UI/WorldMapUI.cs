@@ -70,7 +70,7 @@ namespace SketchLand
 
         private void Update()
         {
-            if (_regenerating) return;
+            if (_regenerating || ReturnHomeSequence.Local != null) return;
 
             bool toggle = Keyboard.current?.mKey.wasPressedThisFrame == true;
             if (_open)

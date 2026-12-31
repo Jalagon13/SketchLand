@@ -140,17 +140,27 @@ namespace SketchLand
         {
             if (!TryGetMapDestination(cell, out var destination)) return;
 
-            Character.Velocity = Vector2.zero;
-            Character.DesiredDirection = Vector2.zero;
-            Character.ClearKnockback();
-            Character.ResetFallTracking();
+            Teleport(destination);
+        }
+#endif
+
+        internal void ReturnHome()
+        {
+            if (!_hasInitialSpawn || Character == null || !Character.IsOwner ||
+                Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
+
+            Teleport(new Vector3(RespawnPoint.x, RespawnPoint.y, Character.transform.position.z));
+        }
+
+        private void Teleport(Vector3 destination)
+        {
+            Character.ResetTeleportMotion();
             JumpPressed = false;
             if (Character.TryGetComponent(out ClientNetworkTransform networkTransform) && networkTransform.IsSpawned)
                 networkTransform.Teleport(destination, Character.transform.rotation, Character.transform.localScale);
             else
                 Character.transform.position = destination;
         }
-#endif
 
         public void BindCharacter(ServerCharacter character)
         {

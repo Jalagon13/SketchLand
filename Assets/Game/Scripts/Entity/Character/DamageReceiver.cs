@@ -34,7 +34,7 @@ namespace SketchLand
 
         private bool ApplyHit(SyncHitData hit)
         {
-            if (!IsServer || _character.Health.CurrentLifeState.Value != LifeState.Alive) return false;
+            if (!IsServer || _character.TransformingHome || _character.Health.CurrentLifeState.Value != LifeState.Alive) return false;
         
             float difficultyMult = 0.5f; // Placeholder for difficulty multiplier, 0.5 for normal, 0.75 for hard, 1 for insane TENT mults
             int defense = Mathf.RoundToInt(_character.Stats.Defense.GetValue() * difficultyMult);

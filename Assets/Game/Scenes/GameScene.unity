@@ -5134,6 +5134,7 @@ GameObject:
   - component: {fileID: 1246345774}
   - component: {fileID: 1246345773}
   - component: {fileID: 1246345775}
+  - component: {fileID: 1246345776}
   - component: {fileID: 120333477}
   m_Layer: 0
   m_Name: PLAYER
@@ -5210,6 +5211,29 @@ MonoBehaviour:
   <BreathRecoveryDuration>k__BackingField: 3
   <DrowningDamage>k__BackingField: 4
   <DamageInterval>k__BackingField: 1
+--- !u!114 &1246345776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1246345771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9514f68f716143d2b61c057742c2b973, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _font: {fileID: 0}
+  _fontSize: 13
+  _width: 158
+  _rowHeight: 23
+  _cursorOffset: 5
+  _highlight: {r: 0.192157, g: 0.415686, b: 0.772549, a: 1}
+  _surface: {r: 0.941176, g: 0.937255, b: 0.913725, a: 1}
+  _padding: 5
+  _handleSize: 7
+  _dashLength: 4
+  _pixelsPerSecond: 10
 --- !u!1 &1247736531
 GameObject:
   m_ObjectHideFlags: 0

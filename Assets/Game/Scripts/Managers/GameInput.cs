@@ -22,7 +22,8 @@ namespace SketchLand
         public event Action OnInteractPressed;
         public event Action OnSprintPressed;
 
-        public Vector2 MoveInput { get; private set; }
+        private Vector2 _moveInput;
+        public Vector2 MoveInput => IsGameplayInputBlocked ? Vector2.zero : _moveInput;
         // Keep quick taps visible even if the release arrives in the same input update.
         private int _downPressedFrame = -1;
         public bool DownRequested => !IsGameplayInputBlocked && (MoveInput.y < -0.01f || _downPressedFrame == Time.frameCount);
@@ -33,7 +34,8 @@ namespace SketchLand
         public bool PrimaryActionHeld { get; private set; }
         public bool SecondaryActionHeld { get; private set; }
 
-        public bool IsGameplayInputBlocked { get; private set; }
+        private bool _mapBlocked;
+        public bool IsGameplayInputBlocked => _mapBlocked || ReturnHomeSequence.Local != null;
 
         private PlayerInput _playerInput;
         private InputAction _horizontalMoveButtons;
@@ -41,14 +43,14 @@ namespace SketchLand
 
         internal void SetGameplayInputBlocked(bool blocked)
         {
-            if (IsGameplayInputBlocked == blocked) return;
+            if (_mapBlocked == blocked) return;
 
-            IsGameplayInputBlocked = blocked;
+            _mapBlocked = blocked;
             if (blocked)
             {
                 _playerInput.Disable();
                 _horizontalMoveButtons.Disable();
-                MoveInput = Vector2.zero;
+                _moveInput = Vector2.zero;
                 _downPressedFrame = -1;
                 _analogHorizontalDirection = 0;
                 JumpHold = SprintHeld = PrimaryActionHeld = SecondaryActionHeld = false;
@@ -133,38 +135,66 @@ namespace SketchLand
 
         private void GameInput_OnThrowItem(InputAction.CallbackContext context)
         {
+            if (ReturnHomeSequence.Local != null) return;
             OnThrowItemPressed?.Invoke();
         }
 
         private void GameInput_OnPlaceTorch(InputAction.CallbackContext context)
         {
+            if (ReturnHomeSequence.Local != null) return;
             OnPlaceTorchPressed?.Invoke();
         }
 
         private void GameInput_OnSprintAction(InputAction.CallbackContext context)
         {
             SprintHeld = context.phase == InputActionPhase.Started;
+            if (ReturnHomeSequence.Local != null) return;
             if (SprintHeld) SprintPressCount++;
             OnSprintPressed?.Invoke();
         }
 
         private void PlayerInput_OnTogglePauseMenu(InputAction.CallbackContext context)
         {
+            if (ReturnHomeSequence.Local != null) return;
+            PlayerContextMenu.Instance?.Dismiss();
             OnTogglePauseMenu?.Invoke(context);
         }
 
-        private void GameInput_OnInteract(InputAction.CallbackContext context) => OnInteractPressed?.Invoke();
+        // Interact and SecondaryAction share a button. Route the physical press
+        // once regardless of which action the Input System dispatches first.
+        private double _rightPressTime = double.NegativeInfinity;
+        private bool _rightPressConsumed;
+
+        private bool RouteRightPress(InputAction.CallbackContext context)
+        {
+            if (context.control != Mouse.current?.rightButton) return false;
+            if (_rightPressTime != context.time)
+            {
+                _rightPressTime = context.time;
+                _rightPressConsumed = PlayerContextMenu.Instance?.RightClick(Mouse.current.position.ReadValue()) == true;
+            }
+            return _rightPressConsumed;
+        }
+
+        private void GameInput_OnInteract(InputAction.CallbackContext context)
+        {
+            if (ReturnHomeSequence.Local != null) return;
+            if (!RouteRightPress(context)) OnInteractPressed?.Invoke();
+        }
 
         private void PlayerInput_OnToggleInventory(InputAction.CallbackContext context)
         {
+            if (ReturnHomeSequence.Local != null) return;
             if(context.phase == InputActionPhase.Started)
             {
+                PlayerContextMenu.Instance?.Dismiss();
                 OnToggleInventory?.Invoke();
             }
         }
 
         private void PlayerInput_OnScrollWheel(InputAction.CallbackContext context)
         {
+            if (ReturnHomeSequence.Local != null) return;
             if (context.phase == InputActionPhase.Performed)
             {
                 OnScrollWheel?.Invoke(context);
@@ -173,6 +203,7 @@ namespace SketchLand
 
         private void PlayerInput_OnSelectSlot(InputAction.CallbackContext context)
         {
+            if (ReturnHomeSequence.Local != null) return;
             if (context.phase == InputActionPhase.Started)
             {
                 OnSelectSlot?.Invoke(context);
@@ -183,11 +214,15 @@ namespace SketchLand
         {
             if (context.phase == InputActionPhase.Started)
             {
+                if (ReturnHomeSequence.Local != null) return;
+                if (context.control == Mouse.current?.leftButton &&
+                    PlayerContextMenu.Instance?.LeftClick(Mouse.current.position.ReadValue()) == true) return;
                 PrimaryActionHeld = true;
                 OnPrimaryActionPressed?.Invoke(context);
             }
             else if (context.phase == InputActionPhase.Canceled)
             {
+                if (!PrimaryActionHeld) return;
                 PrimaryActionHeld = false;
                 OnPrimaryActionPressed?.Invoke(context);
             }
@@ -197,11 +232,13 @@ namespace SketchLand
         {
             if (context.phase == InputActionPhase.Started)
             {
+                if (ReturnHomeSequence.Local != null || RouteRightPress(context)) return;
                 SecondaryActionHeld = true;
                 OnSecondaryActionPressed?.Invoke(context);
             }
             else if (context.phase == InputActionPhase.Canceled)
             {
+                if (!SecondaryActionHeld) return;
                 SecondaryActionHeld = false;
                 OnSecondaryActionPressed?.Invoke(context);
             }
@@ -211,6 +248,9 @@ namespace SketchLand
         {
             if(context.phase == InputActionPhase.Started)
             {
+                PlayerContextMenu.Instance?.Dismiss();
+                ReturnHomeSequence.Local?.MovementPressed();
+                if (ReturnHomeSequence.Local != null) return;
                 JumpHold = true;
             }
             else if(context.phase == InputActionPhase.Canceled)
@@ -227,10 +267,13 @@ namespace SketchLand
         private void GameInput_OnMove(InputAction.CallbackContext context)
         {
             float previousY = MoveInput.y;
-            MoveInput = context.ReadValue<Vector2>();
+            _moveInput = context.ReadValue<Vector2>();
+            if (_moveInput != Vector2.zero) ReturnHomeSequence.Local?.MovementPressed();
+            if (ReturnHomeSequence.Local != null) return;
+            if (MoveInput != Vector2.zero) PlayerContextMenu.Instance?.Dismiss();
             // Keyboard diagonals are normalized by Move, but walking and climbing use independent axes.
             if (context.control is ButtonControl)
-                MoveInput = new Vector2(Math.Sign(MoveInput.x), Math.Sign(MoveInput.y));
+                _moveInput = new Vector2(Math.Sign(MoveInput.x), Math.Sign(MoveInput.y));
 
             if (previousY >= -0.01f && MoveInput.y < -0.01f)
                 _downPressedFrame = Time.frameCount;

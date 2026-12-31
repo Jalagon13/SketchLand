@@ -43,6 +43,9 @@ namespace SketchLand
         protected override bool CollidesWithPlatforms => RootState?.CollidesWithPlatforms == true;
         protected override int? IgnoredPlatformRow => RootState?.IgnoredPlatformRow;
         protected override bool FollowsGround => RootState?.CanFollowGround == true;
+        internal Transform VisualRoot => _visuals;
+        internal ReturnHomeSequence Recall { get; private set; }
+        internal bool TransformingHome => Recall != null && Recall.Transforming;
         public Animator Animator => _animator;
         public float FacingDirection { get; private set; } = 1f;
 
@@ -86,6 +89,7 @@ namespace SketchLand
 
         private void Awake()
         {
+            Recall = GetComponent<ReturnHomeSequence>();
             Stats = new(_data);
             Health = GetComponent<CharacterHealth>();
             DamageReceiver = GetComponent<DamageReceiver>();
@@ -159,6 +163,7 @@ namespace SketchLand
         public override void FixedTick(float fixedDeltaTime)
         {
             var world = WorldManager.Instance;
+            if (TransformingHome) return;
             SampleLiquid(world);
             if (world == null || !world.IsWorldReady) return;
             if (IsServer && IsSpawned && Liquid != null && Liquid.ContactDamage > 0 &&
@@ -232,6 +237,14 @@ namespace SketchLand
                     _knockbackVelocity.y = _steeringVelocity.y = Velocity.y;
                 _knockbackTimer = Mathf.Max(0f, _knockbackTimer - fixedDeltaTime);
             }
+        }
+
+        internal void ResetTeleportMotion()
+        {
+            Velocity = Vector2.zero;
+            DesiredDirection = Vector2.zero;
+            ClearKnockback();
+            ResetFallTracking();
         }
 
         public void ResetFallTracking() => _fallDamage = null;

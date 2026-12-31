@@ -472,6 +472,7 @@ GameObject:
   - component: {fileID: 2647794042453162609}
   - component: {fileID: 1783211398265835475}
   - component: {fileID: 7568948881477771922}
+  - component: {fileID: 7568948881477771923}
   m_Layer: 3
   m_Name: Player_Prefab
   m_TagString: Player
@@ -496,6 +497,48 @@ Transform:
   - {fileID: 3574702818047772630}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7568948881477771923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2708704097900981217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1f8e4e6d20b8413baffce82959d4a8d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _totalDuration: 2
+  _processingPercent: 70
+  _compressionPercent: 15
+  _expansionPercent: 15
+  _barWidth: 84
+  _barHeight: 12
+  _verticalOffset: 9
+  _segmentCount: 13
+  _segmentSpacing: 1
+  _hourglassSize: 1.5
+  _hourglassSpacing: 6
+  _hourglassCyclesPerSecond: 1.5
+  _interruptOnDamage: 1
+  _interruptOnMovement: 1
+  _returnHomeAudio:
+    _enabled: 1
+    _volume: 1
+    _tick:
+      clip: {fileID: 8300000, guid: 219cbd79be794ba5ac0ce3422aec42c7, type: 3}
+      volume: 0.26
+    _compress:
+      clip: {fileID: 8300000, guid: 418a294f8184461586ed56740f7a9812, type: 3}
+      volume: 0.4
+      pitch: 1
+    _expand:
+      clip: {fileID: 8300000, guid: 3fdcc58f7f2c47aeaa8806bac2ae448c, type: 3}
+      volume: 0.39
+      pitch: 1
+    _tickStartPitch: 0.8
+    _tickEndPitch: 1.4
 --- !u!114 &7356393502635589802
 MonoBehaviour:
   m_ObjectHideFlags: 0
