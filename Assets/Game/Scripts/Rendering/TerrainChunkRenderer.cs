@@ -36,6 +36,7 @@ namespace SketchLand
         private sealed class Layer
         {
             public TileLayer Grid;
+            public Chunk Falling;
             public ChunkGrid Layout;
             public GameObject Root;
             public SortingGroup Sorting;
@@ -179,6 +180,28 @@ namespace SketchLand
                     break;
             }
             _buildTimer.Stop();
+            RenderFallingTiles(world.FallingTiles.Active);
+        }
+
+        // All visible moving tiles share one foreground mesh pair, separate from the static chunks.
+        private void RenderFallingTiles(IReadOnlyList<FallingTileSystem.FallingTile> blocks)
+        {
+            if (blocks.Count == 0)
+            {
+                if (_foreground.Falling != null) _foreground.Falling.Root.SetActive(false);
+                return;
+            }
+
+            if (_foreground.Falling == null)
+            {
+                _foreground.Falling = CreateChunk(_foreground, "Falling", Vector2Int.zero);
+                ConfigureChunk(_foreground.Falling, _foregroundSettings, Vector2Int.zero);
+            }
+
+            Chunk batch = _foreground.Falling;
+            _builder.BuildFallingTiles(blocks, PlayerCamera.Instance.CurrentVisibleTileBounds,
+                batch.Mesh, batch.InkMesh, batch.Renderer, GetSolidMaterial);
+            batch.Root.SetActive(batch.Mesh.vertexCount > 0);
         }
 
         private void BindLayer(ref Layer layer, TileLayer grid, ChunkGrid layout)
@@ -332,9 +355,20 @@ namespace SketchLand
             int startY = parent.y + key.y % SectionsPerAxis * SectionSize;
             var region = new RectInt(startX, startY, Mathf.Min(SectionSize, parent.xMax - startX),
                 Mathf.Min(SectionSize, parent.yMax - startY));
+            ConfigureChunk(chunk, settings, region.position);
+            chunk.Renderer.sharedMaterials = _builder.Build(layer.Grid, region, chunk.Mesh, chunk.InkMesh,
+                layer == _foreground ? GetSolidMaterial : GetFillMaterial, layer == _background);
+            chunk.Renderer.enabled = chunk.Mesh.subMeshCount > 0;
+            chunk.InkRenderer.enabled = chunk.InkMesh.vertexCount > 0;
+            chunk.Dirty = false;
+            chunk.Root.SetActive(true);
+        }
+
+        private void ConfigureChunk(Chunk chunk, LayerSettings settings, Vector2Int origin)
+        {
             chunk.Root.layer = settings.GameObjectLayer;
             chunk.InkRenderer.gameObject.layer = settings.GameObjectLayer;
-            chunk.Root.transform.position = new Vector3(startX, startY, settings.Z);
+            chunk.Root.transform.position = new Vector3(origin.x, origin.y, settings.Z);
             int sortingLayerId = SortingLayer.NameToID(settings.SortingLayerName);
             chunk.Renderer.sortingLayerID = sortingLayerId;
             chunk.Renderer.sortingOrder = 0;
@@ -342,15 +376,9 @@ namespace SketchLand
             chunk.InkRenderer.sortingOrder = 1;
             _properties.Clear();
             _properties.SetColor("_LayerTint", settings.Tint);
-            _properties.SetFloat("_TerrainSurface", layer == _background ? 0f : 1f);
+            _properties.SetFloat("_TerrainSurface", settings == _backgroundSettings ? 0f : 1f);
             chunk.Renderer.SetPropertyBlock(_properties);
             chunk.InkRenderer.SetPropertyBlock(_properties);
-            chunk.Renderer.sharedMaterials = _builder.Build(layer.Grid, region, chunk.Mesh, chunk.InkMesh,
-                layer == _foreground ? GetSolidMaterial : GetFillMaterial, layer == _background);
-            chunk.Renderer.enabled = chunk.Mesh.subMeshCount > 0;
-            chunk.InkRenderer.enabled = chunk.InkMesh.vertexCount > 0;
-            chunk.Dirty = false;
-            chunk.Root.SetActive(true);
         }
 
         private Chunk CreateChunk(Layer layer, string layerName, Vector2Int key)
@@ -465,6 +493,7 @@ namespace SketchLand
             layer.Grid.OnTileDataChanged -= layer.Changed;
             layer.Grid.OnTileBreaking -= layer.Breaking;
 
+            if (layer.Falling != null) DestroyChunk(layer.Falling);
             foreach (Chunk chunk in layer.Chunks.Values)
                 DestroyChunk(chunk);
 

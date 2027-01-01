@@ -40,6 +40,7 @@ MonoBehaviour:
     _minAmount: 1
     _maxAmount: 1
     _dropChance: 1
+  AffectedByGravity: 1
   FillTexture: {fileID: 2800000, guid: d1530a9bd05444919d8ccc59a3e392b6, type: 3}
   FillTint: {r: 1, g: 1, b: 1, a: 1}
   TextureWorldSize: {x: 4, y: 4}

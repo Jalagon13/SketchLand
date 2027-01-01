@@ -18,6 +18,7 @@ namespace SketchLand
             float dt = Time.fixedDeltaTime;
             _entities.Tick(dt);
             world.RandomTicks.Tick(dt);
+            world.FallingTiles.Tick(dt);
         }
     }
 }

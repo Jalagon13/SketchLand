@@ -138,6 +138,9 @@ namespace SketchLand
             var targetGrid = world.Tiles.GetLayer(layer);
             if (!targetGrid.IsInBounds(tile.x, tile.y) || targetGrid.GetTileData(tile.x, tile.y).HasTile) return false;
 
+            if (layer == WorldManager.LayerType.Foreground && world.FallingTiles.Overlaps(tile, tileConfig.Size))
+                return false;
+
             // Make sure entity overlap check only works for solid foreground tiles
             if (layer == WorldManager.LayerType.Foreground && tileConfig.IsSolid && HasEntityOverlappingTileArea(tile, tileConfig.Size))
                 return false;

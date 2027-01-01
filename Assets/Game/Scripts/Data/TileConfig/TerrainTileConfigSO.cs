@@ -20,6 +20,10 @@ namespace SketchLand
                 && base.CanPlace(foreground, background, position, layer);
         }
 
+        [Header("Physics")]
+        [Tooltip("Single-cell foreground tiles fall when disturbed without support.")]
+        public bool AffectedByGravity;
+
         [Header("Lighting")]
         [Tooltip("Blocks natural daylight and applies normal terrain light loss. Disable for glass without changing collision.")]
         public bool BlocksLight = true;

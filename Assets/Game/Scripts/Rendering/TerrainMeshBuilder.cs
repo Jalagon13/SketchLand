@@ -91,23 +91,7 @@ namespace SketchLand
 
         public Material[] Build(TileLayer grid, RectInt region, Mesh mesh, Mesh inkMesh, Func<TerrainTileConfigSO, Material> getMaterial, bool background = false)
         {
-            _vertices.Clear();
-            _uvs.Clear();
-            _colors.Clear();
-
-            _materials.Clear();
-            foreach (List<int> triangles in _triangles)
-            {
-                triangles.Clear();
-                _trianglePool.Push(triangles);
-            }
-            _triangles.Clear();
-            _materialIndices.Clear();
-            _inkTriangles.Clear();
-            _inkFeather.Clear();
-            _featherTriangles = background ? _inkTriangles : _inkFeather;
-            _inkJoints.Clear();
-
+            BeginMesh(background);
             _origin = new Vector2(region.xMin, region.yMin);
 
             var layout = new TerrainRenderLayout(grid, background);
@@ -130,6 +114,55 @@ namespace SketchLand
                 }
             }
 
+            WriteMesh(mesh, inkMesh, background);
+            return _materials.ToArray();
+        }
+
+        internal void BuildFallingTiles(IReadOnlyList<FallingTileSystem.FallingTile> blocks, RectInt bounds,
+            Mesh mesh, Mesh inkMesh, MeshRenderer fill, Func<TerrainTileConfigSO, Material> getMaterial)
+        {
+            BeginMesh(false);
+            float alpha = (Time.time - Time.fixedTime) / Time.fixedDeltaTime;
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                var block = blocks[i];
+                int x = block.Source.x;
+                float y = Mathf.Lerp(block.PreviousY, block.Y, alpha);
+                if (x < bounds.xMin || x >= bounds.xMax || y + 1 < bounds.yMin || y >= bounds.yMax) continue;
+
+                // Build at the source for stable UVs and ink wobble, translating only the vertices.
+                var config = GetVisualConfig(block.Tile);
+                int index = GetMaterialIndex(getMaterial(config));
+                _origin = new Vector2(0, block.Source.y - y);
+                _inkJoints.Clear();
+                AddCell(default, x, block.Source.y, new TerrainSample(block.Tile, config), _triangles[index], getMaterial);
+            }
+            WriteMesh(mesh, inkMesh, false);
+            fill.SetSharedMaterials(_materials);
+        }
+
+        private void BeginMesh(bool background)
+        {
+            _vertices.Clear();
+            _uvs.Clear();
+            _colors.Clear();
+
+            _materials.Clear();
+            foreach (List<int> triangles in _triangles)
+            {
+                triangles.Clear();
+                _trianglePool.Push(triangles);
+            }
+            _triangles.Clear();
+            _materialIndices.Clear();
+            _inkTriangles.Clear();
+            _inkFeather.Clear();
+            _featherTriangles = background ? _inkTriangles : _inkFeather;
+            _inkJoints.Clear();
+        }
+
+        private void WriteMesh(Mesh mesh, Mesh inkMesh, bool background)
+        {
             mesh.Clear();
             mesh.indexFormat = IndexFormat.UInt32;
 
@@ -159,8 +192,6 @@ namespace SketchLand
                 if (!background) inkMesh.SetTriangles(_inkFeather, 1, false);
                 inkMesh.RecalculateBounds();
             }
-
-            return _materials.ToArray();
         }
 
         internal void BuildBackgroundTile(TileLayer grid, Vector2Int position, Mesh mesh)

@@ -57,6 +57,7 @@ namespace SketchLand
 
         public TileData Sample(int x, int y)
         {
+            if (_grid == null) return TileData.Air; // Isolated falling tiles have no neighbours.
             if (!_background) return _grid.GetTileData(x, y);
 
             return TryGetSource(x, y, out Vector2Int source)

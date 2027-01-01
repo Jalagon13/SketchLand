@@ -24,6 +24,8 @@ namespace SketchLand
 
         [Header("World Simulation")]
         [SerializeField] private RandomTickSettings _randomTickSettings = new();
+        [SerializeField] private FallingTileSettings _fallingTileSettings = new();
+        public FallingTileSystem FallingTiles { get; private set; }
         public ChunkGrid Chunks { get; private set; }
         public RandomTickSystem RandomTicks { get; private set; }
 
@@ -64,6 +66,7 @@ namespace SketchLand
         
         private void OnDestroy() 
         {
+            FallingTiles?.Dispose();
             Liquids?.Dispose();
             _tileSupport?.Dispose();
         }
@@ -91,6 +94,7 @@ namespace SketchLand
             SeaLevel = context.RoughSurfaceHeight;
             Zones = Array.AsReadOnly((WorldZone[])context.Zones.Clone());
 
+            FallingTiles?.Dispose();
             Liquids?.Dispose();
             _tileSupport?.Dispose();
 
@@ -103,6 +107,7 @@ namespace SketchLand
 
             _tileSupport = new TileSupportTracker(Tiles.Foreground, Tiles.Background);
             RandomTicks = new RandomTickSystem(Tiles, _randomTickSettings, Seed);
+            FallingTiles = new FallingTileSystem(Tiles.Foreground, _fallingTileSettings);
             Chests.Reset();
 
             foreach (var background in _surfaceBackgrounds)
