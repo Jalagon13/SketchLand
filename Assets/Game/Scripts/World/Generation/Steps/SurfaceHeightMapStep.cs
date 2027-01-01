@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace SketchLand
@@ -29,7 +30,7 @@ namespace SketchLand
         private enum Formation { Hill, Plateau, Cliff, Outcrop, Clearing, Mountain }
 
         [Header("Base Surface")]
-        [SerializeField, Min(0f)] private float _amplitude = 20f;
+        [SerializeField, MinValue(0f)] private float _amplitude = 20f;
         [SerializeField, Min(0f)] private float _frequency = 0.01f;
 
         [Header("Forest Formations")]
@@ -44,15 +45,13 @@ namespace SketchLand
         [SerializeField] private FormationSettings _clearings = new FormationSettings(2f, 24, 44, 8f, 14f);
         [SerializeField] private FormationSettings _mountains = new FormationSettings(1.5f, 46, 72, 11f, 20f);
 
-        [Header("Surface Ledges")]
-        [SerializeField, Range(0f, 1f), Tooltip("Chance for an eligible stretch of rolling hill to get a ledge.")]
-        private float _hillLedgeChance = 0.92f;
-        [SerializeField, Range(0f, 1f), Tooltip("Chance for an eligible stretch of plateau bank, outcrop, or mountain flank to get a ledge.")]
-        private float _ledgeChance = 0.73f;
-        [SerializeField, Tooltip("Minimum and maximum ledge height in tiles, within a range of 2 to 3.")]
-        private Vector2Int _ledgeHeight = new Vector2Int(2, 3);
-        [SerializeField, Min(0), Tooltip("Minimum horizontal distance in tiles between added ledges.")]
-        private int _minimumLedgeSpacing = 18;
+        [Header("Surface Roughness")]
+        [SerializeField, Min(0f), Tooltip("Strength of local height changes in tiles. Zero disables detail noise.")]
+        private float _roughnessAmplitude = 3f;
+        [SerializeField, Min(0f), Tooltip("Higher values produce shorter, sharper bumps. Zero disables detail noise.")]
+        private float _roughnessFrequency = 0.24f;
+        [SerializeField, Min(0f), Tooltip("How quickly smooth and rugged stretches alternate. Zero applies full strength everywhere outside spawn.")]
+        private float _roughnessVariationFrequency = 0.012f;
 
         public override IEnumerator Execute(WorldGenContext ctx)
         {
@@ -60,7 +59,6 @@ namespace SketchLand
             float offsetX = (float)ctx.Random.NextDouble() * 10000f;
             float offsetY = (float)ctx.Random.NextDouble() * 10000f;
             var random = new System.Random(ctx.Seed ^ 0x5F07E57);
-            var ledgeRandom = new System.Random(ctx.Seed ^ 0x12ED6E5);
             FormationSettings[] settings = { _rollingHills, _plateaus, _cliffs, _outcrops, _clearings, _mountains };
 
             float BaseHeight(int x) =>
@@ -73,7 +71,6 @@ namespace SketchLand
             int formationStart = 0;
             int formationEnd = 0;
             int nextFormation = 0;
-            int earliestLedge = 1;
             Formation formation = Formation.Hill;
             float anchorHeight = 0f;
             float relief = 0f;
@@ -116,6 +113,18 @@ namespace SketchLand
                 }
 
                 float height = BaseHeight(x);
+                int spawnDistance = Mathf.Max(spawnStart - x, x - spawnEnd + 1);
+                // Apply detail before shaping so clearings and plateau tops can still level it out.
+                if (spawnDistance > 0 && _roughnessAmplitude > 0f && _roughnessFrequency > 0f)
+                {
+                    float variation = _roughnessVariationFrequency > 0f
+                        ? Mathf.PerlinNoise(offsetX + x * _roughnessVariationFrequency, offsetY + 71f)
+                        : 1f;
+                    float strength = Ramp(variation, 0.25f, 0.75f) * Ramp(spawnDistance, 0f, 8f);
+                    float detail = Mathf.PerlinNoise(offsetX + x * _roughnessFrequency, offsetY + 37f);
+                    height += (detail * 2f - 1f) * _roughnessAmplitude * strength;
+                }
+
                 bool steepFace = false;
                 if (x < formationEnd)
                 {
@@ -132,90 +141,16 @@ namespace SketchLand
                 }
 
                 int surfaceHeight = Mathf.Clamp(Mathf.RoundToInt(height), 0, ctx.Height - 1);
-                // The 1.5-tile jump clears integer rises of one tile in either direction.
                 if (x > 0 && !steepFace)
-                    surfaceHeight = Mathf.Clamp(surfaceHeight, previousHeight - 1, previousHeight + 1);
+                {
+                    int maxStep = spawnDistance <= 0 ? 1 : 3;
+                    surfaceHeight = Mathf.Clamp(surfaceHeight, previousHeight - maxStep, previousHeight + maxStep);
+                }
 
                 ctx.SurfaceHeightMap[x] = surfaceHeight;
                 previousHeight = surfaceHeight;
-                if (x + 1 == formationEnd && formation != Formation.Cliff && formation != Formation.Clearing)
-                {
-                    float chance = formation == Formation.Hill ? _hillLedgeChance : _ledgeChance;
-                    earliestLedge = AddFormationLedges(ctx.SurfaceHeightMap, formationStart, x, earliestLedge, chance, ledgeRandom);
-                }
-
                 if ((x + 1) % columnsPerFrame == 0) yield return null;
             }
-        }
-
-        private int AddFormationLedges(int[] surface, int firstColumn, int lastColumn, int earliestEdge, float chance, System.Random random)
-        {
-            if (chance <= 0f) return earliestEdge;
-
-            const int columnsPerSection = 15;
-            int span = lastColumn - firstColumn;
-            int sections = Mathf.Max(1, Mathf.RoundToInt(span / (float)columnsPerSection));
-            int minHeight = Mathf.Clamp(_ledgeHeight.x, 2, 3);
-            int maxHeight = Mathf.Clamp(_ledgeHeight.y, minHeight, 3);
-            int spacing = Mathf.Max(0, _minimumLedgeSpacing);
-            for (int section = 0; section < sections; section++)
-            {
-                if (random.NextDouble() >= chance) continue;
-
-                // Split long formations into stretches that can each contribute a ledge.
-                int start = firstColumn + (int)((long)span * section / sections);
-                int end = firstColumn + (int)((long)span * (section + 1) / sections);
-                for (int rise = random.Next(minHeight, maxHeight + 1); rise >= minHeight; rise--)
-                {
-                    int edge = AddLedge(surface, start, end, earliestEdge, rise, random);
-                    if (edge < 0) continue;
-                    earliestEdge = (int)Math.Min((long)edge + spacing, surface.Length);
-                    break;
-                }
-            }
-
-            return earliestEdge;
-        }
-
-        private static int AddLedge(int[] surface, int firstColumn, int lastColumn, int earliestEdge, int rise, System.Random random)
-        {
-            int candidates = 0;
-            int chosenStart = 0;
-            int chosenEnd = 0;
-            for (int start = firstColumn; start <= lastColumn - rise; start++)
-            {
-                // Keep the edit local to a short stretch of one slope.
-                int limit = start + Mathf.Min(rise + 4, lastColumn - start);
-                int direction = 0;
-                for (int end = start + 1; end <= limit; end++)
-                {
-                    int step = surface[end] - surface[end - 1];
-                    if (step == 0) continue;
-                    if (Mathf.Abs(step) > 1 || (direction != 0 && step != direction)) break;
-                    direction = step;
-                    if ((surface[end] - surface[start]) * direction < rise) continue;
-
-                    if (end >= earliestEdge)
-                    {
-                        candidates++;
-                        if (random.Next(candidates) == 0)
-                        {
-                            chosenStart = start;
-                            chosenEnd = end;
-                        }
-                    }
-                    break;
-                }
-            }
-
-            if (candidates == 0) return -1;
-
-            int midpoint = chosenStart + (chosenEnd - chosenStart + 1) / 2;
-            int edge = Mathf.Clamp(midpoint + random.Next(-1, 2), Mathf.Max(chosenStart + 1, earliestEdge), chosenEnd);
-            // Concentrate the existing rise at one face, keeping the original heights at both ends.
-            for (int x = chosenStart + 1; x < chosenEnd; x++)
-                surface[x] = x < edge ? surface[chosenStart] : surface[chosenEnd];
-            return edge;
         }
 
         private static int SelectFormation(FormationSettings[] settings, int availableWidth, System.Random random)
