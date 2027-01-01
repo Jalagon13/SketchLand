@@ -200,7 +200,7 @@ MonoBehaviour:
         _cheeseCaveRuggedness: 0.65
         _surfaceCover: 6
         _surfaceTaperDepth: 24
-        _surfaceEntranceSpacing: 240
+        _surfaceEntranceSpacing: 185
         _surfaceEntranceMaxDepth: 14
     - rid: 5575534644221706716
       type: {class: ForestLakeGenStep, ns: SketchLand, asm: Assembly-CSharp}

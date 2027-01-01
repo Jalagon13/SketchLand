@@ -46,7 +46,7 @@ namespace SketchLand
         [SerializeField] private FormationSettings _mountains = new FormationSettings(1.5f, 46, 72, 11f, 20f);
 
         [Header("Surface Roughness")]
-        [SerializeField, Min(0f), Tooltip("Strength of local height changes in tiles. Zero disables detail noise.")]
+        [SerializeField, MinValue(0f), Tooltip("Strength of local height changes in tiles. Zero disables detail noise.")]
         private float _roughnessAmplitude = 3f;
         [SerializeField, Min(0f), Tooltip("Higher values produce shorter, sharper bumps. Zero disables detail noise.")]
         private float _roughnessFrequency = 0.24f;

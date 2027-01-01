@@ -61,7 +61,7 @@ namespace SketchLand
         [SerializeField, MinValue(0), Tooltip("Depth in tiles below Surface Cover over which tunnel width tapers toward the surface. Zero keeps the full width.")]
         private int _surfaceTaperDepth = 24;
         [SerializeField, MinValue(1), Tooltip("Approximate spacing between cave entrances. Each section of the surface can get one entrance if a cave is close enough.")]
-        private int _surfaceEntranceSpacing = 240;
+        private int _surfaceEntranceSpacing = 185;
         [SerializeField, MinValue(0), Tooltip("Maximum depth in tiles at which an existing cave can connect to the surface. Zero disables cave entrances.")]
         private int _surfaceEntranceMaxDepth = 14;
 
