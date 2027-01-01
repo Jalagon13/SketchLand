@@ -858,10 +858,11 @@ MonoBehaviour:
   - Name: Metals
     Recipes:
     - {fileID: 11400000, guid: a3da21753e3e944cf9f0b5aa397d1558, type: 2}
-    - {fileID: 11400000, guid: aed5f6d940e4d476b823aca362a39ae6, type: 2}
-  - Name: Base
+  - Name: Glass
     Recipes:
-    - {fileID: 11400000, guid: 9db2f3b32a9ec45c395e98ce94eb0fee, type: 2}
+    - {fileID: 11400000, guid: 8c99171d723144cca05befb19028037a, type: 2}
+    - {fileID: 11400000, guid: de58fa6e415746bfb347028de87232aa, type: 2}
+    - {fileID: 11400000, guid: 70361fbfc21a44fab4617286bffba948, type: 2}
   _scroll: {fileID: 7951223736276346950}
   _sectionTemplate: {fileID: 6532635248569789957}
   _slotPrefab: {fileID: 203550622481330260, guid: 4140ee1e947a348499a044fd69cdf944, type: 3}

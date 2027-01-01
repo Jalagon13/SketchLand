@@ -23,10 +23,11 @@ MonoBehaviour:
   <BaseTurnSharpness>k__BackingField: 5
   <CanBeKnockedBacked>k__BackingField: 1
   <CanDie>k__BackingField: 1
+  <TakesLavaDamage>k__BackingField: 1
   <CanDamagePlayerOnTouch>k__BackingField: 0
   <CharacterPrefab>k__BackingField: {fileID: 8662781094467313024, guid: eac220169c14c45e7b63328f78877bb6, type: 3}
   <CanTakeFallDamage>k__BackingField: 1
-  <FallDamageThreshold>k__BackingField: 7
+  <FallDamageThreshold>k__BackingField: 16
   <DamagePerExtraTile>k__BackingField: 1
   <SpawnCost>k__BackingField: 1.5
   EnableNaturalSpawning: 1

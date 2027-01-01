@@ -2690,7 +2690,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0bdfe8ef5f2544cab89c88612d1f95ba, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SketchLand.SimulationManager
 --- !u!1 &656673140
 GameObject:
@@ -4067,6 +4067,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 47209dede5c045ee87fdfad34d9afd92, type: 2}
   - {fileID: 11400000, guid: c7a229afd6b04c239ab1eebebe4bb411, type: 2}
   - {fileID: 11400000, guid: 65a319fd757640d68eeb0ccb13d7cd5c, type: 2}
+  - {fileID: 11400000, guid: d9d29e88e37240c8b76f8014b06a1c0d, type: 2}
+  - {fileID: 11400000, guid: b9a61ff8b51442778477f83806d3fdd8, type: 2}
   _itemDatabase:
   - {fileID: 11400000, guid: a8ba4590c8abf433dbe1aa7470e8b094, type: 2}
   - {fileID: 11400000, guid: b424afe4dee6641ca97d9b23d029ab30, type: 2}
@@ -4128,6 +4130,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a32a0bd6b80e46c0ad022bae89da418e, type: 2}
   - {fileID: 11400000, guid: ca0824616c8f4a98960950eae8d762e8, type: 2}
   - {fileID: 11400000, guid: 862a84e844deb435c95bb31be89a06dd, type: 2}
+  - {fileID: 11400000, guid: 6bb7cdb452764da5a9f08c8c8b25d5a4, type: 2}
+  - {fileID: 11400000, guid: 5c37a1139c764e4a8f1b9feb3fb2c651, type: 2}
+  - {fileID: 11400000, guid: 4b447c3810684b89a61da2d1e1a0eec6, type: 2}
   _characters:
   - {fileID: 11400000, guid: 76fcdb0a11cdc4208923ac60fc98c916, type: 2}
   - {fileID: 11400000, guid: ba552acffae6b427b9ceaea56ab211f0, type: 2}
@@ -5097,8 +5102,6 @@ MonoBehaviour:
     _amount: 1
   - _ingredient: {fileID: 11400000, guid: 2e6df84076b2b454a9e50fd441cb468c, type: 2}
     _amount: 1
-  - _ingredient: {fileID: 11400000, guid: 6f393675a7658455ca34e97ac758ccee, type: 2}
-    _amount: 10
 --- !u!114 &1178486984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5223,8 +5226,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9514f68f716143d2b61c057742c2b973, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _font: {fileID: 0}
   _fontSize: 13
   _width: 158

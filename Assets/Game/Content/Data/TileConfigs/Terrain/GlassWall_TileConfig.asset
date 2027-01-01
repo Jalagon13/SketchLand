@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2b0488c44e6342c98721959b16e8839, type: 3}
+  m_Name: GlassWall_TileConfig
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.TerrainTileConfigSO
+  <RequiredHarvestType>k__BackingField: 1
+  <RequiredMiningTier>k__BackingField: 0
+  <TileHardness>k__BackingField: 1.5
+  <LightLevel>k__BackingField: 0
+  <Indestructible>k__BackingField: 0
+  <IsSolid>k__BackingField: 1
+  <Size>k__BackingField: {x: 1, y: 1}
+  mapColor: {r: 0.58, g: 0.84, b: 0.94, a: 1}
+  <TileHitSFX>k__BackingField:
+    Guid:
+      Data1: 385692146
+      Data2: 1168839885
+      Data3: -1768191065
+      Data4: -302468917
+    Path: event:/World/StoneHitSFX
+  <TileDestroyedSFX>k__BackingField:
+    Guid:
+      Data1: 367165706
+      Data2: 1225033850
+      Data3: 743236771
+      Data4: 1138547050
+    Path: event:/World/StoneDestroySFX
+  <InteractBehavior>k__BackingField:
+    rid: -2
+  LootDrops:
+  - _item: {fileID: 11400000, guid: 4b447c3810684b89a61da2d1e1a0eec6, type: 2}
+    _minAmount: 1
+    _maxAmount: 1
+    _dropChance: 1
+  <Placement>k__BackingField: 2
+  BlocksLight: 0
+  FillTexture: {fileID: 2800000, guid: 7bff3e8bd79ad4dd18f19808a846d58e, type: 3}
+  FillTint: {r: 1, g: 1, b: 1, a: 1}
+  TextureWorldSize: {x: 3, y: 3}
+  TextureOffset: {x: 0, y: 0}
+  OutlineColor: {r: 0.12, g: 0.29, b: 0.39, a: 0.78}
+  OutlineWidth: 0.045
+  OutlineWobble: 0.0051
+  OutlineWavelength: 1.99
+  CornerSoftness: 0
+  DiagonalJoinPriority: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }

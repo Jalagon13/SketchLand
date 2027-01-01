@@ -115,6 +115,9 @@ namespace SketchLand
             if (Instance == this) Instance = null;
         }
 
+        private static bool BlocksLight(TileData tile) =>
+            tile.HasTile && tile.TileConfig is not TerrainTileConfigSO { BlocksLight: false };
+
         private int GetDaylightLevel(WorldClock clock)
         {
             return Mathf.RoundToInt(255f * Mathf.Lerp(_nightBrightness, _dayBrightness, clock.Daylight01));
@@ -238,7 +241,7 @@ namespace SketchLand
                     // Submerged cells receive propagated daylight, never fresh sky light.
                     if ((_liquidAttenuation <= 0 || _liquids.Amount(worldPosX, worldPosY) == 0) &&
                         world.GetZoneAtY(worldPosY).AllowsNaturalDaylight &&
-                        (!fgTd.HasTile || !fgTd.IsSolid) && !bgTd.HasTile)
+                        (!fgTd.IsSolid || !BlocksLight(fgTd)) && !BlocksLight(bgTd))
                         sourceStrength = Mathf.Max(sourceStrength, daylight);
 
                     var liquid = _liquids.DefinitionAt(worldPosX, worldPosY);
@@ -322,9 +325,9 @@ namespace SketchLand
                 {
                     var tile = world.Tiles.GetForeground(_lmBounds.xMin + x / _lightCellsPerTile,
                         _lmBounds.yMin + y / _lightCellsPerTile);
-                    // Collision solidity controls light transport, not rendering style.
-                    // Closed doors still obstruct light but are lit as sprite objects.
-                    bool terrainSurface = tile.HasTile && tile.IsSolid && tile.TileConfig is TerrainTileConfigSO;
+                    // Clear terrain uses propagated light instead of the darker opaque surface pass.
+                    bool terrainSurface = tile.HasTile && tile.IsSolid &&
+                        tile.TileConfig is TerrainTileConfigSO { BlocksLight: true };
                     _foregroundMask[x, y] = terrainSurface;
                     _foregroundLightGrid[x, y] = terrainSurface ? _lightGrid[x, y] : 0f;
                 }
@@ -405,14 +408,14 @@ namespace SketchLand
 
                     var foreground = world.Tiles.GetForeground(worldX, worldY);
                     float attenuation = _backgroundOnlyAttenuation;
-                    if (foreground.HasTile && foreground.IsSolid)
+                    if (foreground.IsSolid && BlocksLight(foreground))
                         attenuation = _solidForegroundAttenuation;
                     else if (_liquidAttenuation > 0)
                     {
                         float fill = _liquids.Fill(worldX, worldY);
                         if (fill > 0)
                         {
-                            float dryLoss = world.Tiles.GetBackground(worldX, worldY).HasTile
+                            float dryLoss = BlocksLight(world.Tiles.GetBackground(worldX, worldY))
                                 ? _backgroundOnlyAttenuation : 0f;
                             attenuation = Mathf.Lerp(dryLoss, _liquidAttenuation, fill);
                         }

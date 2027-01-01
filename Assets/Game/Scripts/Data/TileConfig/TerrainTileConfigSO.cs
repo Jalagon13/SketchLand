@@ -20,6 +20,10 @@ namespace SketchLand
                 && base.CanPlace(foreground, background, position, layer);
         }
 
+        [Header("Lighting")]
+        [Tooltip("Blocks natural daylight and applies normal terrain light loss. Disable for glass without changing collision.")]
+        public bool BlocksLight = true;
+
         [Header("Terrain Fill")]
         public Texture2D FillTexture;
         public Color FillTint = Color.white;
