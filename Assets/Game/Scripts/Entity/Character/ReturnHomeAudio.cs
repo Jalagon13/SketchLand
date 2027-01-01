@@ -7,27 +7,17 @@ namespace SketchLand
     [Serializable]
     internal sealed class ReturnHomeAudio
     {
-        [Serializable]
-        private class Sound
-        {
-            public AudioClip clip;
-            [Range(0, 1)] public float volume = 1;
-        }
-
-        [Serializable]
-        private sealed class Cue : Sound
-        {
-            [Range(.25f, 2)] public float pitch = 1;
-        }
-
         [SerializeField] private bool _enabled = true;
         [SerializeField, Range(0, 2)] private float _volume = 1;
-        [SerializeField] private Sound _tick = new();
-        [SerializeField] private Cue _compress = new();
-        [SerializeField] private Cue _expand = new();
+        [SerializeField] private AudioClip _tick;
+        [SerializeField, Range(0, 1)] private float _tickVolume = .26f;
         [SerializeField, Range(.25f, 2)] private float _tickStartPitch = .8f;
         [SerializeField, Range(.25f, 2)] private float _tickEndPitch = 1.4f;
         [SerializeField] private AnimationCurve _tickPitchCurve = AnimationCurve.Linear(0, 0, 1, 1);
+
+        [SerializeField] private AudioClip _pop;
+        [SerializeField, Range(0, 1)] private float _popVolume = .34f;
+        [SerializeField, Range(.5f, 2)] private float _popPitch = 1.55f;
 
         private readonly List<FMOD.Channel> _voices = new();
         private int _ticksPlayed;
@@ -41,28 +31,24 @@ namespace SketchLand
             {
                 float position = count > 1 ? (float)_ticksPlayed / (count - 1) : 0;
                 _ticksPlayed++;
-                Play(_tick, Mathf.Lerp(_tickStartPitch, _tickEndPitch, _tickPitchCurve.Evaluate(position)));
+                Play(_tick, _tickVolume, Mathf.Lerp(_tickStartPitch, _tickEndPitch, _tickPitchCurve.Evaluate(position)));
             }
         }
 
-        internal void Compress(float duration) => Sweep(_compress, duration);
-        internal void Expand(float duration) => Sweep(_expand, duration);
-
-        private void Sweep(Cue cue, float duration)
+        internal void Expand()
         {
-            StopVoices();
-            if (cue.clip != null && duration > 0)
-                Play(cue, cue.pitch * cue.clip.length / duration);
+            Stop();
+            Play(_pop, _popVolume, _popPitch);
         }
 
-        private void Play(Sound sound, float pitch)
+        private void Play(AudioClip clip, float volume, float pitch)
         {
-            if (!_enabled || sound.clip == null || AudioManager.Instance == null) return;
-            var voice = AudioManager.Instance.PlayInterfaceClip(sound.clip, sound.volume * _volume, pitch);
+            if (!_enabled || clip == null || AudioManager.Instance == null) return;
+            var voice = AudioManager.Instance.PlayInterfaceClip(clip, volume * _volume, pitch);
             if (voice.hasHandle()) _voices.Add(voice);
         }
 
-        internal void StopVoices()
+        internal void Stop()
         {
             foreach (var voice in _voices) voice.stop();
             _voices.Clear();

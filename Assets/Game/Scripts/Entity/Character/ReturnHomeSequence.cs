@@ -10,7 +10,7 @@ namespace SketchLand
     public sealed class ReturnHomeSequence : NetworkBehaviour
     {
         [Header("Timing (percentages are normalized to the total)")]
-        [SerializeField, Min(.1f)] private float _totalDuration = 2;
+        [SerializeField, Min(.1f)] private float _totalDuration = 3;
         [SerializeField, Range(1, 100)] private float _processingPercent = 70;
         [SerializeField, Range(1, 100)] private float _compressionPercent = 15;
         [SerializeField, Range(1, 100)] private float _expansionPercent = 15;
@@ -146,7 +146,7 @@ namespace SketchLand
             if (t < _processEnd) return;
             if (t < _teleportAt && !_teleported)
             {
-                if (!_scaled && Local == this) _returnHomeAudio.Compress(_teleportAt - t);
+                if (!_scaled && Local == this) _returnHomeAudio.Stop();
                 Scale(1 - Mathf.Clamp01(_compression.Evaluate(Mathf.InverseLerp(_processEnd, _teleportAt, t))));
             }
             else if (!_teleported)
@@ -157,7 +157,7 @@ namespace SketchLand
                     _teleported = true;
                     Player.Instance.ReturnHome();
                     PlayerCamera.Instance.SnapToPlayer();
-                    _returnHomeAudio.Expand(_duration - t);
+                    _returnHomeAudio.Expand();
                 }
             }
             else if (t > _teleportAt)
@@ -199,7 +199,7 @@ namespace SketchLand
             _scaled = false;
             if (Local != this) return;
             Local = null;
-            _returnHomeAudio.StopVoices();
+            _returnHomeAudio.Stop();
             PlayerContextMenu.Instance?.EndReturnHome();
         }
 
