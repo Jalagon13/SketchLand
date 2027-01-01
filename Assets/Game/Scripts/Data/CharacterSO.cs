@@ -38,6 +38,9 @@ namespace SketchLand
         [field: Tooltip("Amount this NPC contributes to local and global population limits. Supports fractions, e.g. 0.5 for small creatures or 3 for large monsters.")]
         [field: SerializeField, MinValue(0.01f)] public float SpawnCost { get; private set; } = 1f;
         public bool EnableNaturalSpawning;
+        [ShowIf(nameof(EnableNaturalSpawning)), Range(0f, 1f)]
+        [Tooltip("Chance to spawn after natural selection. A failed roll skips this spawn attempt.")]
+        public float NaturalSpawnChance = 1f;
         [ShowIf(nameof(EnableNaturalSpawning)), ListDrawerSettings(ListElementLabelName = nameof(CharacterSpawnRule.Name))]
         public List<CharacterSpawnRule> SpawnRules = new();
 

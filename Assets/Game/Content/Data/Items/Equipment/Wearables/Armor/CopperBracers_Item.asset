@@ -37,5 +37,5 @@ MonoBehaviour:
       <SortingOrder>k__BackingField: -1
       <Channel>k__BackingField: 0
   <ArmorPieceType>k__BackingField: 3
-  <Defense>k__BackingField: 4
+  <Defense>k__BackingField: 2
   _secondaryStats: []

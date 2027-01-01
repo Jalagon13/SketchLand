@@ -31,6 +31,7 @@ MonoBehaviour:
   <DamagePerExtraTile>k__BackingField: 1
   <SpawnCost>k__BackingField: 1.5
   EnableNaturalSpawning: 1
+  NaturalSpawnChance: 0.5
   SpawnRules:
   - Name: Forest Daytime
     Enabled: 1
@@ -70,9 +71,9 @@ MonoBehaviour:
     - rid: 2417915780188864655
       type: {class: RabbitRootStateAI, ns: SketchLand, asm: Assembly-CSharp}
       data:
-        _minIdleTime: 1
-        _maxIdleTime: 4
-        _maxHopsPerRun: 3
+        _minIdleTime: 1.3
+        _maxIdleTime: 5.2
+        _maxHopsPerRun: 2
         _turnChance: 0.15
         _pauseBetweenHops: 0.12
         _minJumpSpeed: 8

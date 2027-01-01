@@ -149,7 +149,13 @@ namespace SketchLand
             if (!_hasInitialSpawn || Character == null || !Character.IsOwner ||
                 Character.Health.CurrentLifeState.Value == LifeState.Dead) return;
 
-            Teleport(new Vector3(RespawnPoint.x, RespawnPoint.y, Character.transform.position.z));
+            // Leave room for a short drop unless a low ceiling blocks it.
+            Vector2 destination = RespawnPoint;
+            Vector2 raised = RespawnPoint + Vector2.up;
+            if (WorldManager.Instance.IsSpawnAreaClear(raised, Character.ColliderSize))
+                destination = raised;
+
+            Teleport(new Vector3(destination.x, destination.y, Character.transform.position.z));
         }
 
         private void Teleport(Vector3 destination)

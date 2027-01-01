@@ -71,7 +71,6 @@ namespace SketchLand
             return isActiveAndEnabled && Time.timeScale > 0 && WorldManager.Instance != null &&
                 WorldManager.Instance.IsWorldReady && !input.IsGameplayInputBlocked &&
                 input.MoveInput == Vector2.zero && !input.JumpHold &&
-                InventoryInputManager.Instance?.IsInventoryOpen != true &&
                 character != null && character.IsSpawned && character.IsOwner &&
                 character.Health.CurrentLifeState.Value == LifeState.Alive;
         }

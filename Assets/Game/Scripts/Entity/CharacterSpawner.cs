@@ -68,8 +68,9 @@ namespace SketchLand
 
             float available = Mathf.Min(limit - used, manager.RemainingSpawnCost);
             if (available <= 0) return;
-            if (TrySelectSpawn(available, out var character, out var position))
-                manager.TrySpawnCharacter(this, character.CharacterPrefab, position, out _);
+            if (!TrySelectSpawn(available, out var character, out var position)) return;
+            if (character.NaturalSpawnChance < 1f && Random.value >= character.NaturalSpawnChance) return;
+            manager.TrySpawnCharacter(this, character.CharacterPrefab, position, out _);
         }
 
         private bool TrySelectSpawn(float available, out CharacterSO character, out Vector2 position)

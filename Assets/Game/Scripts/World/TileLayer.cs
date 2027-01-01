@@ -139,7 +139,7 @@ namespace SketchLand
             Vector2Int root = cell - new Vector2Int(tile.OffsetX, tile.OffsetY);
             TileBreakProgress.TryGetValue(root, out var previous);
             // Global mining time multiplier, in seconds at equal hardness and mining speed.
-            double breakSeconds = 1.8d * Mathf.Max(0.01f, config.TileHardness) / miningSpeed;
+            double breakSeconds = 2d * Mathf.Max(0.01f, config.TileHardness) / miningSpeed;
             double progress = previous.Progress + elapsedSeconds / breakSeconds;
             if (progress >= 1d)
             {

@@ -15,7 +15,7 @@ MonoBehaviour:
   <OutputItem>k__BackingField: {fileID: 11400000, guid: d9ac6ea8ede1543ebae768c9b2bb3491, type: 2}
   <OutputAmonut>k__BackingField: 1
   <Recipe>k__BackingField:
-  - _ingredient: {fileID: 11400000, guid: 5934598c0f4ae4fa3b56240e2c6645f3, type: 2}
-    _amount: 3
+  - _ingredient: {fileID: 11400000, guid: 8d66a3e045bd243edaf2a0a22cec58f5, type: 2}
+    _amount: 7
   - _ingredient: {fileID: 11400000, guid: 51a18c7f193f74c8fa7e9ff44f719f73, type: 2}
-    _amount: 2
+    _amount: 3
