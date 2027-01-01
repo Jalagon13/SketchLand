@@ -39,6 +39,7 @@ namespace SketchLand
         public bool MouseOverUI { get; private set; }
         public bool IsWorldReady { get; private set; } = false;
         public int Seed { get; private set; }
+        private int[] _surfaceHeights;
         public int SeaLevel { get; private set; }
         public IReadOnlyList<WorldZone> Zones { get; private set; } = Array.Empty<WorldZone>();
 
@@ -86,6 +87,7 @@ namespace SketchLand
         public void LoadGeneratedWorld(WorldGenContext context)
         {
             Seed = context.Seed;
+            _surfaceHeights = context.SurfaceHeightMap;
             SeaLevel = context.RoughSurfaceHeight;
             Zones = Array.AsReadOnly((WorldZone[])context.Zones.Clone());
 
@@ -122,29 +124,40 @@ namespace SketchLand
             if (!IsWorldReady || Tiles == null)
                 return false;
 
-            // SmallIslandsGenStep generates an island at this center column.
-            int centerX = Chunks.Width / 2;
-            Vector2 halfSize = colliderSize * 0.5f;
-
-            // Start at the top of the world and search down the center column.
-            for (int y = Chunks.Height - 1; y >= 0; y--)
+            // Expand from the midpoint. Use the seed only to break equal-distance ties.
+            int left = (Chunks.Width - 1) / 2;
+            int right = Chunks.Width / 2;
+            bool leftFirst = (Seed & 1) == 0;
+            for (; left >= 0; left--, right++)
             {
-                TileData ground = Tiles.GetForeground(centerX, y);
+                if (TrySurface(leftFirst ? left : right, out spawnPosition)) return true;
+                if (left != right && TrySurface(leftFirst ? right : left, out spawnPosition)) return true;
+            }
+            return false;
 
-                if (!ground.HasTile || !ground.IsSolid)
-                    continue;
+            bool TrySurface(int x, out Vector2 position)
+            {
+                position = default;
+                // A missing surface tile marks an opening. Never follow it down into a shaft.
+                int y = _surfaceHeights[x];
+                if (!Chunks.IsInBounds(x, y) || !Tiles.GetForeground(x, y).IsSolid) return false;
 
-                // Put the character's feet right on top of the solid tile.
-                Vector2 candidate = new(centerX + 0.5f, y + 1f + halfSize.y);
+                // Start at the exact feet row to avoid rounding into the ground.
+                int minX = Mathf.FloorToInt(x + 0.5f - colliderSize.x * 0.5f);
+                int maxX = Mathf.CeilToInt(x + 0.5f + colliderSize.x * 0.5f) - 1;
+                int top = y + Mathf.CeilToInt(colliderSize.y);
+                for (int column = minX; column <= maxX; column++)
+                {
+                    for (int row = y + 1; row <= top; row++)
+                    {
+                        if (!Chunks.IsInBounds(column, row) || Tiles.GetForeground(column, row).HasTile ||
+                            Liquids.Amount(column, row) > 0) return false;
+                    }
+                }
 
-                if (!IsSpawnAreaClear(candidate, colliderSize))
-                    continue;
-
-                spawnPosition = candidate;
+                position = new Vector2(x + 0.5f, y + 1f + colliderSize.y * 0.5f);
                 return true;
             }
-
-            return false;
         }
 
 #if UNITY_EDITOR

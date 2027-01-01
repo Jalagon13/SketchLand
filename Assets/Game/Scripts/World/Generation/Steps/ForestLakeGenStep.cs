@@ -38,7 +38,7 @@ namespace SketchLand
                 if (random.NextDouble() >= Frequency) continue;
 
                 int width = Pick(small ? SmallWidth : MediumWidth, random, 5, ctx.Width);
-                if (x + width >= ctx.Width - 1 || (x <= ctx.Width / 2 + 30 && x + width >= ctx.Width / 2 - 30)) continue;
+                if (x + width >= ctx.Width - 1) continue;
 
                 int line = ctx.Height - 1;
                 for (int i = x - 1; i <= x + width; i++)

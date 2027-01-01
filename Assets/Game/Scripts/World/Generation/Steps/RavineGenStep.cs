@@ -13,8 +13,6 @@ namespace SketchLand
         [SerializeField, Min(1)] private int _maxDepth = 50;
         [SerializeField, Min(4)] private int _minWidth = 6;
         [SerializeField, Min(4)] private int _maxWidth = 10;
-        [SerializeField, Min(0), Tooltip("Minimum number of tiles to leave untouched on either side of the player's spawn column.")]
-        private int _spawnClearance = 75;
 
         private const int MaxDrift = 2;
         private const int MaxBankWidth = 9;
@@ -28,34 +26,23 @@ namespace SketchLand
             int maxWidth = Mathf.Max(minWidth, _maxWidth);
             int margin = (maxWidth + 1) / 2 + MaxDrift + MaxBankWidth + SlotMargin;
             int slotWidth = margin * 2 + 20;
-            int spawnX = ctx.Width / 2;
-            int spawnClearance = Mathf.Clamp(_spawnClearance, 1, ctx.Width / 2 + 1);
-            int leftWidth = Mathf.Max(0, spawnX - spawnClearance);
-            int rightStart = Mathf.Min(ctx.Width, spawnX + spawnClearance + 1);
-            int rightWidth = ctx.Width - rightStart;
-            int leftCapacity = leftWidth / slotWidth;
-            int rightCapacity = rightWidth / slotWidth;
-            int capacity = leftCapacity + rightCapacity;
+            int capacity = ctx.Width / slotWidth;
             if (capacity == 0) yield break;
 
             int minCount = Mathf.Clamp(_minCount, 1, capacity);
             int maxCount = Mathf.Clamp(_maxCount, minCount, capacity);
             int count = random.Next(minCount, maxCount + 1);
-            int leftCount = Mathf.Clamp((count + random.Next(2)) / 2,
-                Mathf.Max(0, count - rightCapacity), Mathf.Min(count, leftCapacity));
-            int rightCount = count - leftCount;
+
+            // Distribute spare space across the whole map without fixed gaps at slot boundaries.
+            int spare = ctx.Width - count * slotWidth;
+            var offsets = new int[count];
+            for (int i = 0; i < count; i++)
+                offsets[i] = random.Next(spare + 1);
+            Array.Sort(offsets);
 
             for (int i = 0; i < count; i++)
             {
-                bool onLeft = i < leftCount;
-                int sideStart = onLeft ? 0 : rightStart;
-                int sideWidth = onLeft ? leftWidth : rightWidth;
-                int sideCount = onLeft ? leftCount : rightCount;
-                int slot = onLeft ? i : i - leftCount;
-                int minX = sideStart + sideWidth * slot / sideCount + margin;
-                int maxX = sideStart + sideWidth * (slot + 1) / sideCount - margin - 1;
-                int center = random.Next(minX, maxX + 1);
-
+                int center = i * slotWidth + slotWidth / 2 + offsets[i];
                 CarveRavine(ctx, random, center, minWidth, maxWidth);
                 yield return null;
             }

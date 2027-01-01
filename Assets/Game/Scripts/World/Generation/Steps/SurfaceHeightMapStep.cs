@@ -36,8 +36,6 @@ namespace SketchLand
         [Header("Forest Formations")]
         [SerializeField, Tooltip("Minimum and maximum number of ordinary columns between formations.")]
         private Vector2Int _formationSpacing = new Vector2Int(5, 18);
-        [SerializeField, Min(0), Tooltip("Keep formations this many tiles from the center spawn column.")]
-        private int _spawnClearance = 14;
         [SerializeField] private FormationSettings _rollingHills = new FormationSettings(5.2f, 26, 66, 5f, 12f);
         [SerializeField] private FormationSettings _plateaus = new FormationSettings(2f, 32, 56, 5f, 9f);
         [SerializeField] private FormationSettings _cliffs = new FormationSettings(1f, 17, 29, 3f, 5f);
@@ -50,7 +48,7 @@ namespace SketchLand
         private float _roughnessAmplitude = 3f;
         [SerializeField, Min(0f), Tooltip("Higher values produce shorter, sharper bumps. Zero disables detail noise.")]
         private float _roughnessFrequency = 0.24f;
-        [SerializeField, Min(0f), Tooltip("How quickly smooth and rugged stretches alternate. Zero applies full strength everywhere outside spawn.")]
+        [SerializeField, Min(0f), Tooltip("How quickly smooth and rugged stretches alternate. Zero applies full strength everywhere.")]
         private float _roughnessVariationFrequency = 0.012f;
 
         public override IEnumerator Execute(WorldGenContext ctx)
@@ -65,9 +63,6 @@ namespace SketchLand
                 ctx.RoughSurfaceHeight + Mathf.PerlinNoise(x * _frequency + offsetX, offsetY) * _amplitude;
 
             int columnsPerFrame = Mathf.Max(1, ctx.GenColumnsPerFrame);
-            int spawnClearance = Mathf.Clamp(_spawnClearance, 0, ctx.Width / 2);
-            int spawnStart = ctx.Width / 2 - spawnClearance;
-            int spawnEnd = ctx.Width / 2 + spawnClearance + 1;
             int formationStart = 0;
             int formationEnd = 0;
             int nextFormation = 0;
@@ -82,20 +77,17 @@ namespace SketchLand
             {
                 if (x == nextFormation)
                 {
-                    int sectionEnd = x < spawnStart ? spawnStart : ctx.Width;
-                    int selection = x >= spawnStart && x < spawnEnd
-                        ? -1
-                        : SelectFormation(settings, sectionEnd - x, random);
+                    int selection = SelectFormation(settings, ctx.Width - x, random);
                     if (selection < 0)
                     {
-                        nextFormation = x < spawnEnd ? spawnEnd : ctx.Width;
+                        nextFormation = ctx.Width;
                     }
                     else
                     {
                         formation = (Formation)selection;
                         FormationSettings selected = settings[selection];
                         int minWidth = Mathf.Max(5, selected.Width.x);
-                        int maxWidth = Mathf.Clamp(selected.Width.y, minWidth, sectionEnd - x);
+                        int maxWidth = Mathf.Clamp(selected.Width.y, minWidth, ctx.Width - x);
                         int width = SampleInclusive(random, minWidth, maxWidth);
                         formationStart = x;
                         formationEnd = x + width;
@@ -108,19 +100,18 @@ namespace SketchLand
                         int minSpacing = Mathf.Max(1, _formationSpacing.x);
                         int maxSpacing = Mathf.Max(minSpacing, _formationSpacing.y);
                         int spacing = SampleInclusive(random, minSpacing, maxSpacing);
-                        nextFormation = formationEnd + Mathf.Min(spacing, sectionEnd - formationEnd);
+                        nextFormation = formationEnd + Mathf.Min(spacing, ctx.Width - formationEnd);
                     }
                 }
 
                 float height = BaseHeight(x);
-                int spawnDistance = Mathf.Max(spawnStart - x, x - spawnEnd + 1);
                 // Apply detail before shaping so clearings and plateau tops can still level it out.
-                if (spawnDistance > 0 && _roughnessAmplitude > 0f && _roughnessFrequency > 0f)
+                if (_roughnessAmplitude > 0f && _roughnessFrequency > 0f)
                 {
                     float variation = _roughnessVariationFrequency > 0f
                         ? Mathf.PerlinNoise(offsetX + x * _roughnessVariationFrequency, offsetY + 71f)
                         : 1f;
-                    float strength = Ramp(variation, 0.25f, 0.75f) * Ramp(spawnDistance, 0f, 8f);
+                    float strength = Ramp(variation, 0.25f, 0.75f);
                     float detail = Mathf.PerlinNoise(offsetX + x * _roughnessFrequency, offsetY + 37f);
                     height += (detail * 2f - 1f) * _roughnessAmplitude * strength;
                 }
@@ -143,7 +134,7 @@ namespace SketchLand
                 int surfaceHeight = Mathf.Clamp(Mathf.RoundToInt(height), 0, ctx.Height - 1);
                 if (x > 0 && !steepFace)
                 {
-                    int maxStep = spawnDistance <= 0 ? 1 : 3;
+                    const int maxStep = 3;
                     surfaceHeight = Mathf.Clamp(surfaceHeight, previousHeight - maxStep, previousHeight + maxStep);
                 }
 

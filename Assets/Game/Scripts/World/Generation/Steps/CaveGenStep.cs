@@ -148,7 +148,6 @@ namespace SketchLand
 
             const int maxDrift = 9;
             const int edgeMargin = maxDrift + 3;
-            int spawnClearance = Mathf.Min(55, ctx.Width / 8);
             int sections = Mathf.Max(1, ctx.Width / Mathf.Max(2 * edgeMargin, _surfaceEntranceSpacing));
             var random = new System.Random(ctx.Seed ^ 0x19C4F7A2);
 
@@ -161,8 +160,6 @@ namespace SketchLand
                 Vector2Int anchor = default;
                 for (int x = Mathf.Max(edgeMargin, start + padding); x < Mathf.Min(ctx.Width - edgeMargin, end - padding); x++)
                 {
-                    if (Mathf.Abs(x - ctx.Width / 2) < spawnClearance + edgeMargin) continue;
-
                     int surface = ctx.SurfaceHeightMap[x];
                     for (int y = surface - 4; y >= Mathf.Max(1, surface - _surfaceEntranceMaxDepth); y--)
                     {
