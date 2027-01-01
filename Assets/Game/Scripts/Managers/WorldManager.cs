@@ -29,7 +29,6 @@ namespace SketchLand
 
         public enum LayerType { Foreground, Background }
         public ChestManager Chests { get; } = new();
-        public FurnaceManager Furnaces { get; } = new();
         [UnityEngine.Serialization.FormerlySerializedAs("_water")]
         [SerializeField] private LiquidSettings _liquidSettings = new();
         public LiquidSystem Liquids { get; private set; }
@@ -64,7 +63,6 @@ namespace SketchLand
         
         private void OnDestroy() 
         {
-            Furnaces.SetGrid(null);
             Liquids?.Dispose();
             _tileSupport?.Dispose();
         }
@@ -74,7 +72,6 @@ namespace SketchLand
             if(!IsWorldReady) return;
         
             Clock.Advance(Time.deltaTime);
-            Furnaces.Tick(Time.deltaTime);
             Liquids.Advance(Time.deltaTime);
             Tiles.RestoreExpiredBreakProgress(Time.timeAsDouble, _tileRepairDelay);
 
@@ -105,7 +102,6 @@ namespace SketchLand
             _tileSupport = new TileSupportTracker(Tiles.Foreground, Tiles.Background);
             RandomTicks = new RandomTickSystem(Tiles, _randomTickSettings, Seed);
             Chests.Reset();
-            Furnaces.SetGrid(Tiles.Foreground);
 
             foreach (var background in _surfaceBackgrounds)
                 background.Initialize();

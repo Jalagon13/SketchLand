@@ -11,11 +11,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24ddd890fc20042c7a954e03d6047e1a, type: 3}
   m_Name: CookedMeat_Recipe_Workshop
-  m_EditorClassIdentifier: Assembly-CSharp::OceanGame.RecipeSO
+  m_EditorClassIdentifier: Assembly-CSharp::SketchLand.RecipeSO
   <OutputItem>k__BackingField: {fileID: 11400000, guid: fe977c3c6a1ac40199d63b4806e13e06, type: 2}
   <OutputAmonut>k__BackingField: 1
   <Recipe>k__BackingField:
   - _ingredient: {fileID: 11400000, guid: 7bf33d186c10b416c8333f3b3665a663, type: 2}
-    _amount: 1
-  - _ingredient: {fileID: 11400000, guid: 51a18c7f193f74c8fa7e9ff44f719f73, type: 2}
     _amount: 1

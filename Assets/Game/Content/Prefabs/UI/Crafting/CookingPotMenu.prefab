@@ -865,6 +865,9 @@ MonoBehaviour:
   - Name: Damage
     Recipes:
     - {fileID: 11400000, guid: e1669292f1f3843638040df9dd7c3e5a, type: 2}
+  - Name: Food
+    Recipes:
+    - {fileID: 11400000, guid: b46a18b468f5a4b3fb019285769d1622, type: 2}
   _scroll: {fileID: 7951223736276346950}
   _sectionTemplate: {fileID: 6532635248569789957}
   _slotPrefab: {fileID: 203550622481330260, guid: 4140ee1e947a348499a044fd69cdf944, type: 3}
